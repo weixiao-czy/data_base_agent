@@ -34,6 +34,8 @@ Get-ChildItem tools/test_*.py | ForEach-Object { python $_.FullName }
 
 签名版本标签推送后，`.github/workflows/release.yml` 在 Windows 环境从对应源码测试和构建，发布 ZIP 与外部 SHA256 校验文件。发布包中的 `SHA256SUMS` 校验解压后的文件。
 
+如果首次推送标签未触发构建，可在 master 的 `.github/release-version.txt` 指定已存在的版本标签并提交，或在 Actions 中手动运行 Windows release。工作流只允许构建当前历史中的版本标签，不覆盖已有 Release。
+
 ## 建议的下一步
 
 | 优先级 | 功能 | 首版验收 |
