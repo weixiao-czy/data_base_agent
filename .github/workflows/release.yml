@@ -1,0 +1,49 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and build the two native applications
+        shell: pwsh
+        run: |
+          go mod verify
+          if ($LASTEXITCODE) { exit 1 }
+          go test -mod=readonly ./...
+          if ($LASTEXITCODE) { exit 1 }
+          go vet -mod=readonly ./...
+          if ($LASTEXITCODE) { exit 1 }
+          node --test tests/desktop.test.mjs
+          if ($LASTEXITCODE) { exit 1 }
+          ./tools/release.ps1
+      - name: Publish the tag and checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $zip = 'output/LiteratureAgent-windows-x64.zip'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          "$hash  LiteratureAgent-windows-x64.zip" | Set-Content -Encoding ascii "$zip.sha256"
+          gh release create "$env:GITHUB_REF_NAME" $zip "$zip.sha256" --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "文献检索 Agent $env:GITHUB_REF_NAME · Windows x64 + MCP" --notes-file docs/release.md
