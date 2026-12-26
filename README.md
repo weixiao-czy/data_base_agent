@@ -8,14 +8,18 @@
 
 ---
 
-## Windows 桌面与 MCP 预览版
+## Windows 桌面与 MCP v2.0.0
+
+[下载 Windows x64 压缩包](https://github.com/weixiao-czy/data_base_agent/releases/download/v2.0.0/LiteratureAgent-windows-x64.zip) · [版本说明及校验文件](https://github.com/weixiao-czy/data_base_agent/releases/tag/v2.0.0)
+
+解压后运行 `LiteratureSearchAgent.exe`。把论文收藏到本机文献库，沿引文网络追踪前后工作，或选取最多 6 篇论文，基于摘要比较方法、样本与发现。AI 解读附可展开的原句，调用前请确认模型服务和费用。
 
 从一句研究兴趣开始，经由澄清、翻译卡和真实文献检索，得到可交互的文献地图。新版还可以直接输入检索词，跳过对话。已有 Python CLI 和 PyQt 入口继续保留。
 
 | 使用方式 | 入口 | 适用场景 |
 |---|---|---|
 | Windows x64 桌面 | `LiteratureSearchAgent.exe` | Go + Wails，使用 WebView2。支持历史检索、续聊、可恢复删除、导出 BibTeX 和打开旧地图 |
-| 外部 Agent | `literature-mcp.exe` | 独立 stdio 服务。提供 `clarify_topic`、`plan_search`、`search_papers` 和 `build_literature_map` |
+| 外部 Agent | `literature-mcp.exe` | 独立 stdio 服务。提供 `clarify_topic`、`plan_search`、`search_papers`、`build_literature_map`、`citation_network` 和 `compare_papers` |
 | Python 兼容入口 | `gui_launcher.py`、`src/main.py`、`src/litmap_cli.py` | 原有桌面、交互式 CLI 与批量地图工作流 |
 
 在 Windows x64 上使用 Go 1.26+ 和 PowerShell 7 构建两个 EXE，无需 Python、Node 或 Wails CLI。
@@ -24,7 +28,7 @@
 ./tools/release.ps1
 ```
 
-生成 `output/LiteratureAgent-windows-x64.zip`。脚本只打包指定文件，从实际 MCP 程序读取工具模式并生成 SHA256SUMS。解压后从桌面侧栏「连接外部 Agent」复制配置，或使用 [MCP 配置示例](config/mcp.example.json)。详见[桌面与接入说明](docs/native.md)和[架构、验证与后续建议](docs/architecture.md)。
+生成 `output/LiteratureAgent-windows-x64.zip`。脚本只打包指定文件，从实际 MCP 程序读取工具模式并生成 SHA256SUMS。解压后从桌面侧栏「外部 Agent」复制配置，或使用 [MCP 配置示例](config/mcp.example.json)。详见[桌面与接入说明](docs/native.md)和[架构、验证与后续建议](docs/architecture.md)。
 
 ##  项目官网
 

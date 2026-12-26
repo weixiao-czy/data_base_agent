@@ -9,6 +9,7 @@
 | 复述、追问、计划卡和降级规则 | `internal/planning` | `src/agent`、`src/llm` |
 | 来源优先级、元数据、去重 | `internal/search` | `src/search/factory.py`、`src/search` |
 | 地图发散、查询预算、导入与渲染 | `internal/litmap` | `src/litmap`、`src/agent/maps.py` |
+| 双向引文和基于摘要的证据核对 | `internal/citations`、`internal/reading` | 无 |
 | 展示与持久化 | `cmd/desktop`、`cmd/desktop/web` | `src/gui`、`src/presentation` |
 | 外部调用 | `cmd/literature-mcp` | 原版只作为 SciMaster 客户端 |
 
@@ -31,13 +32,15 @@ Get-ChildItem tools/test_*.py | ForEach-Object { python $_.FullName }
 
 发版前另用不含密钥的测试用户检查对话、停止、历史恢复、旧地图导入与外链、配置复制、导出和窗口缩放。MCP 冒烟验证依次执行 initialize、notifications/initialized、tools/list、tools/call，并检查标准输出只有协议消息。使用单独的测试主题访问公共接口，避免把私人对话发给外部服务。
 
+签名版本标签推送后，`.github/workflows/release.yml` 在 Windows 环境从对应源码测试和构建，发布 ZIP 与外部 SHA256 校验文件。发布包中的 `SHA256SUMS` 校验解压后的文件。
+
 ## 建议的下一步
 
 | 优先级 | 功能 | 首版验收 |
 |---|---|---|
 | 1 | 可复现的检索记录 | 保存实际查询、来源、执行时间、失败分支和去重依据。相同计划重跑后能列出新增、消失、重复的 DOI，并区分来源故障 |
-| 2 | 本地阅读清单与 Zotero 互通 | 从多个对话收藏、标记已读与排除原因，导出无重复引用键的 BibTeX / RIS。联网同步单独授权 |
-| 3 | 引文追踪 | 从已选论文沿参考文献和被引方向各扩一层，标明来源，设置查询预算和停止条件 |
-| 4 | 可核查的证据表 | 比较研究对象、方法、样本与结论，每个单元格链接原文片段。摘要不足时留空，不推断全文内容 |
+| 2 | Zotero 互通 | 以本机文献库为基础，导出无重复引用键的 BibTeX / RIS，联网同步单独授权 |
+| 3 | 保存引文路径 | 保存查询过的节点、引文来源与扩展过程，再次打开时按需刷新 |
+| 4 | 授权全文精读 | 用户选取本机 PDF，核对页码、表格、引句，与现有摘要证据分开呈现 |
 
 建议优先做检索记录。它直接复用已有计划卡和元数据，还能让外部 Agent 在给出结论时说明查了哪些来源、哪些分支失败了。
