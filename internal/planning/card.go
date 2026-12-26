@@ -142,11 +142,20 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 			break
 		}
 	}
-	kw := keywords(interpretation)
+	// Generic direction labels wrap the topic in UI copy. Keep that text out
+	// of the bibliographic query (e.g. 围绕「graph neural networks」的理论研究).
+	terms := interpretation
+	if strings.HasPrefix(terms, "围绕「"+topic+"」的") {
+		terms = topic
+		if _, adjustment, ok := strings.Cut(interpretation, "；"); ok {
+			terms += " " + adjustment
+		}
+	}
+	kw := keywords(terms)
 	return Card{
 		ResearchInterest: topic, InterpretedQuestion: interpretation, ResearchIntentType: intent,
 		KeyDimensions: dims, SuggestedKeywords: kw, Uncertainties: []string{uncertainty},
-		SearchPlan:  queries(interpretation, kw.Primary),
+		SearchPlan:  queries(terms, kw.Primary),
 		NextActions: []string{"调用 SciMaster 检索", "导出到 Zotero/EndNote", "继续细化关键词"},
 	}
 }

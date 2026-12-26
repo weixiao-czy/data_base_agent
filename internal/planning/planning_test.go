@@ -57,6 +57,16 @@ func TestQuestionFormats(t *testing.T) {
 	}
 }
 
+func TestDirectionLabelIsNotAKeyword(t *testing.T) {
+	c := Client{}
+	topic := "graph neural networks"
+	first := c.Restate(t.Context(), topic)
+	card, _ := c.Plan(t.Context(), topic, first.Options[0].Label, nil)
+	if got := card.SearchPlan.SuggestedQueries[0]; got != topic {
+		t.Fatalf("wanted topic, got %q", got)
+	}
+}
+
 const yamlCard = `
 research_interest: 检索
 interpreted_question: 如何检索
