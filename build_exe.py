@@ -37,6 +37,7 @@ a = Analysis(
     datas=[
         ('src/prompts', 'prompts'),
         ('assets', 'assets'),
+        ('src/litmap/template.html', 'litmap'),
     ],
     hiddenimports=[
         'gui',
