@@ -8,6 +8,24 @@
 
 ---
 
+## Windows 桌面与 MCP 预览版
+
+从一句研究兴趣开始，经由澄清、翻译卡和真实文献检索，得到可交互的文献地图。新版还可以直接输入检索词，跳过对话。已有 Python CLI 和 PyQt 入口继续保留。
+
+| 使用方式 | 入口 | 适用场景 |
+|---|---|---|
+| Windows x64 桌面 | `LiteratureSearchAgent.exe` | Go + Wails，使用 WebView2。支持历史检索、续聊、可恢复删除、导出 BibTeX 和打开旧地图 |
+| 外部 Agent | `literature-mcp.exe` | 独立 stdio 服务。提供 `clarify_topic`、`plan_search`、`search_papers` 和 `build_literature_map` |
+| Python 兼容入口 | `gui_launcher.py`、`src/main.py`、`src/litmap_cli.py` | 原有桌面、交互式 CLI 与批量地图工作流 |
+
+在 Windows x64 上使用 Go 1.26+ 和 PowerShell 7 构建两个 EXE，无需 Python、Node 或 Wails CLI。
+
+```powershell
+./tools/release.ps1
+```
+
+生成 `output/LiteratureAgent-windows-x64.zip`。脚本只打包指定文件，从实际 MCP 程序读取工具模式并生成 SHA256SUMS。解压后从桌面侧栏「连接外部 Agent」复制配置，或使用 [MCP 配置示例](config/mcp.example.json)。详见[桌面与接入说明](docs/native.md)和[架构、验证与后续建议](docs/architecture.md)。
+
 ##  项目官网
 
 **[https://weixiao-czy.github.io/data_base_agent](https://weixiao-czy.github.io/data_base_agent)**
@@ -89,7 +107,7 @@ python src/litmap_cli.py "retrieval augmented generation"
 
 ---
 
-## 🏗️ 项目结构
+## 🏗️ Python 兼容版项目结构
 
 ```
 databaseagent/
@@ -129,7 +147,7 @@ databaseagent/
 
 ---
 
-## 🚀 快速开始
+## 🚀 Python 兼容版快速开始
 
 ### 1️⃣ 安装依赖
 
@@ -172,7 +190,7 @@ GUI 功能：
 - 设置面板：配置 API Key、Base URL、模型等
 - 对话自动保存到本地
 
-**打包为独立 exe：**
+**维护原 PyInstaller 版本时的打包方式：**
 ```bash
 pip install pyinstaller
 python build_exe.py
