@@ -49,7 +49,7 @@ try {
         if (!$proc.HasExited) { $proc.Kill() }
         $proc.Dispose()
     }
-    if ($response.result.tools.Count -ne 4) { throw 'Unexpected tools/list response' }
+    if ($response.result.tools.Count -ne 6) { throw 'Unexpected tools/list response' }
     $response.result | ConvertTo-Json -Depth 64 | Set-Content -Encoding utf8NoBOM "$dir/tools.json"
     Copy-Item -LiteralPath 'docs/native.md' -Destination "$dir/README.md"
     Copy-Item -LiteralPath 'LICENSE' -Destination $dir

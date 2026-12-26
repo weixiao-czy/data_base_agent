@@ -26,7 +26,7 @@ func TestProtocol(t *testing.T) {
 	}
 	defer cs.Close()
 	tools, err := cs.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 4 {
+	if err != nil || len(tools.Tools) != 6 {
 		t.Fatal(tools, err)
 	}
 	for _, tc := range []struct {
@@ -40,6 +40,9 @@ func TestProtocol(t *testing.T) {
 		{"search_papers", map[string]any{"query": "retrieval", "limit": 0}, true},
 		{"build_literature_map", map[string]any{"topic": "retrieval", "max_queries": 1}, false},
 		{"build_literature_map", map[string]any{"topic": "retrieval", "max_queries": 21}, true},
+		{"citation_network", map[string]any{"identifier": "invalid"}, true},
+		{"compare_papers", map[string]any{"papers": []any{}}, true},
+		{"compare_papers", map[string]any{"papers": []article{{Title: "A", Abstract: "Testing local excerpts"}}}, false},
 		{"plan_search", map[string]any{"topic": " "}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
