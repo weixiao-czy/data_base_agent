@@ -19,7 +19,8 @@ func main() {
 		log.Fatal(err)
 	}
 	var resources winres.ResourceSet
-	if err = resources.SetIcon(winres.ID(1), icon); err != nil {
+	// Wails v2 loads the main window icon from winc.AppIconID (3).
+	if err = resources.SetIcon(winres.ID(3), icon); err != nil {
 		log.Fatal(err)
 	}
 	resources.SetManifest(winres.AppManifest{DPIAwareness: winres.DPIPerMonitorV2})
