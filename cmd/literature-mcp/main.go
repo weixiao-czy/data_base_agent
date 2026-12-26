@@ -4,12 +4,13 @@ package main
 import (
 	"context"
 	"flag"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/weixiao-czy/data_base_agent/internal/planning"
-	"github.com/weixiao-czy/data_base_agent/internal/search"
 	"log"
 	"os"
 	"os/signal"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/weixiao-czy/data_base_agent/internal/planning"
+	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
 
 func main() {

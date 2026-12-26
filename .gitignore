@@ -3,6 +3,7 @@ process.md
 PRD.md
 .env
 output/
+cmd/desktop/resources_windows_amd64.syso
 
 # Python
 __pycache__/

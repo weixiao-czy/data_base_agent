@@ -3,13 +3,14 @@ package main
 import (
 	"context"
 	"errors"
+	"strings"
+	"time"
+	"unicode/utf8"
+
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/weixiao-czy/data_base_agent/internal/litmap"
 	"github.com/weixiao-czy/data_base_agent/internal/planning"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
-	"strings"
-	"time"
-	"unicode/utf8"
 )
 
 type interest struct {

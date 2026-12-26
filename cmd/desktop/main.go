@@ -1,0 +1,57 @@
+package main
+
+import (
+	"context"
+	"embed"
+	"io/fs"
+	"log"
+	"os"
+	"path/filepath"
+	"sync"
+
+	"github.com/wailsapp/wails/v2"
+	"github.com/wailsapp/wails/v2/pkg/options"
+	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
+)
+
+//go:embed web
+var frontend embed.FS
+
+type App struct {
+	ctx             context.Context
+	root, maps, bin string
+	mu              sync.Mutex
+	config          Settings
+	jobs            map[string]context.CancelFunc
+	slots           chan struct{}
+}
+
+func main() {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		log.Fatal(err)
+	}
+	root := filepath.Join(home, ".databaseagent")
+	exe, err := os.Executable()
+	if err != nil {
+		log.Fatal(err)
+	}
+	bin := filepath.Dir(exe)
+	app := &App{root: root, bin: bin, maps: filepath.Join(bin, "output", "maps"), jobs: make(map[string]context.CancelFunc), slots: make(chan struct{}, 3)}
+	assets, err := fs.Sub(frontend, "web")
+	if err != nil {
+		log.Fatal(err)
+	}
+	err = wails.Run(&options.App{
+		Title: "文献检索 Agent", Width: 1240, Height: 844, MinWidth: 760, MinHeight: 570,
+		AssetServer: &assetserver.Options{Assets: assets},
+		OnStartup:   func(ctx context.Context) { app.ctx = ctx },
+		OnShutdown:  func(context.Context) { app.Cancel() },
+		Bind:        []any{app},
+		Windows:     &windows.Options{Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+}

@@ -1,0 +1,113 @@
+import { esc, icon } from './visual.js'
+
+export function planText(c) {
+  const k = c.suggested_keywords,
+    plan = c.search_plan
+  return [
+    ['研究兴趣', c.research_interest],
+    ['解读问题', c.interpreted_question],
+    ['研究类型', c.research_intent_type],
+    ['关键维度', c.key_dimensions],
+    ['主要关键词', k.primary],
+    ['变体', k.variants],
+    ['相邻领域', k.adjacent_fields],
+    ['不确定性', c.uncertainties],
+    ['检索模式', plan.mode],
+    ['建议查询', plan.suggested_queries],
+    ['下一步', c.next_actions],
+  ]
+    .map(([k, v]) => k + ' · ' + (Array.isArray(v) ? v.join(' / ') : v))
+    .join('\n')
+}
+export function paperText(p, i) {
+  return [
+    `[${i + 1}] ${p.title}`,
+    (p.authors || []).join(', '),
+    p.year,
+    p.venue,
+    p.source,
+    p.doi,
+    p.url,
+    p.abstract,
+    p.bibtex,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+function card(c) {
+  return `<section class="card"><h2>需求翻译卡</h2>${planText(c)
+    .split('\n')
+    .map((line) => {
+      const [name, ...rest] = line.split(' · ')
+      return `<p><b>${esc(name)}</b>${esc(rest.join(' · '))}</p>`
+    })
+    .join('')}</section>`
+}
+function paper(p, i) {
+  const meta = [(p.authors || []).join(', '), p.year, p.venue, p.source].filter(Boolean).join(' · ')
+  return `<section class="paper"><h3>${i + 1}. ${esc(p.title)}</h3><p>${esc(meta)}</p>
+ ${p.doi ? `<p>DOI · ${esc(p.doi)}</p>` : ''}
+ ${p.abstract ? `<details><summary>摘要</summary><p>${esc(p.abstract)}</p></details>` : ''}
+ <div class="actions">${p.url ? `<button data-url="${esc(p.url)}" class="choice">${icon('link')}打开论文</button>` : ''}
+ ${p.bibtex ? `<button data-bib="${i}" class="quick">${icon('copy')}复制 BibTeX</button>` : ''}</div></section>`
+}
+export function conversation(c, busy) {
+  let html = c.messages
+    .map((m) => `<div class="${m.role === 'user' ? 'user' : 'agent'}">${esc(m.content)}</div>`)
+    .join('')
+  if (c.plan_card) html += card(c.plan_card)
+  if (c.search_results?.length) html += c.search_results.map(paper).join('')
+  if (busy) return html + '<p>正在处理…</p>'
+  const button = (action, label, cls = 'choice') =>
+    `<button class="${cls}" data-action="${action}">${label}</button>`
+  html += '<div class="actions">'
+  if (c.question) {
+    for (const opt of c.question.options || [])
+      html += button('option', '<em>' + esc(opt.key) + '</em>' + esc(opt.label))
+    html += button('other', '其他 · 自己输入', 'quick') + button('skip', '跳过，生成计划', 'quick')
+  }
+  if (c.stage === 'plan') {
+    html +=
+      button('search', '开始检索', 'solid') +
+      button('map', icon('map') + (c.mapped ? '重新生成地图' : '生成文献地图')) +
+      button('other', '调整计划') +
+      button('plan', '重新生成') +
+      button('finish', '跳过检索', 'quick')
+  }
+  if (c.stage === 'results') html += button('refine', '细化检索') + button('finish', '结束')
+  if (c.stage === 'done') html += button('new', '新建对话')
+  html += '</div><div class="actions">'
+  if (c.plan_card)
+    html +=
+      button('export-plan', icon('save') + '翻译卡 TXT', 'quick') +
+      button('export-json', '计划 JSON', 'quick')
+  if (c.search_results?.length)
+    html +=
+      button('export-results', icon('save') + '结果 TXT', 'quick') +
+      button('export-bib', 'BibTeX', 'quick')
+  return html + '</div>'
+}
+
+export function settings(p) {
+  const v = p.values
+  const field = (label, k, type = 'text', extra = '') =>
+    `<label>${label}<input name="${k}" value="${esc(v[k])}" type="${type}" ${extra}></label>`
+  const check = (label, k) =>
+    `<label class="check"><input name="${k}" type="checkbox" ${v[k] ? 'checked' : ''}>${label}</label>`
+  return `<form autocomplete="off">
+ <p>密钥仅保存在本机配置文件。留空保留原值，未配置时使用本地规则。</p>
+ ${field('模型 API Key', 'openai_api_key', 'password', p.has_key ? 'placeholder="已配置"' : '')}
+ ${p.has_key ? check('清除现有模型密钥', 'clearKey') : ''}
+ ${field('OpenAI 兼容地址', 'openai_base_url', 'url')}
+ ${field('模型名称', 'openai_model')}
+ ${check('按选项预生成下一题（额外消耗模型额度）', 'prefetch')}
+ <details><summary>SciMaster 检索</summary>
+ ${field('SciMaster API Key', 'scimaster_api_key', 'password', p.has_sci ? 'placeholder="已配置"' : '')}
+ ${p.has_sci ? check('清除 SciMaster 密钥', 'clearSci') : ''}
+ ${field('SciMaster 地址', 'scimaster_base_url', 'url')}
+ ${check('公共检索无结果时调用本机 sci 命令', 'enable_cli')}</details>
+ <div class="pair">${field('澄清轮次', 'max_rounds', 'number', 'min="1" max="20" required')}
+ ${field('结果数量', 'search_default_limit', 'number', 'min="1" max="50" required')}
+ ${field('超时（秒）', 'search_timeout', 'number', 'min="5" max="120" required')}</div>
+ <button class="solid">保存设置</button></form>`
+}
