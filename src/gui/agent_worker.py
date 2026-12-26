@@ -5,7 +5,6 @@ Agent 后台工作线程
 
 import sys
 import os
-import re
 import queue
 import threading
 from PyQt6.QtCore import QThread, pyqtSignal
@@ -18,105 +17,10 @@ if _src_dir not in sys.path:
 from agent.state_machine import StateMachine, AgentState
 from agent.clarifier import Clarifier
 from agent.plan_card import PlanCardGenerator
-from search.fallback_provider import FallbackSearchProvider
-from search.real_search import RealSearchProvider
-from search.scimaster_mcp import SciMasterMCPProvider
-from search.scimaster_cli import SciMasterCLIProvider
+from agent.maps import build_map, map_topic, save_map
+from search.factory import create_search_provider
 from llm.client import OpenAIClient, MockLLMClient
-
-
-# ---------------------------------------------------------------- 选项拆分
-# 命令行版让用户敲 "1" / "A"，GUI 版要把同样的选项渲染成按钮。
-# 这里只做「识别 + 拆分」，不改下发给 Agent 的取值语义：返回的 key 仍是
-# "1" / "A"，点按钮回传后与手敲完全等价，状态机无需感知输入方式。
-
-_OPT_LINE_RE = re.compile(r"^\s*([A-Za-z]|\d{1,2})\s*[.、．)）]\s*(\S.*)$")
-_MARKER_RE = re.compile(r"^\s*[\[【]\s*(说明|问题|选项|要求|注意)\s*[\]】]\s*[：:]?\s*")
-_HINT_KEYS = ("输入", "可选", "也可以", "直接")
-
-
-def _is_hint_line(line: str) -> bool:
-    """括号包裹的提示句（如「（输入数字选择，或补充说明）」）不进正文"""
-    s = line.strip()
-    if not (s.startswith("（") or s.startswith("(")):
-        return False
-    return any(k in s for k in _HINT_KEYS)
-
-
-def split_options(text: str):
-    """
-    把带编号/字母的选项行从正文里拆出来
-
-    Args:
-        text: 形如 "你更接近哪个方向？\\n1. 理论研究\\n2. 应用实践" 或
-              "[说明]\\n……\\n[选项]\\nA. 交互设计\\nB. 用户体验" 的文本
-
-    Returns:
-        (body, options)
-            body:    去掉选项行与提示行后的正文
-            options: [{"key": "1", "label": "理论研究"}, ...]
-    """
-    body_lines = []
-    options = []
-
-    for raw in text.splitlines():
-        line = _MARKER_RE.sub("", raw).strip()
-        if not line or _is_hint_line(line):
-            continue
-        m = _OPT_LINE_RE.match(line)
-        if m:
-            options.append({"key": m.group(1), "label": m.group(2).strip()})
-        else:
-            body_lines.append(line)
-
-    body = re.sub(r"\n{3,}", "\n\n", "\n".join(body_lines)).strip()
-    return body, options
-
-
-# 同一 API Key 下最多允许的真实追问请求并发数。选项可能多于 3 个，
-# 多出的分支排队；已作废且尚未开始的任务拿到槽位后会直接退出，不再请求。
-_PROBE_PARALLELISM = 3
-
-
-class _ProbeBranch:
-    """当前问题某个选项对应的下一题预生成任务
-
-    每次请求仍然只生成一道题。当前题展示后，为每个选项建立一个分支，
-    上下文里加入「假设用户选了这个选项」；用户实际选择后只采信匹配分支，
-    其余分支标记作废。任务不直接操作 Agent 或发界面信号，避免串话。
-    """
-
-    def __init__(self, clarifier, context: dict, option_key: str,
-                 generation: int, slots):
-        self._clarifier = clarifier
-        self._context = context
-        self._slots = slots
-        self.option_key = option_key
-        self.generation = generation
-        self.event = threading.Event()
-        self.question = ""
-        self.error = ""
-        self.cancelled = False
-        self.started = False
-        self.thread = None
-
-    def start(self):
-        self.thread = threading.Thread(target=self._run, daemon=True)
-        self.thread.start()
-        return self
-
-    def _run(self):
-        with self._slots:
-            if self.cancelled:
-                self.event.set()
-                return
-            self.started = True
-            try:
-                self.question = self._clarifier.probe_key_fork(self._context)
-            except Exception as e:  # 预生成永不抛出，失败由主流程现场兜底
-                self.error = str(e)
-            finally:
-                self.event.set()
+from agent.probes import PROBE_PARALLELISM, ProbeBranch, split_options
 
 
 class AgentWorker(QThread):
@@ -160,7 +64,7 @@ class AgentWorker(QThread):
         # 后台线程仅写自己的结果字段，不碰 Agent 状态。
         self._probe_branches = {}
         self._probe_generation = 0
-        self._probe_slots = threading.BoundedSemaphore(_PROBE_PARALLELISM)
+        self._probe_slots = threading.BoundedSemaphore(PROBE_PARALLELISM)
 
     def _warn_once(self, key: str, text: str):
         """同一类警告只播报一次，避免每轮追问都刷屏"""
@@ -250,21 +154,9 @@ class AgentWorker(QThread):
         clarifier = Clarifier(llm_client=llm_client, on_error=self._on_llm_error)
         plan_card_gen = PlanCardGenerator(llm_client=llm_client)
 
-        providers = []
-        mcp = SciMasterMCPProvider(
-            api_key=self._cfg("scimaster_api_key"),
-            base_url=self._cfg("scimaster_base_url"),
+        search_provider = create_search_provider(
+            self._cfg("scimaster_api_key"), self._cfg("scimaster_base_url")
         )
-        if mcp.is_available():
-            providers.append(mcp)
-        real = RealSearchProvider()
-        if real.is_available():
-            providers.append(real)
-        cli = SciMasterCLIProvider()
-        if cli.is_available():
-            providers.append(cli)
-
-        search_provider = FallbackSearchProvider(providers) if providers else None
 
         self.agent = {
             "state_machine": state_machine,
@@ -428,7 +320,7 @@ class AgentWorker(QThread):
             key = str(option.get("key", "")).strip()
             if not key:
                 continue
-            branch = _ProbeBranch(
+            branch = ProbeBranch(
                 clarifier,
                 self._probe_context(hypothetical_key=key),
                 key,
@@ -575,90 +467,44 @@ class AgentWorker(QThread):
         """以树形图查看文献结构（与命令行版同一逻辑，接在澄清结论之后）"""
         sm = self.agent["state_machine"]
 
-        # 检索主题优先级与 CLI 版一致：原始输入 > 解读结论 > 翻译卡关键词。
-        # 多轮澄清后 interpretation 常收敛成「理论研究」这类词，直接用会跑偏。
-        candidates = [sm.user_input, sm.interpretation]
-        plan = sm.plan_card
-        if plan:
-            try:
-                candidates.append(" ".join(plan.suggested_keywords.get("primary", [])[:3]))
-            except Exception:
-                pass
-
-        vague = {"理论研究", "实践应用", "不确定", "系统实现", "理论分析", "实验验证"}
-        topic = ""
-        for c in candidates:
-            c = (c or "").strip()
-            if c and c not in vague:
-                topic = c
-                break
+        topic = map_topic(sm)
         if not topic:
             self.agent_response.emit("没有得到有效的研究主题，请先描述研究兴趣。")
             return
 
         try:
-            from litmap.builder import LiteratureMapBuilder, summarize
-            from litmap.render import to_html, to_json, to_markdown
+            from litmap.builder import summarize
         except ImportError as e:
             self.agent_response.emit(f"⚠ 文献地图模块不可用：{e}")
             return
 
-        llm = self.agent["clarifier"].llm_client
-        if isinstance(llm, MockLLMClient):
-            llm = None  # 模拟模式不传给 builder，让扩展器回落到规则模板
-
         self.status.emit(f"正在构建文献树形图：{topic}（约 1 分钟）…")
-        builder = LiteratureMapBuilder(
-            provider=self.agent["search_provider"],
-            llm_client=llm,
-            seed_limit=12,
-            per_topic=3,
-            topics_per_aspect=3,
-            max_queries=20,
-            progress=lambda msg: self.status.emit(msg),
-        )
         try:
-            litmap = builder.build(topic)
+            litmap = build_map(
+                topic, self.agent["search_provider"], self.agent["clarifier"].llm_client,
+                seed_limit=12, per_topic=3, topics_per_aspect=3, max_queries=20,
+                progress=self.status.emit,
+            )
         except Exception as e:
             self.agent_response.emit(f"⚠ 构建文献地图失败：{e}")
             return
 
-        # 产物目录：源码运行放项目根 output/maps；打包后放 exe 同级 output/maps
-        if getattr(sys, "frozen", False):
-            base_dir = os.path.dirname(sys.executable)
-        else:
-            base_dir = os.path.dirname(
-                os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            )
-        out_dir = os.path.join(base_dir, "output", "maps")
-        os.makedirs(out_dir, exist_ok=True)
-
-        from datetime import datetime
-        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        slug = "".join(c if (c.isalnum() or c in "-_") else "_" for c in topic)[:40]
-        base = os.path.join(out_dir, f"{slug}_{stamp}")
-
         try:
-            with open(base + ".html", "w", encoding="utf-8") as f:
-                f.write(to_html(litmap))
-            with open(base + ".md", "w", encoding="utf-8") as f:
-                f.write(to_markdown(litmap))
-            with open(base + ".json", "w", encoding="utf-8") as f:
-                f.write(to_json(litmap))
+            paths = save_map(litmap, topic)
         except OSError as e:
             self.agent_response.emit(f"⚠ 树形图已生成但写文件失败：{e}")
             return
 
         # 导图交给主窗口内嵌展示；面板不可用时主窗口会退回外部浏览器
-        self.map_ready.emit(base + ".html", topic)
+        self.map_ready.emit(paths["html"], topic)
 
         # 停留在 USER_CONFIRM，用户看完导图还能继续选「确认，开始检索」
         self.agent_response.emit(
             "文献树形图已生成，已在窗口内打开（点右上角「返回对话」可切回）。\n\n"
             + summarize(litmap)
-            + f"\n\n[已保存] 导图：{base}.html\n"
-              f"[已保存] 大纲：{base}.md\n"
-              f"[已保存] 数据：{base}.json"
+            + f"\n\n[已保存] 导图：{paths['html']}\n"
+              f"[已保存] 大纲：{paths['md']}\n"
+              f"[已保存] 数据：{paths['json']}"
         )
         self._emit_map_actions()
 

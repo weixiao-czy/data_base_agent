@@ -7,11 +7,10 @@ import os
 from agent.state_machine import StateMachine, AgentState
 from agent.clarifier import Clarifier
 from agent.plan_card import PlanCardGenerator
-from search.fallback_provider import FallbackSearchProvider
-from search.real_search import RealSearchProvider
-from search.scimaster_mcp import SciMasterMCPProvider
-from search.scimaster_cli import SciMasterCLIProvider
+from agent.maps import build_map, map_topic, save_map
+from search.factory import create_search_provider
 from presentation.render_results import render_results, render_plan_card
+from presentation.text_export import plan_text, results_text, save_cli
 from llm.client import OpenAIClient, MockLLMClient
 
 
@@ -57,39 +56,14 @@ class LiteratureSearchAgent:
         self.search_provider = self._init_search_provider()
     
     def _init_search_provider(self):
-        """初始化检索提供者（自动降级链）
-
-        优先级：
-        1. SciMaster MCP（真实 API Key + npx 可用时启用）
-        2. Crossref + arXiv（免费、无需 Key，兜底来源）
-        3. SciMaster CLI（最后降级）
-
-        任一来源失败自动切换到下一个，用户无感知。
-        """
-        providers = []
-
-        mcp = SciMasterMCPProvider()
-        if mcp.is_available():
-            providers.append(mcp)
-
-        real = RealSearchProvider()
-        if real.is_available():
-            providers.append(real)
-
-        cli = SciMasterCLIProvider()
-        if cli.is_available():
-            providers.append(cli)
-
-        if not providers:
+        provider = create_search_provider()
+        if provider is None:
             print("警告: 检索服务不可用，将只生成检索计划")
-            return None
+        else:
+            names = [type(source).__name__ for source in provider.providers]
+            print(f"检索来源（按优先级）: {' -> '.join(names)}")
+        return provider
 
-        # 展示当前可用的来源
-        names = [p.__class__.__name__ for p in providers]
-        print(f"检索来源（按优先级）: {' -> '.join(names)}")
-
-        return FallbackSearchProvider(providers)
-    
     def run(self):
         """运行 Agent 主循环"""
         print("="*50)
@@ -330,27 +304,9 @@ class LiteratureSearchAgent:
         print("以树形图查看文献结构")
         print("=" * 50)
         
-        # 检索主题的优先级：
-        #   1. 用户最初描述的研究兴趣（信息量最大，含具体领域词）
-        #   2. 澄清后的解读结论
-        #   3. 需求翻译卡中的主关键词
-        # 不能反过来用「解读结论」优先：多轮澄清后它常被收敛成
-        # 「理论研究」「实践应用」这类无区分度的词，拿去检索会跑偏。
         sm = self.state_machine
-        candidates = [sm.user_input, sm.interpretation]
         plan = sm.plan_card
-        if plan:
-            candidates.append(" ".join(plan.suggested_keywords.get('primary', [])[:3]))
-
-        vague = {'理论研究', '实践应用', '不确定', '系统实现', '理论分析', '实验验证'}
-        topic = ""
-        for c in candidates:
-            c = (c or "").strip()
-            if c and c not in vague:
-                topic = c
-                break
-        if not topic:
-            topic = (sm.user_input or sm.interpretation or "").strip()
+        topic = map_topic(sm) or (sm.user_input or sm.interpretation or "").strip()
         if not topic:
             print("没有得到有效的研究主题，请回到上一步重新描述。")
             return
@@ -377,53 +333,28 @@ class LiteratureSearchAgent:
             cfg = dict(seed_limit=15, per_topic=3, topics_per_aspect=3, max_queries=18)
         
         try:
-            from litmap.builder import LiteratureMapBuilder, summarize
-            from litmap.render import to_html, to_json, to_markdown
+            from litmap.builder import summarize
         except ImportError as e:
             print(f"[错误] 文献地图模块不可用：{e}")
             return
         
-        llm = None if isinstance(self.clarifier.llm_client, MockLLMClient) else self.clarifier.llm_client
-        
-        builder = LiteratureMapBuilder(
-            provider=self.search_provider,
-            llm_client=llm,
-            **cfg,
-        )
         try:
-            litmap = builder.build(topic)
+            litmap = build_map(topic, self.search_provider, self.clarifier.llm_client, **cfg)
         except Exception as e:
             print(f"[错误] 构建文献地图失败：{e}")
             return
         
-        # 输出三份产物
-        import os
-        from datetime import datetime
-        output_dir = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)), "output", "maps"
-        )
-        os.makedirs(output_dir, exist_ok=True)
-        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        slug = "".join(c if (c.isalnum() or c in "-_") else "_" for c in topic)[:40]
-        base = os.path.join(output_dir, f"{slug}_{stamp}")
-        
-        with open(base + ".html", "w", encoding="utf-8") as f:
-            f.write(to_html(litmap))
-        with open(base + ".md", "w", encoding="utf-8") as f:
-            f.write(to_markdown(litmap))
-        with open(base + ".json", "w", encoding="utf-8") as f:
-            f.write(to_json(litmap))
-        
+        paths = save_map(litmap, topic)
         print()
         print(summarize(litmap))
         print()
-        print(f"[已保存] 树形图（浏览器打开）：{base}.html")
-        print(f"[已保存] 层级大纲：{base}.md")
-        print(f"[已保存] 结构化数据：{base}.json")
+        print(f"[已保存] 树形图（浏览器打开）：{paths['html']}")
+        print(f"[已保存] 层级大纲：{paths['md']}")
+        print(f"[已保存] 结构化数据：{paths['json']}")
         
         try:
             import webbrowser
-            webbrowser.open("file://" + os.path.abspath(base + ".html"))
+            webbrowser.open("file://" + os.path.abspath(paths["html"]))
             print("\n已在浏览器中打开导图。")
         except Exception:
             pass
@@ -524,151 +455,17 @@ class LiteratureSearchAgent:
         self.state_machine.transition(AgentState.GENERATE_PLAN_CARD)
     
     def _export_plan_card_to_txt(self, plan_card) -> str:
-        """
-        将需求翻译卡导出为 txt 文件
-        
-        Args:
-            plan_card: PlanCard 实例
-            
-        Returns:
-            输出文件路径，失败返回空字符串
-        """
-        import os
-        from datetime import datetime
-        
         try:
-            # 创建 output 目录
-            output_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "output")
-            os.makedirs(output_dir, exist_ok=True)
-            
-            # 生成文件名
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"plan_card_{timestamp}.txt"
-            output_path = os.path.join(output_dir, filename)
-            
-            # 写入文件
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write("="*60 + "\n")
-                f.write("需求翻译卡\n")
-                f.write("="*60 + "\n\n")
-                
-                f.write(f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
-                
-                f.write(f"研究兴趣: {plan_card.research_interest}\n")
-                f.write(f"解读问题: {plan_card.interpreted_question}\n")
-                f.write(f"研究类型: {plan_card.research_intent_type}\n\n")
-                
-                f.write("关键维度:\n")
-                for dim in plan_card.key_dimensions:
-                    f.write(f"  - {dim}\n")
-                f.write("\n")
-                
-                f.write("建议关键词:\n")
-                f.write(f"  主要: {', '.join(plan_card.suggested_keywords['primary'])}\n")
-                f.write(f"  变体: {', '.join(plan_card.suggested_keywords['variants'])}\n")
-                f.write(f"  相邻领域: {', '.join(plan_card.suggested_keywords['adjacent_fields'])}\n\n")
-                
-                f.write("不确定性:\n")
-                for unc in plan_card.uncertainties:
-                    f.write(f"  - {unc}\n")
-                f.write("\n")
-                
-                f.write("检索计划:\n")
-                f.write(f"  模式: {plan_card.search_plan['mode']}\n")
-                f.write("  建议查询:\n")
-                for query in plan_card.search_plan['suggested_queries']:
-                    f.write(f"    - {query}\n")
-                f.write("\n")
-                
-                f.write("下一步行动:\n")
-                for action in plan_card.next_actions:
-                    f.write(f"  - {action}\n")
-                f.write("\n")
-                
-                f.write("="*60 + "\n")
-            
-            return output_path
-            
+            return save_cli("plan_card", plan_text(plan_card.to_dict(), cli=True))
         except Exception as e:
             print(f"\n[错误] 导出失败: {e}")
             return ""
-    
+
     def _export_search_results_to_txt(self, results: list) -> str:
-        """
-        将检索结果导出为 txt 文件
-        
-        Args:
-            results: 论文列表
-            
-        Returns:
-            输出文件路径，失败返回空字符串
-        """
-        import os
-        from datetime import datetime
-        
         try:
-            # 创建 output 目录
-            output_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "output")
-            os.makedirs(output_dir, exist_ok=True)
-            
-            # 生成文件名
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"search_results_{timestamp}.txt"
-            output_path = os.path.join(output_dir, filename)
-            
-            # 写入文件
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write("="*60 + "\n")
-                f.write("检索结果\n")
-                f.write("="*60 + "\n\n")
-                
-                f.write(f"生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
-                f.write(f"检索结果数量: {len(results)} 篇\n\n")
-                
-                # 如果有需求翻译卡，也写入查询信息
-                if self.state_machine.plan_card:
-                    f.write("检索查询:\n")
-                    for query in self.state_machine.plan_card.search_plan['suggested_queries']:
-                        f.write(f"  - {query}\n")
-                    f.write("\n")
-                
-                f.write("-"*60 + "\n\n")
-                
-                for i, paper in enumerate(results, 1):
-                    f.write(f"[{i}] {paper.get('title', '无标题')}\n\n")
-                    
-                    authors = paper.get('authors', [])
-                    if authors:
-                        f.write(f"作者: {', '.join(authors)}\n")
-                    
-                    year = paper.get('year', '')
-                    if year:
-                        f.write(f"年份: {year}\n")
-                    
-                    venue = paper.get('venue', '')
-                    if venue:
-                        f.write(f"发表: {venue}\n")
-                    
-                    doi = paper.get('doi', '')
-                    if doi:
-                        f.write(f"DOI: {doi}\n")
-                    
-                    url = paper.get('url', '')
-                    if url:
-                        f.write(f"链接: {url}\n")
-                    
-                    f.write(f"\n摘要: {paper.get('abstract', '无摘要')}\n")
-                    
-                    bibtex = paper.get('bibtex', '')
-                    if bibtex:
-                        f.write(f"\nBibTeX:\n{bibtex}\n")
-                    
-                    f.write("\n" + "-"*60 + "\n\n")
-                
-                f.write("="*60 + "\n")
-            
-            return output_path
-            
+            card = self.state_machine.plan_card
+            queries = card.search_plan["suggested_queries"] if card else None
+            return save_cli("search_results", results_text(results, cli=True, queries=queries))
         except Exception as e:
             print(f"\n[错误] 导出失败: {e}")
             return ""

@@ -119,62 +119,13 @@ class PlanCardGenerator:
     def _rule_based_generate(self, clarification_history: List[Dict[str, Any]],
                             user_input: str, interpretation: str) -> PlanCard:
         """基于规则的需求翻译卡生成（降级方案）"""
-        # 提取关键词
-        import re
-        stop_words = {"我", "想", "要", "做", "的", "了", "是", "在", "和", "与", "或", "研究", "问题"}
-        keywords = [w for w in re.findall(r'[\u4e00-\u9fa5]+|[a-zA-Z]+', interpretation) 
-                   if w not in stop_words and len(w) > 1]
-        
-        # 生成检索查询
-        queries = []
-        if keywords:
-            queries.append(" ".join(keywords[:3]))
-        if len(keywords) > 2:
-            queries.append(f"{keywords[0]} {keywords[2]}")
-        queries.append(f"{interpretation[:20]} research")
-        
-        # 确定研究类型
-        if "应用" in interpretation or "系统" in interpretation:
-            intent_type = "项目驱动"
-        elif "如何" in interpretation or "怎么" in interpretation:
-            intent_type = "问题驱动"
-        elif "兴趣" in interpretation or "探索" in interpretation:
-            intent_type = "兴趣驱动"
-        else:
-            intent_type = "不确定"
-        
-        # 提取维度
-        dimensions = []
-        if "设计" in interpretation or "交互" in interpretation:
-            dimensions.append("交互设计")
-        if "算法" in interpretation:
-            dimensions.append("算法优化")
-        if "评估" in interpretation or "效果" in interpretation:
-            dimensions.append("效果评估")
-        if "用户" in interpretation or "体验" in interpretation:
-            dimensions.append("用户体验")
-        if not dimensions:
-            dimensions = ["理论研究", "实践应用"]
-        
-        # 识别不确定性
-        uncertainties = []
-        for entry in clarification_history:
-            content = entry.get("content", "")
-            if "不知道" in content or "跳过" in content:
-                uncertainties.append("用户对某些方面不够确定，建议进一步探索")
-                break
-        if not uncertainties:
-            uncertainties.append("研究方向已初步明确，可在检索过程中进一步细化")
-        
-        # 建议相邻领域
-        adjacent = []
-        if any(k in keywords for k in ["大模型", "LLM", "AI"]):
-            adjacent.extend(["自然语言处理", "信息检索", "人机交互"])
-        elif any(k in keywords for k in ["检索", "搜索"]):
-            adjacent.extend(["数据挖掘", "知识图谱", "推荐系统"])
-        else:
-            adjacent.extend(["相关领域研究"])
-        
+        keywords = self._extract_keywords(interpretation)
+        queries = self._generate_queries(keywords, interpretation)
+        intent_type = self._determine_intent_type(interpretation)
+        dimensions = self._extract_dimensions(interpretation)
+        uncertainties = self._identify_uncertainties(clarification_history)
+        adjacent = self._suggest_adjacent_fields(keywords)
+
         return PlanCard(
             research_interest=user_input,
             interpreted_question=interpretation,
@@ -216,10 +167,8 @@ class PlanCardGenerator:
         if len(keywords) > 2:
             queries.append(f"{keywords[0]} {keywords[2]}")
         
-        # 英文查询（如果有中文关键词）
-        if any('\u4e00' <= c <= '\u9fff' for c in interpretation):
-            queries.append(f"{interpretation[:20]} research")
-        
+        # 保持旧生成器行为：纯英文主题也附加 research 查询。
+        queries.append(f"{interpretation[:20]} research")
         return queries[:3]
     
     def _determine_intent_type(self, interpretation: str) -> str:

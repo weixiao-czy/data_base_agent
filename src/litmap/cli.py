@@ -34,7 +34,7 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from litmap.builder import LiteratureMapBuilder, summarize  # noqa: E402
-from litmap.render import to_html, to_json, to_markdown      # noqa: E402
+from agent.maps import write_map      # noqa: E402
 from search.real_search import RealSearchProvider            # noqa: E402
 
 
@@ -113,19 +113,7 @@ def main(argv: Optional[list] = None) -> int:
     litmap = builder.build(topic)
 
     # ---- 输出 ----
-    os.makedirs(args.outdir, exist_ok=True)
-    slug = _slugify(topic)
-    paths = {
-        "html": os.path.join(args.outdir, f"{slug}.html"),
-        "md": os.path.join(args.outdir, f"{slug}.md"),
-        "json": os.path.join(args.outdir, f"{slug}.json"),
-    }
-    with open(paths["html"], "w", encoding="utf-8") as f:
-        f.write(to_html(litmap))
-    with open(paths["md"], "w", encoding="utf-8") as f:
-        f.write(to_markdown(litmap))
-    with open(paths["json"], "w", encoding="utf-8") as f:
-        f.write(to_json(litmap))
+    paths = write_map(litmap, args.outdir, _slugify(topic))
 
     _header("")
     _header(summarize(litmap))
