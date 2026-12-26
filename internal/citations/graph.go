@@ -132,7 +132,7 @@ func (c client) lookup(ctx context.Context, center search.Paper) (Graph, error) 
 			if id.doi == "" {
 				return
 			}
-			key, err := c.alexID(ctx, id.doi)
+			key, err := c.alexID(ctx, id.doi, &g.Center)
 			if err != nil {
 				g.Warnings = append(g.Warnings, fmt.Sprintf("OpenAlex 无法定位论文（%v）", err))
 				return

@@ -25,7 +25,7 @@ func TestDOIDirectionsAndDrillDown(t *testing.T) {
 			t.Errorf("unexpected host: %s", r.URL.Host)
 		}
 		if r.URL.Path == "/works/https://doi.org/10.1000/Example" {
-			return response(200, `{"id":"https://openalex.org/W1"}`)
+			return response(200, `{"id":"https://openalex.org/W1","title":"Center","publication_year":2020}`)
 		}
 		switch r.URL.Query().Get("filter") {
 		case "cited_by:W1":
@@ -44,7 +44,7 @@ func TestDOIDirectionsAndDrillDown(t *testing.T) {
 		t.Fatalf("%+v %v", g, err)
 	}
 	p := g.References[0]
-	if p.Title != "Ref" || p.Year != "2011" || p.DOI != "10.1200/Ref" || strings.Join(p.Authors, ",") != "Test" || g.Citations[0].Title != "Citing" {
+	if g.Center.Title != "Center" || g.Center.Year != "2020" || p.Title != "Ref" || p.Year != "2011" || p.DOI != "10.1200/Ref" || strings.Join(p.Authors, ",") != "Test" || g.Citations[0].Title != "Citing" {
 		t.Fatalf("wrong sides or metadata %+v", g)
 	}
 	next, err := c.lookup(t.Context(), p)

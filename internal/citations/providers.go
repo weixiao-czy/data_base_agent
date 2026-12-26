@@ -15,14 +15,23 @@ const (
 	scholarAPI = "https://api.semanticscholar.org/graph/v1/paper/"
 )
 
-func (c client) alexID(ctx context.Context, doi string) (string, error) {
-	var work struct{ ID string }
-	if err := c.get(ctx, alexAPI+"/https://doi.org/"+doi+"?select=id", &work); err != nil {
+func (c client) alexID(ctx context.Context, doi string, center *search.Paper) (string, error) {
+	var work alexWork
+	if err := c.get(ctx, alexAPI+"/https://doi.org/"+doi+"?select=id,title,publication_year", &work); err != nil {
 		return "", err
 	}
 	id := strings.TrimPrefix(work.ID, "https://openalex.org/")
 	if !alexPattern.MatchString(id) {
 		return "", errors.New("无效的作品标识")
+	}
+	if work.Title != "" && (center.Title == center.URL || center.Title == center.DOI || center.Title == doi) {
+		center.Title = work.Title
+	}
+	if center.Year == "" && work.Year > 0 {
+		center.Year = strconv.Itoa(work.Year)
+	}
+	if center.DOI == "" {
+		center.DOI = doi
 	}
 	return id, nil
 }
