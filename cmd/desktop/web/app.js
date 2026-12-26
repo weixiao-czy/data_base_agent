@@ -2,6 +2,9 @@ import { $, esc, icon, decorate } from './visual.js'
 import { conversation, settings, planText, paperText } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
+import { workspace } from './workspace.js'
+import { reveal, transition } from './motion.js'
+
 const api = window.go.main.App
 const bridge = window.runtime
 const branches = new Branches(api)
@@ -15,15 +18,25 @@ let prefs,
   method = '',
   timer
 
+const desk = workspace({
+  api,
+  toast,
+  panel,
+  dialog,
+  results: () => current.search_results || [],
+  prefs: () => prefs,
+  leaveMap,
+  options,
+})
 function toast(message) {
   clearTimeout(timer)
   const el = $('toast')
   el.textContent = String(message)
   el.hidden = false
-  timer = setTimeout(() => (el.hidden = true), 4800)
+  timer = setTimeout(() => (el.hidden = true), 2900)
 }
 function panel(title, html) {
-  document.querySelector('h2').textContent = title
+  dialog.querySelector('h2').textContent = title
   $('panel').innerHTML = html
   dialog.showModal()
 }
@@ -39,7 +52,7 @@ function refreshList() {
       )
       .join('') || `<div class="empty">${q ? '没有匹配的对话' : '还没有对话'}</div>`
 }
-function draw(c = current) {
+function draw(c = current, animate = false) {
   const welcome = c.messages.length === 0
   $('welcome').hidden = !welcome
   $(welcome ? 'start' : 'dock').append($('composer'))
@@ -49,7 +62,11 @@ function draw(c = current) {
   $('send').innerHTML = icon(active ? 'stop' : 'up')
   $('send').title = active ? '停止' : '发送'
   input.disabled = !!active
-  $('method').hidden = !welcome
+  $('mode').classList.toggle('online', prefs.has_key)
+  $('methods').hidden = !welcome
+  for (const btn of document.querySelectorAll('[data-method]'))
+    btn.setAttribute('aria-pressed', btn.dataset.method === method)
+  desk.sync()
   input.placeholder = welcome ? '描述你的研究兴趣，或输入一组关键词…' : '输入选项或补充说明…'
   $('status').textContent = active
     ? '处理中…'
@@ -57,14 +74,20 @@ function draw(c = current) {
       ? `第 ${c.round} / ${prefs.values.max_rounds} 轮`
       : 'Enter 发送'
   refreshList()
-  if (!active) input.focus()
-  $('scroll').scrollTop = welcome ? 0 : $('scroll').scrollHeight
+  if (!active && $('workspace').hidden && $('viewer').hidden) input.focus({ preventScroll: true })
+  const scroll = $('scroll')
+  scroll.scrollTop = welcome ? 0 : scroll.scrollHeight
+  const last = [...$('thread').querySelectorAll('.user')].at(-1)
+  if (last && !active && (c.search_results?.length || c.plan_card))
+    scroll.scrollTop = Math.min(scroll.scrollTop, last.offsetTop - scroll.offsetTop - 20)
+  if (animate && c.question) reveal([...$('thread').querySelectorAll('.agent')].at(-1))
 }
 function leaveMap() {
   $('viewer').hidden = true
   frame.removeAttribute('srcdoc')
 }
 function select(c = initial()) {
+  desk.close()
   if (active) api.Cancel()
   branches.take()
   active = ''
@@ -76,6 +99,7 @@ function select(c = initial()) {
 }
 function showMap(m) {
   if (!m) return
+  desk.close()
   $('mapTitle').textContent = m.topic
   frame.srcdoc = m.html
   $('viewer').hidden = false
@@ -97,8 +121,11 @@ async function submit(text, action = '') {
     step.action === 'search' && c.plan_card ? c.plan_card.search_plan.suggested_queries[0] : c.topic
   input.value = ''
   input.style.height = ''
-  draw(c)
   try {
+    await transition(!current.messages.length, () => {
+      if (id === active) draw(c)
+    })
+    if (id !== active) return
     let reply = await branches.take(step.action === 'probe' ? step.key : undefined)
     if (id !== active) return
     if (!reply?.question || reply.question.warning) {
@@ -140,13 +167,20 @@ async function submit(text, action = '') {
   } finally {
     if (active === id) {
       active = ''
-      draw()
+      draw(current, current === c)
     }
   }
 }
 function options() {
-  if (active) return
+  if (active) return toast('请先停止当前检索')
   panel('设置', settings(prefs))
+  const folder = $('folder')
+  api
+    .DataFolder()
+    .then((path) => (folder.textContent = path))
+    .catch(toast)
+  $('openFolder').onclick = () =>
+    api.OpenDataFolder().catch((e) => (folder.textContent = String(e)))
   $('panel').querySelector('form').onsubmit = async (e) => {
     e.preventDefault()
     const data = new FormData(e.target)
@@ -189,7 +223,7 @@ async function maps() {
         .join('') || '<p>输入研究主题，选择「生成文献地图」即可开始。</p>'),
   )
 }
-const methods = { '': '对话澄清', search: '直接检索', map: '生成文献地图' }
+
 const examples = [
   ['brain', '人工智能', '检索增强生成如何减少大语言模型的幻觉？'],
   ['leaf', '环境科学', '城市绿地对缓解热岛效应有多大影响？'],
@@ -204,7 +238,7 @@ function suggest() {
     .slice(page, page + 3)
     .map(
       ([i, label, text]) =>
-        `<button data-example="${text}"><span class="pair">${icon(i)}${label}${icon('link')}</span>${text}</button>`,
+        `<button data-example="${text}">${icon(i)}<span class="subject">${label}</span>${text}${icon('link')}</button>`,
     )
     .join('')
   page = 3 - page
@@ -216,6 +250,7 @@ async function copy(text) {
 async function act(b) {
   const d = b.dataset,
     a = d.action
+  if (d.work) return active ? toast('请先停止当前检索') : desk.act(b)
   if (d.chat) return select(chats.find((c) => c.id === d.chat))
   if (d.delete) {
     const c = chats.find((c) => c.id === d.delete)
@@ -240,8 +275,8 @@ async function act(b) {
   }
   if ('method' in d) {
     method = d.method
-    $('method').innerHTML = icon(method || 'spark') + methods[method] + icon('down')
-    dialog.close()
+    for (const btn of document.querySelectorAll('[data-method]'))
+      btn.setAttribute('aria-pressed', btn === b)
     input.focus()
     return
   }
@@ -313,7 +348,7 @@ async function start() {
     )
     panel(
       '连接外部 Agent',
-      `<p>在支持 stdio 的客户端中合并以下配置。默认可用本地规则生成计划，联网查询公开文献。请将两个 EXE 放在同一目录。</p><pre>${esc(config)}</pre><p>可调用工具</p><pre>clarify_topic · 澄清研究方向\nplan_search · 生成检索计划\nsearch_papers · 查找论文\nbuild_literature_map · 构建文献地图</pre><button class="solid" id="copy">${icon('copy')}复制配置</button>`,
+      `<p>在支持 stdio 的客户端中合并以下配置。默认可用本地规则生成计划，联网查询公开文献。请将两个 EXE 放在同一目录。</p><pre>${esc(config)}</pre><p>可调用工具</p><pre>clarify_topic · 澄清研究方向\nplan_search · 生成检索计划\nsearch_papers · 查找论文\nbuild_literature_map · 构建文献地图\ncitation_network · 查询双向引文\ncompare_papers · 对比给定的论文摘要</pre><button class="solid" id="copy">${icon('copy')}复制配置</button>`,
     )
     $('copy').onclick = () => {
       dialog.close()
@@ -321,13 +356,9 @@ async function start() {
     }
   }
   $('shuffle').onclick = suggest
-  $('method').onclick = () =>
-    panel(
-      '选择研究方式',
-      Object.entries(methods)
-        .map(([k, v]) => `<button data-method="${k}">${icon(k || 'spark')}${v}</button>`)
-        .join(''),
-    )
+  $('toggle').onclick = () => document.body.classList.toggle('collapsed')
+  for (const id of ['library', 'compare', 'network'])
+    $(id).onclick = () => (active ? toast('请先停止当前检索') : desk.open(id))
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (b && Object.keys(b.dataset).length) act(b).catch(toast)
@@ -362,5 +393,6 @@ async function start() {
     if (active === id) $('status').textContent = text
   })
   draw()
+  desk.load().catch(toast)
 }
 start().catch((err) => toast('启动失败 · ' + err))

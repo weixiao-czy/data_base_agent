@@ -1,5 +1,6 @@
 import { esc, icon } from './visual.js'
 
+import { paperTools } from './research.js'
 export function planText(c) {
   const k = c.suggested_keywords,
     plan = c.search_plan
@@ -48,16 +49,19 @@ function paper(p, i) {
   return `<section class="paper"><h3>${i + 1}. ${esc(p.title)}</h3><p>${esc(meta)}</p>
  ${p.doi ? `<p>DOI · ${esc(p.doi)}</p>` : ''}
  ${p.abstract ? `<details><summary>摘要</summary><p>${esc(p.abstract)}</p></details>` : ''}
- <div class="actions">${p.url ? `<button data-url="${esc(p.url)}" class="choice">${icon('link')}打开论文</button>` : ''}
+ <div class="actions">${paperTools(i, 'result')}${p.url ? `<button data-url="${esc(p.url)}" class="choice">${icon('link')}打开论文</button>` : ''}
  ${p.bibtex ? `<button data-bib="${i}" class="quick">${icon('copy')}复制 BibTeX</button>` : ''}</div></section>`
 }
 export function conversation(c, busy) {
   let html = c.messages
-    .map((m) => `<div class="${m.role === 'user' ? 'user' : 'agent'}">${esc(m.content)}</div>`)
+    .map(
+      (m, i) =>
+        `<div class="${m.role === 'user' ? (busy && i === c.messages.length - 1 ? 'user sent' : 'user') : 'agent'}">${esc(m.content)}</div>`,
+    )
     .join('')
   if (c.plan_card) html += card(c.plan_card)
   if (c.search_results?.length) html += c.search_results.map(paper).join('')
-  if (busy) return html + '<p>正在处理…</p>'
+  if (busy) return html + '<div class="waiting" role="status">正在处理 <i></i><i></i><i></i></div>'
   const button = (action, label, cls = 'choice') =>
     `<button class="${cls}" data-action="${action}">${label}</button>`
   html += '<div class="actions">'
@@ -95,6 +99,7 @@ export function settings(p) {
   const check = (label, k) =>
     `<label class="check"><input name="${k}" type="checkbox" ${v[k] ? 'checked' : ''}>${label}</label>`
   return `<form autocomplete="off">
+ <div class="storage"><div>本机数据目录<p id="folder"></p></div><button type="button" class="choice" id="openFolder">${icon('folder')}打开文件夹</button></div>
  <p>密钥仅保存在本机配置文件。留空保留原值，未配置时使用本地规则。</p>
  ${field('模型 API Key', 'openai_api_key', 'password', p.has_key ? 'placeholder="已配置"' : '')}
  ${p.has_key ? check('清除现有模型密钥', 'clearKey') : ''}

@@ -5,50 +5,53 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>文献检索 Agent</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="workspace.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <aside>
       <div class="brand">
-        <svg viewBox="0 0 40 40" aria-hidden="true">
-          <rect width="40" height="40" rx="12" fill="#126856" />
-          <path
-            d="M9 12q7 0 11 5v14q-4-5-11-5zM31 12q-7 0-11 5v14q4-5 11-5z"
-            fill="none"
-            stroke="white"
-            stroke-width="2"
-          />
-          <circle cx="20" cy="10" r="3" fill="#c8ef95" />
-        </svg>
-        <div>文献检索 <b>Agent</b><small>LITERATURE SEARCH</small></div>
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <path fill="#2052ce" d="M3 10 18 2l15 8-15 8z" />
+          <path fill="#668aef" d="m3 15 15 8 15-8v6l-15 8-15-8z" />
+          <path fill="#142e76" d="m3 24 15 8 15-8v3l-15 8-15-8z" /></svg
+        >文献检索 <b>Agent</b>
       </div>
-      <button id="new" class="solid"><i data-i="plus"></i>新建对话<kbd>Ctrl N</kbd></button>
-      <button id="maps"><i data-i="map"></i>文献地图</button>
+      <button id="new"><i data-i="compose"></i>新建对话<kbd>Ctrl N</kbd></button>
+      <nav>
+        <button id="library"><i data-i="shelf"></i>个人文献库<small id="count"></small></button>
+        <button id="compare"><i data-i="matrix"></i>论文解读</button>
+        <button id="network"><i data-i="network"></i>引文网络</button>
+        <button id="maps"><i data-i="map"></i>文献地图</button>
+      </nav>
       <div class="label">
-        对话历史<button id="filter" title="搜索历史"><i data-i="search"></i></button>
+        最近对话<button id="filter" title="搜索对话"><i data-i="search"></i></button>
       </div>
       <input id="historyQ" placeholder="搜索对话标题" hidden />
       <div id="history"></div>
       <div class="bottom">
-        <button id="mcp"><i data-i="plug"></i>连接外部 Agent<small>MCP</small></button>
+        <button id="mcp"><i data-i="plug"></i>外部 Agent<small>MCP</small></button>
         <button id="settings"><i data-i="settings"></i>设置</button>
       </div>
     </aside>
     <main>
-      <header>
-        <i data-i="book"></i><strong id="title">研究工作台</strong><button id="mode"></button>
+      <header class="top">
+        <button id="toggle" title="切换侧边栏" aria-label="切换侧边栏">
+          <i data-i="panel"></i></button
+        ><strong id="title">新对话</strong><button id="mode"></button>
       </header>
       <div id="scroll">
         <div id="welcome" class="column">
           <section id="hero">
-            <svg id="field" viewBox="0 0 460 220" aria-hidden="true"></svg>
-            <div class="eyebrow"><span></span> LITERATURE EXPLORER</div>
-            <h1>想探索什么<span>研究问题</span>？</h1>
-            <p>从一个想法出发，梳理关键词、查找论文，绘制文献地图。</p>
+            <div>
+              <h1>今天想研究什么？</h1>
+              <p>从研究问题到文献对读，先说说你的想法。</p>
+            </div>
+            <svg id="drawing" viewBox="0 0 250 132" aria-hidden="true"></svg>
           </section>
           <div id="start"></div>
           <div class="suggest">
-            <h3>试试这些研究方向</h3>
+            <h3>试试这些问题</h3>
             <button id="shuffle"><i data-i="rotate"></i>换一组</button>
           </div>
           <div id="examples"></div>
@@ -61,17 +64,20 @@
           id="input"
           rows="2"
           maxlength="2000"
-          placeholder="描述你的研究兴趣，或输入一组关键词…"
+          placeholder="输入研究问题或论文关键词…"
           aria-label="研究兴趣"
         ></textarea>
         <div class="tools">
-          <button id="method" type="button">
-            <i data-i="spark"></i>对话澄清<i data-i="down"></i>
-          </button>
-          <span id="status">Enter 发送</span
-          ><button class="solid" id="send" title="发送"><i data-i="up"></i></button>
+          <div id="methods" role="group" aria-label="研究方式">
+            <button id="method" type="button" data-method=""><i data-i="chat"></i>对话澄清</button>
+            <button type="button" data-method="search"><i data-i="search"></i>直接检索</button>
+            <button type="button" data-method="map"><i data-i="map"></i>文献地图</button>
+          </div>
+          <span id="status"></span
+          ><button id="send" class="solid" title="发送"><i data-i="up"></i></button>
         </div>
       </form>
+      <section id="workspace" hidden></section>
       <div id="viewer" hidden>
         <header>
           <button id="back"><i data-i="back"></i>返回对话</button><strong id="mapTitle"></strong>

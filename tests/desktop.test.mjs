@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
 import { conversation } from '../cmd/desktop/web/render.js'
 
+import { graphView, reportView, editor, libraryRow } from '../cmd/desktop/web/research.js'
+
 function question(key = '1') {
   return {
     question: {
@@ -61,4 +63,33 @@ test('untrusted paper metadata renders as text', () => {
   c.search_results = [{ title: '<img src=x>', url: '" onclick="alert(1)', abstract: '<script>' }]
   const html = conversation(c, false)
   assert.doesNotMatch(html, /<img|<script| onclick="/)
+})
+test('citation direction and node indices preserve the provider mapping', () => {
+  const paper = { title: '<test value="unsafe">', year: '2020' }
+  const html = graphView({ center: paper, references: [paper], citations: [paper, paper] })
+  assert.doesNotMatch(html, /<test/)
+  assert.equal(html.match(/data-edge=/g).length, 3)
+  assert.match(html, /left:0%[^>]+data-index="1"/)
+  assert.match(html, /left:74%[^>]+data-index="3"/)
+})
+test('matrix exposes evidence, handles gaps, and escapes model and book fields', () => {
+  const x = '</textarea><script>alert(1)</script>'
+  const book = {
+    paper: { title: x, authors: [x] },
+    tags: [x],
+    status: 'read',
+    note: x,
+    added_at: '2026-01-01',
+  }
+  const report = {
+    rows: [{ index: 1, title: x, excerpt: x, method: { text: x, quote: x } }],
+    comparisons: [{ text: x, sources: [{ quote: x, index: 1 }] }],
+    mode: 'ai',
+    warning: x,
+  }
+  const html = reportView(report, x)
+  assert.match(html, /核对原句/)
+  assert.match(html, /没有可核对的依据/)
+  assert.doesNotMatch(html + editor(book) + libraryRow(book, 0), /<script>/)
+  assert.doesNotMatch(reportView({ ...report, mode: 'local' }, ''), /AI 证据矩阵/)
 })

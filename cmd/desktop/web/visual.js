@@ -1,5 +1,45 @@
+export function decorate() {
+  document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
+  // A folded research notebook with a plotted surface, drawn on a common grid.
+  const project = (u, v) => [
+    55 + 98 * u + 66 * v,
+    81 +
+      28 * u -
+      47 * v -
+      45 * Math.exp(-((u - 0.53) ** 2 * 10 + (v - 0.55) ** 2 * 12)) +
+      7 * Math.sin(6 * u + 2 * v),
+  ]
+  let lines = ''
+  for (let axis = 0; axis < 2; axis++) {
+    for (let i = 0; i <= 18; i++) {
+      const points = Array.from({ length: 39 }, (_, j) =>
+        project(...(axis ? [i / 18, j / 38] : [j / 38, i / 18]))
+          .map((x) => x.toFixed(2))
+          .join(','),
+      ).join(' ')
+      lines += `<polyline points="${points}" stroke-opacity="${i % 3 ? '.4' : '.85'}"/>`
+    }
+  }
+  $('drawing').innerHTML = `<g fill="#f4f7ff" stroke="#6c8ee5" stroke-linejoin="round">
+  <path d="M33 90 106 36 224 71 149 125Z"/><path d="m33 86 73-54 118 35-75 54Z" fill="#d8e3ff"/>
+  <path d="M33 81 106 27 224 62 149 54l-0 0 0 62Z" fill="white"/>
+  <path d="M33 81 106 27 224 62 149 116Z" fill="#fff"/>
+  <path d="M44 78 117 27 M49 80 122 28" stroke-opacity=".45"/>
+  </g><g fill="none" stroke="#2454ca" stroke-width=".85">${lines}</g>
+  <path d="M15 73h28m154-43h29m-9 63v21M110 9v19" stroke="#6991e7" stroke-dasharray="2 3"/>
+  <g fill="#2855bc"><circle cx="17" cy="73" r="2.4"/><circle cx="110" cy="9" r="2"/><circle cx="226" cy="30" r="2.4"/><circle cx="217" cy="114" r="2"/></g>`
+}
 // Small line icons shared by navigation, the editor and result controls.
 const paths = {
+  panel: 'M3 4h18v16H3zM10 4v16',
+  shelf: 'M4 4v16M8 4v16M12 6v14M15 4l5 16',
+  matrix: 'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
+  compose: 'M18 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6m5-2 3 3-9 9-4 1 1-4z',
+  network:
+    'M12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm-7 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm14 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 7v4H5v4m7-4h7v4',
+  mark: 'M6 4h12v17l-6-4-6 4z',
+  folder: 'M3 6h6l3 3h9v10H3z',
+  check: 'm4 12 5 5L20 6',
   plus: 'M5 12h14M12 5v14',
   x: 'm6 6 12 12M6 18 18 6',
   back: 'M20 12H4l7-7m-7 7 7 7',
@@ -32,21 +72,3 @@ export const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
-export function decorate() {
-  document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
-  // Draw the field as sampled curves. Nodes mark intersections along the wave.
-  let svg = ''
-  for (let j = 0; j < 26; j++) {
-    let path = ''
-    for (let i = 0; i <= 94; i++) {
-      const x = i * 5,
-        t = i / 94
-      const y = 138 + Math.sin(6 * t + 0.094 * j) * (0.25 + t) * 62 + (j - 13) * (1.7 + t * 0.9)
-      path += (i ? 'L' : 'M') + x + ' ' + y.toFixed(1)
-      if ((i * 43 + j * 71) % 157 === 1 && x > 112)
-        svg += `<circle cx="${x}" cy="${y}" r="${2 + (j % 3)}" fill="${j % 2 ? '#298d76' : '#afa647'}"/>`
-    }
-    svg += `<path d="${path}" fill="none" stroke="#28876e" opacity=".31" stroke-width=".9"/>`
-  }
-  $('field').innerHTML = svg
-}
