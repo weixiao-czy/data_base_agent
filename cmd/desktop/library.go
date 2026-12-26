@@ -294,7 +294,16 @@ func writeBook(root *os.Root, b Book) error {
 	if err != nil {
 		return err
 	}
-	return root.Rename(tmp, filepath.Join("library", b.ID+".json"))
+	return moveRecord(root, tmp, filepath.Join("library", b.ID+".json"))
+}
+
+// Windows virtualized folders can reject handle-relative renameat. Both
+// paths here are internal names below directories opened through the root.
+func moveRecord(root *os.Root, from, to string) error {
+	if runtime.GOOS == "windows" {
+		return os.Rename(filepath.Join(root.Name(), from), filepath.Join(root.Name(), to))
+	}
+	return root.Rename(from, to)
 }
 
 func (a *App) RemoveBook(id string) error {
@@ -312,5 +321,5 @@ func (a *App) RemoveBook(id string) error {
 	if err := root.MkdirAll(trash, 0700); err != nil {
 		return err
 	}
-	return root.Rename(filepath.Join("library", id+".json"), filepath.Join(trash, id+".json"))
+	return moveRecord(root, filepath.Join("library", id+".json"), filepath.Join(trash, id+".json"))
 }
