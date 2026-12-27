@@ -30,7 +30,7 @@ func TestProtocol(t *testing.T) {
 	}
 	defer cs.Close()
 	tools, err := cs.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 6 {
+	if err != nil || len(tools.Tools) != 8 {
 		t.Fatal(tools, err)
 	}
 	for _, tc := range []struct {
@@ -42,6 +42,10 @@ func TestProtocol(t *testing.T) {
 		{"plan_search", map[string]any{"topic": "retrieval", "focus": "semantic search"}, false},
 		{"search_papers", map[string]any{"query": "retrieval"}, false},
 		{"search_papers", map[string]any{"query": "retrieval", "limit": 0}, true},
+		{"check_idea", map[string]any{"idea": "private research topic", "queries": []string{"retrieval"}}, false},
+		{"check_idea", map[string]any{"idea": "private research topic", "queries": []string{}}, true},
+		{"review_idea", map[string]any{"idea": "idea", "papers": []article{{Title: "test", Abstract: "local excerpt"}}}, true},
+		{"review_idea", map[string]any{"idea": "idea", "papers": []article{{Title: "test", Abstract: "local excerpt"}}, "use_ai": true}, true},
 		{"build_literature_map", map[string]any{"topic": "retrieval", "max_queries": 1}, false},
 		{"build_literature_map", map[string]any{"topic": "retrieval", "max_queries": 21}, true},
 		{"citation_network", map[string]any{"identifier": "invalid"}, true},

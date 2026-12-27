@@ -139,5 +139,6 @@ func server(llm *planning.Client, find lookup, discover discovery) *mcp.Server {
 			return nil, result, err
 		})
 	registerResearch(s, llm, slots)
+	registerIdea(s, llm, multi)
 	return s
 }
