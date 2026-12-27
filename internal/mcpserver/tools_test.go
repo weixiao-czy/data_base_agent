@@ -15,7 +15,11 @@ func TestProtocol(t *testing.T) {
 		return []search.Paper{{Title: q, Authors: []string{}, Source: "test"}}, nil
 	}
 	a, b := mcp.NewInMemoryTransports()
-	ss, err := server(&planning.Client{}, find).Connect(ctx, a, nil)
+	discover := func(ctx context.Context, q string, n int) (search.Discovery, error) {
+		papers, err := find(ctx, q, n)
+		return search.Discovery{Papers: papers, Sources: []search.SourceStatus{{Name: "Test", Count: len(papers)}}}, err
+	}
+	ss, err := server(&planning.Client{}, find, discover).Connect(ctx, a, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -46,15 +46,22 @@ func (c *Client) fetch(ctx context.Context, fn provider, query string, limit int
 	return fn(ctx, query, limit)
 }
 
+func validateQuery(query string, limit int) error {
+	if query == "" || utf8.RuneCountInString(query) > 2000 || strings.ContainsRune(query, 0) {
+		return errors.New("请输入 1 到 2000 个字符的检索词")
+	}
+	if limit < 1 || limit > 50 {
+		return errors.New("检索数量应在 1 到 50 之间")
+	}
+	return nil
+}
+
 // Search prefers SciMaster. Otherwise use Crossref, fill remaining slots with
 // arXiv, and only try the CLI if both public sources returned no papers.
 func (c *Client) Search(ctx context.Context, query string, limit int) ([]Paper, error) {
 	query = strings.TrimSpace(query)
-	if query == "" || utf8.RuneCountInString(query) > 2000 || strings.ContainsRune(query, 0) {
-		return nil, errors.New("请输入 1 到 2000 个字符的检索词")
-	}
-	if limit < 1 || limit > 50 {
-		return nil, errors.New("检索数量应在 1 到 50 之间")
+	if err := validateQuery(query, limit); err != nil {
+		return nil, err
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -88,6 +95,42 @@ func (c *Client) Search(ctx context.Context, query string, limit int) ([]Paper, 
 	return papers, nil
 }
 
+func normalizeTitle(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, s)
+}
+
+func bareDOI(s string) string {
+	s = strings.TrimSpace(s)
+	for _, prefix := range []string{"https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"} {
+		if len(s) >= len(prefix) && strings.EqualFold(s[:len(prefix)], prefix) {
+			return strings.TrimSpace(s[len(prefix):])
+		}
+	}
+	return s
+}
+
+type paperID struct{ doi, link, title string }
+
+func identity(p Paper) paperID {
+	return paperID{strings.ToLower(bareDOI(p.DOI)), SafeLink(p.URL), normalizeTitle(p.Title)}
+}
+
+func (a paperID) matches(b paperID) bool {
+	return a.doi != "" && a.doi == b.doi ||
+		a.link != "" && a.link == b.link ||
+		a.title != "" && a.title == b.title
+}
+
+// SamePaper compares nonempty normalized DOIs, URLs and titles across queries.
+func SamePaper(a, b Paper) bool {
+	return identity(a).matches(identity(b))
+}
+
 func unique(items []Paper, limit int) []Paper {
 	out := make([]Paper, 0, limit)
 	seen := make(map[string]bool)
@@ -96,25 +139,20 @@ func unique(items []Paper, limit int) []Paper {
 		if p.Title == "" {
 			continue
 		}
-		title := strings.Map(func(r rune) rune {
-			if unicode.IsLetter(r) || unicode.IsDigit(r) {
-				return unicode.ToLower(r)
-			}
-			return -1
-		}, p.Title)
-		doi := strings.ToLower(strings.TrimSpace(p.DOI))
-		p.URL = SafeLink(p.URL)
-		if p.URL == "" && strings.HasPrefix(doi, "10.") {
+		id := identity(p)
+		p.DOI = bareDOI(p.DOI)
+		p.URL = id.link
+		if p.URL == "" && strings.HasPrefix(id.doi, "10.") {
 			p.URL = SafeLink("https://doi.org/" + p.DOI)
 		}
-		if seen["doi:"+doi] || seen["title:"+title] || seen["url:"+p.URL] {
+		if seen["doi:"+id.doi] || seen["title:"+id.title] || seen["url:"+p.URL] {
 			continue
 		}
-		if title != "" {
-			seen["title:"+title] = true
+		if id.title != "" {
+			seen["title:"+id.title] = true
 		}
-		if doi != "" {
-			seen["doi:"+doi] = true
+		if id.doi != "" {
+			seen["doi:"+id.doi] = true
 		}
 		if p.URL != "" {
 			seen["url:"+p.URL] = true

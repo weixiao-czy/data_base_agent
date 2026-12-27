@@ -24,6 +24,7 @@ export function next(c, text, action, max) {
     c.history = [{ role: 'user', content: text }]
     c.plan_card = null
     c.search_results = []
+    c.sources = []
     c.mapped = false
     return { action: action || 'restate' }
   }
@@ -84,6 +85,7 @@ export function accept(c, action, r) {
   } else if (action === 'search') {
     c.stage = 'results'
     c.search_results = r.papers || []
+    c.sources = r.sources || []
     answer(
       c.search_results.length
         ? `检索到 ${c.search_results.length} 篇论文`

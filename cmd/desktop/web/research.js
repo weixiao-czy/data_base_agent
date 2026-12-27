@@ -1,4 +1,12 @@
 import { esc, icon } from './visual.js'
+
+export function sourceList(sources = []) {
+  if (!sources.length) return ''
+  const warnings = sources.filter((s) => s.warning)
+  return `<details class="sources"><summary>检索来源 · ${sources.length} 个${warnings.length ? ' · ' + warnings.length + ' 个未完整返回' : ''}</summary>
+    <p>以下为各来源合并前的候选数。</p>${sources.map((s) =>
+      `<p><b>${esc(s.name)}</b> · ${esc(s.count)} 篇 ${esc(s.warning)}</p>`).join('')}</details>`
+}
 export const statuses = { unread: '未读', reading: '在读', read: '已读' }
 export function meta(p) {
   return esc(

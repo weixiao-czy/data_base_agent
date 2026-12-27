@@ -23,11 +23,12 @@ type Request struct {
 	Round   int              `json:"round"`
 }
 type Reply struct {
-	Question *planning.Question `json:"question,omitempty"`
-	Card     *planning.Card     `json:"card,omitempty"`
-	Papers   []search.Paper     `json:"papers,omitempty"`
-	Map      *Document          `json:"map,omitempty"`
-	Warning  string             `json:"warning,omitempty"`
+	Question *planning.Question    `json:"question,omitempty"`
+	Card     *planning.Card        `json:"card,omitempty"`
+	Papers   []search.Paper        `json:"papers,omitempty"`
+	Sources  []search.SourceStatus `json:"sources,omitempty"`
+	Map      *Document             `json:"map,omitempty"`
+	Warning  string                `json:"warning,omitempty"`
 }
 
 func (a *App) Cancel() {
@@ -83,7 +84,8 @@ func (a *App) Run(r Request) (Reply, error) {
 		card, warn := llm.Plan(ctx, r.Topic, r.Focus, r.History)
 		out.Card, out.Warning = &card, warn
 	case "search":
-		out.Papers, err = provider.Search(ctx, r.Topic, cfg.Limit)
+		result, e := provider.Discover(ctx, r.Topic, cfg.Limit)
+		out.Papers, out.Sources, err = result.Papers, result.Sources, e
 	case "map":
 		b := litmap.Builder{Search: provider.Search, Progress: func(s string) { runtime.EventsEmit(a.ctx, "progress", r.ID, s) }}
 		if cfg.Key != "" {

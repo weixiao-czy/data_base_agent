@@ -37,7 +37,7 @@ func Run(args []string) {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	if err := server(&llm, papers.Search).Run(ctx, &mcp.StdioTransport{}); err != nil && ctx.Err() == nil {
+	if err := server(&llm, papers.Search, papers.Discover).Run(ctx, &mcp.StdioTransport{}); err != nil && ctx.Err() == nil {
 		log.Fatal(err)
 	}
 }

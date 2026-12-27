@@ -1,6 +1,6 @@
 import { esc, icon, folio } from './visual.js'
 
-import { paperTools } from './research.js'
+import { paperTools, sourceList } from './research.js'
 export function planText(c) {
   const k = c.suggested_keywords,
     plan = c.search_plan
@@ -66,6 +66,7 @@ export function conversation(c, busy) {
     )
     .join('')
   if (c.plan_card) html += card(c.plan_card)
+  html += sourceList(c.sources)
   if (c.search_results?.length) html += c.search_results.map(paper).join('')
   if (busy)
     return (
@@ -122,7 +123,7 @@ export function settings(p) {
  ${field('模型名称', 'openai_model')}
  ${check('按选项预生成下一题（额外消耗模型额度）', 'prefetch')}
  <details><summary>SciMaster 检索</summary>
- <p>${p.has_sci ? '已从本机配置读取 SciMaster 密钥。留空会保留密钥。' : '未配置 SciMaster 密钥，可直接检索 Crossref 和 arXiv。'}</p>
+ <p>${p.has_sci ? '已从本机配置读取 SciMaster 密钥。留空会保留密钥。' : '未配置 SciMaster 密钥，可检索 Crossref、arXiv、OpenAlex 和 Europe PMC。'}</p>
  ${field('SciMaster API Key', 'scimaster_api_key', 'password', p.has_sci ? 'placeholder="已配置"' : '')}
  ${p.has_sci ? check('清除 SciMaster 密钥', 'clearSci') : ''}
  ${field('SciMaster 地址', 'scimaster_base_url', 'url')}
