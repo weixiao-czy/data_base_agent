@@ -1,4 +1,5 @@
 import { $, esc, icon } from './visual.js'
+import { ideaPage } from './idea.js'
 import {
   statuses,
   libraryRow,
@@ -11,7 +12,12 @@ import {
 } from './research.js'
 
 const key = (p) => p.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || p.doi || p.url || p.title
-const pageNames = { library: '个人文献库', compare: '论文解读', network: '引文网络' }
+const pageNames = {
+  idea: 'Idea 查重',
+  library: '个人文献库',
+  compare: '论文解读',
+  network: '引文网络',
+}
 const launch = (label, action, svg) =>
   `<button class="solid" data-work="${action}">${icon(svg)}${label}</button>`
 
@@ -27,7 +33,9 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     answer,
     position = 0
   let saved = new Map()
+  const ideas = ideaPage({ api, view, sync, run, toast, panel, dialog, options, prefs })
   function target(d) {
+    if (d.group === 'idea') return ideas.paper(d.index)
     const item = { node: nodes, book: books, result: results() }[d.group]?.[d.index]
     return d.group === 'book' ? item?.paper : item
   }
@@ -190,11 +198,17 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       .querySelectorAll('[data-abstract]')
       .forEach((el) => (el.oninput = () => (reading[el.dataset.abstract].abstract = el.value)))
   }
-  async function run(id, fn, render) {
+  async function run(id, fn, render, output = 'answer') {
     if (job) return toast('已有任务进行中，请等待或先取消')
-    const request = (job = { id })
-    const el = $('answer')
-    el.innerHTML = `<div class="actions"><div class="waiting">正在${id === 'reading' ? '整理摘要证据' : '查询引文关系'} <i></i><i></i><i></i></div><button class="choice" data-work="cancel">取消</button></div>`
+    const request = (job = { id, output })
+    const el = $(output)
+    const label = {
+      reading: '整理摘要证据',
+      citations: '查询引文关系',
+      idea: '检索相似论文并核对术语',
+      review: '分析差异并核对引句',
+    }
+    el.innerHTML = `<div class="actions"><div class="waiting">正在${label[id]} <i></i><i></i><i></i></div><button class="choice" data-work="cancel">取消</button></div>`
     el.scrollIntoView({ block: 'nearest' })
     try {
       const result = await fn()
@@ -262,6 +276,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     )
   }
   function open(id) {
+    if (id === 'idea') ideas.open()
     if (id === 'library') library()
     if (id === 'compare') compare([...selected.values()])
     if (id === 'network') network()
@@ -273,8 +288,9 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       case 'close':
         return close()
       case 'cancel':
+        if (!job) return
+        $(job.output).textContent = '已取消'
         cancel()
-        $('answer').textContent = '已取消'
         return
       case 'library':
         return library()

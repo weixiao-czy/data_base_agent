@@ -1,0 +1,46 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/weixiao-czy/data_base_agent/internal/idea"
+)
+
+func (a *App) ideaTask(id string) (context.Context, func(), error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if _, busy := a.jobs[id]; busy {
+		return nil, nil, errors.New("请等待当前任务完成或先取消")
+	}
+	ctx, cancel := context.WithTimeout(a.ctx, 90*time.Second)
+	a.jobs[id] = cancel
+	return ctx, func() {
+		cancel()
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		delete(a.jobs, id)
+	}, nil
+}
+
+func (a *App) CheckIdea(input idea.Input) (idea.Report, error) {
+	ctx, done, err := a.ideaTask("idea")
+	if err != nil {
+		return idea.Report{}, err
+	}
+	defer done()
+	_, client := a.clients()
+	return idea.Analyze(ctx, input, client.Discover)
+}
+
+// Only called by the separate, opt-in review dialog.
+func (a *App) ReviewIdea(input idea.ReviewInput) (idea.ReviewReport, error) {
+	ctx, done, err := a.ideaTask("review")
+	if err != nil {
+		return idea.ReviewReport{}, err
+	}
+	defer done()
+	llm, _ := a.clients()
+	return idea.Review(ctx, input, llm)
+}

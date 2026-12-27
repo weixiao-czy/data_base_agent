@@ -5,6 +5,29 @@ import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
 import { conversation, settings } from '../cmd/desktop/web/render.js'
 
 import { graphView, reportView, editor, libraryRow } from '../cmd/desktop/web/research.js'
+import { ideaForm, matchList, reviewView } from '../cmd/desktop/web/idea.js'
+
+test('idea drafts, retrieved papers, source failures and model responses are escaped', () => {
+  const bad = '</textarea><img onerror=alert(1)>'
+  const paper = { title: bad, authors: [], source: bad, abstract: bad }
+  const report = {
+    total: 1,
+    warning: bad,
+    suggestions: [bad],
+    queries: [{ query: bad, sources: [{ name: bad, warning: bad, count: 1 }], warning: bad }],
+    matches: [{ paper, overlap: [bad], unverified: [bad], evidence: bad, queries: [bad] }],
+  }
+  const markup = matchList(report)
+  assert.match(markup, /部分检索未完成/)
+  assert.match(markup, /data-group="idea"/)
+  assert.match(markup, /AI 创新性分析/)
+  assert.doesNotMatch(matchList({ ...report, matches: [] }), /id="reviewIdea"/)
+  const review = reviewView({ findings: [{ index: 1, quote: bad, test: bad }] }, [paper])
+  for (const content of [markup, review, ideaForm({ idea: bad, terms: bad })]) {
+    assert.doesNotMatch(content, /<img/)
+    assert.match(content, /&lt;img/)
+  }
+})
 
 test('settings distinguish local rules from saved credentials for each provider', () => {
   const local = settings({ values: {} })

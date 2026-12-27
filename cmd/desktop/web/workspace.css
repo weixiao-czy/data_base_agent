@@ -369,3 +369,78 @@ td small {
 .reading textarea {
   display: block;
 }
+
+.idea-form {
+  display: grid;
+  gap: 10px;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--float);
+}
+.idea-form label {
+  font-weight: 600;
+}
+.idea-form small {
+  font-size: 12px;
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.idea-form textarea {
+  resize: vertical;
+  padding: 12px 14px;
+  line-height: 1.7;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.idea-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+}
+.idea-foot p {
+  font-size: 12px;
+  color: var(--sub);
+}
+.idea-foot button {
+  flex: none;
+}
+.idea-next {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin: 16px 0;
+  box-shadow: var(--shadow);
+}
+.idea-next h3,
+.idea-match b {
+  color: var(--deep);
+}
+.idea-next p,
+.idea-next button,
+.idea-match p {
+  margin-top: 8px;
+}
+.idea-match blockquote {
+  border-left: 3px solid var(--coral);
+  padding: 4px 14px;
+  margin: 10px 0;
+  color: var(--text);
+}
+.idea-match .tags span {
+  background: var(--tint);
+  color: var(--deep);
+}
+.sources,
+.coverage {
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+.sources p,
+.coverage > div {
+  margin: 6px 0 0 12px;
+}
