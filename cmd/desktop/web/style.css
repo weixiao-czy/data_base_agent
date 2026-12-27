@@ -750,6 +750,15 @@ header .icon {
   width: 26px;
   margin-top: 2px;
 }
+.response {
+  min-width: 0;
+}
+.via {
+  display: block;
+  color: var(--sub);
+  font-size: 12px;
+  margin-top: 4px;
+}
 .reply {
   white-space: pre-wrap;
   line-height: 1.9;

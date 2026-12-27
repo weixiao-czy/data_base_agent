@@ -52,12 +52,17 @@ function paper(p, i) {
  <div class="actions">${paperTools(i, 'result')}${p.url ? `<button data-url="${esc(p.url)}" class="choice">${icon('link')}打开论文</button>` : ''}
  ${p.bibtex ? `<button data-bib="${i}" class="quick">${icon('copy')}复制 BibTeX</button>` : ''}</div></section>`
 }
+function attribution(via) {
+  if (via === 'rules') return '<small class="via" title="按关键词与轮次选择预设问题">本地规则 · 模板提问</small>'
+  if (via === 'model') return '<small class="via">模型生成</small>'
+  return ''
+}
 export function conversation(c, busy) {
   let html = c.messages
     .map((m, i) =>
       m.role === 'user'
         ? `<div class="${busy && i === c.messages.length - 1 ? 'user sent' : 'user'}">${esc(m.content)}</div>`
-        : `<div class="agent"><span class="folio">${folio}</span><div class="reply">${esc(m.content)}</div></div>`,
+        : `<div class="agent"><span class="folio">${folio}</span><div class="response"><div class="reply">${esc(m.content)}</div>${attribution(m.via)}</div></div>`,
     )
     .join('')
   if (c.plan_card) html += card(c.plan_card)

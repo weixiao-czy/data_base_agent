@@ -65,7 +65,7 @@ export function accept(c, action, r) {
   if (r.question) {
     c.stage = action === 'restate' ? 'confirm' : 'probe'
     const q = (c.question = r.question)
-    answer(q.body)
+    c.messages.push({ role: 'agent', content: q.body, via: q.warning ? 'rules' : 'model' })
     c.history.push({
       role: 'agent',
       content: [q.body, ...q.options.map((o) => o.key + '. ' + o.label)].join('\n'),

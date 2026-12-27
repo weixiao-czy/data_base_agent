@@ -50,6 +50,14 @@ test('skip, clarify, adjust and retain the plan after map generation', () => {
   assert.equal(next(d, '跳过', '', 2).action, 'plan')
   assert.equal(d.focus, 'topic')
 })
+test('a stored question shows the actual responder even after changing settings', () => {
+  const c = initial()
+  accept(c, 'restate', { question: { ...question().question, warning: 'fallback' } })
+  assert.match(conversation(c), /本地规则 · 模板提问/)
+  accept(c, 'probe', question())
+  assert.match(conversation(c), /模型生成/)
+  assert.match(conversation(c), /本地规则 · 模板提问/)
+})
 test('only the chosen speculative answer survives', async () => {
   const c = initial()
   next(c, 'topic', '', 2)
