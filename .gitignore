@@ -22,6 +22,10 @@
 /docs/*
 !/docs/native.md
 !/docs/release.md
+!/docs/images/
+/docs/images/*
+!/docs/images/workspace.png
+!/docs/images/citations.png
 /tests/*
 !/tests/desktop.test.mjs
 /tools/*

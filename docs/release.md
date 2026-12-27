@@ -1,13 +1,22 @@
-## Windows x64 桌面版与独立 MCP 服务
+## 这次，带着一个问题来试试
 
-下载下方的 **LiteratureAgent-windows-x64.zip**，解压到可写目录，双击 **LiteratureSearchAgent.exe**。使用系统 WebView2，无需安装 Python。
+打开 **引文网络**，输入 `1706.03762`。从 *Attention Is All You Need* 出发，看看它引用了谁，也看看谁把它的想法带到了另一个领域。
 
-- 桌面支持浅色与深色外观、可收起侧栏和 Ctrl K 搜索对话。保留需求澄清、检索翻译卡、地图导入和导出。
-- 个人文献库支持收藏、标签、阅读状态、笔记和可恢复移除。在设置中可直接打开本机存储目录。
-- 可视化双向引文网络，支持从任一节点继续追踪。公开数据源每侧最多返回 10 篇，可能因限流而缺失。
-- 可基于 1–6 篇摘要生成 AI 证据矩阵并核对引句。仅在点击 AI 解读时向已配置的模型提交解读材料，可能产生费用。结果需人工复核，未读取全文。无密钥也可本地对照摘要。
-- **literature-mcp.exe** 提供六个 stdio 工具，涵盖澄清、计划、检索、地图、引文和摘要对比。桌面侧栏可复制配置，包内附工具模式和示例。服务不读取本机文献库或桌面密钥。
+![深色模式下的引文网络](https://raw.githubusercontent.com/weixiao-czy/data_base_agent/v2.1.0/docs/images/citations.png)
 
-升级前建议备份 `%USERPROFILE%\.databaseagent`。个人配置、文献与对话未加密。Windows 程序未进行 Authenticode 签名，可用随附的 `.sha256` 比对压缩包，再按包内 `SHA256SUMS` 核验各文件。
+### v2.1.0 有哪些变化？
 
-[详细说明与 MCP 参数](https://github.com/weixiao-czy/data_base_agent/blob/master/docs/native.md)
+- **新的研究工作台**。浅色、深色随时切换，侧栏可以收起。用 `Ctrl K` 找旧对话，用 `Ctrl N` 开新题。输入框、切换动画和按钮反馈也重新打磨过。
+- **文献地图跟随外观**。重新打开地图或改变窗口大小后，导图会按可见区域重新居中。
+- **设置说清楚了密钥从哪来**。没有密钥时，澄清和规划使用本地规则，公共检索可以直接联网。设置中会分别显示模型和 SciMaster 的配置状态。
+- **源码更轻**。Windows x64 安装 Go 1.26+ 后，执行 `go run ./tools/build` 即可生成桌面和 MCP 两个程序。
+
+### 下载与升级
+
+下载 **LiteratureAgent-windows-x64.zip**，解压到可写目录，双击 **LiteratureSearchAgent.exe**。桌面使用系统 WebView2。给外部 Agent 用的 **literature-mcp.exe** 也在包内，打开侧栏「外部 Agent」即可复制配置。
+
+发布包不附带密钥。升级前建议备份 `%USERPROFILE%\.databaseagent`，新版会沿用本机配置、对话与收藏。配置文件中的密钥以明文保存，请勿分享。使用 AI 解读时，模型会收到论文标题、摘要和问题，可能产生费用。
+
+Windows 程序未做 Authenticode 签名，可用随附的 `.sha256` 核验 ZIP，再按包内 `SHA256SUMS` 校验各文件。
+
+[使用手册与 MCP 参数](https://github.com/weixiao-czy/data_base_agent/blob/v2.1.0/docs/native.md) · [完整变更](https://github.com/weixiao-czy/data_base_agent/compare/v2.0.0...v2.1.0)
