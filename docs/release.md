@@ -1,22 +1,23 @@
-## 这次，带着一个问题来试试
+## v2.2.0 · 这个想法，有人做过吗？
 
-打开 **引文网络**，输入 `1706.03762`。从 *Attention Is All You Need* 出发，看看它引用了谁，也看看谁把它的想法带到了另一个领域。
+**下载下方唯一的应用附件 `LiteratureSearchAgent.exe`，放到可写目录直接双击。** Windows x64，需要系统 WebView2。GitHub 自动附带的 Source code 是开发用源码。
 
-![深色模式下的引文网络](https://raw.githubusercontent.com/weixiao-czy/data_base_agent/v2.1.0/docs/images/citations.png)
+### 从一个想法找到最该核对的论文
 
-### v2.1.0 有哪些变化？
+在侧栏选择 **Idea 查重 → 试用示例**。研究想法与公开检索词分开填写，初筛只把你填写的检索词发往检索服务。对照相似论文的原文，看看哪些术语已经出现，哪些细节还需要翻全文。
 
-- **新的研究工作台**。浅色、深色随时切换，侧栏可以收起。用 `Ctrl K` 找旧对话，用 `Ctrl N` 开新题。输入框、切换动画和按钮反馈也重新打磨过。
-- **文献地图跟随外观**。重新打开地图或改变窗口大小后，导图会按可见区域重新居中。
-- **设置说清楚了密钥从哪来**。没有密钥时，澄清和规划使用本地规则，公共检索可以直接联网。设置中会分别显示模型和 SciMaster 的配置状态。
-- **源码更轻**。Windows x64 安装 Go 1.26+ 后，执行 `go run ./tools/build` 即可生成桌面和 MCP 两个程序。
+![Idea 查重实机截图](https://raw.githubusercontent.com/weixiao-czy/LiteratureAgent/v2.2.0/docs/images/idea.png)
 
-### 下载与升级
+- 普通检索与 Idea 查重并行查询 Crossref、arXiv、OpenAlex 和 Europe PMC，合并重复记录，展示各库候选数和检索失败提示。
+- 可选的 **AI 创新性分析** 会在你确认后，把完整想法和选中的 1–5 篇论文标题、摘要发给配置的模型，可能消耗额度。结果附摘要引句和验证建议。查重覆盖范围有限，不能据此认定首创。
+- 新的澄清消息标注「本地规则 · 模板提问」或「模型生成」。没有密钥时仍可使用规则澄清、多库检索和本地初筛。
 
-下载 **LiteratureAgent-windows-x64.zip**，解压到可写目录，双击 **LiteratureSearchAgent.exe**。桌面使用系统 WebView2。给外部 Agent 用的 **literature-mcp.exe** 也在包内，打开侧栏「外部 Agent」即可复制配置。
+### 从 v2.1.0 升级
 
-发布包不附带密钥。升级前建议备份 `%USERPROFILE%\.databaseagent`，新版会沿用本机配置、对话与收藏。配置文件中的密钥以明文保存，请勿分享。使用 AI 解读时，模型会收到论文标题、摘要和问题，可能产生费用。
+沿用当前用户的本地配置与文献库。请保护明文配置文件，升级前可备份 `%USERPROFILE%\.databaseagent`。
 
-Windows 程序未做 Authenticode 签名，可用随附的 `.sha256` 核验 ZIP，再按包内 `SHA256SUMS` 校验各文件。
+MCP 已合并到主程序。旧配置请改为主 EXE 路径和 `["--mcp"]`，也可以从 **外部 Agent → 复制配置** 重新获取。原有六个工具保留，新增 `check_idea` 和 `review_idea`。MCP 无需打开桌面，也不读取桌面密钥。
 
-[使用手册与 MCP 参数](https://github.com/weixiao-czy/data_base_agent/blob/v2.1.0/docs/native.md) · [完整变更](https://github.com/weixiao-czy/data_base_agent/compare/v2.0.0...v2.1.0)
+Windows 程序未做 Authenticode 签名。下载后可用 `Get-FileHash .\LiteratureSearchAgent.exe` 核对下方校验值。
+
+[使用手册](https://github.com/weixiao-czy/LiteratureAgent/blob/v2.2.0/docs/native.md) · [全部变更](https://github.com/weixiao-czy/LiteratureAgent/compare/v2.1.0...v2.2.0)

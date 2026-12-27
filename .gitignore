@@ -26,6 +26,7 @@
 /docs/images/*
 !/docs/images/workspace.png
 !/docs/images/citations.png
+!/docs/images/idea.png
 /tests/*
 !/tests/desktop.test.mjs
 /tools/*

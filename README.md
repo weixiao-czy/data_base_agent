@@ -4,7 +4,7 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/data_base_agent/releases/latest/download/LiteratureAgent-windows-x64.zip)　·　[新版亮点](https://github.com/weixiao-czy/data_base_agent/releases/tag/v2.1.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.2.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
@@ -19,6 +19,18 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 > 「我想研究 Transformer 为什么能取代循环神经网络做机器翻译，第一篇该读什么？」
 
 打开 **文献检索 Agent**，把这句话原样放进去。关键词可以慢慢找，先把你好奇的事说清楚。
+
+## 💡 这个想法，有人做过吗？
+
+> 能否在检索增强生成（RAG）中加入引用核验，减少医学问答中的幻觉？
+
+打开 **Idea 查重**，点一下「试用示例」。你可以把完整的想法写在第一栏，只把愿意公开检索的关键词放进第二栏。
+
+应用会同时查 **Crossref、arXiv、OpenAlex 和 Europe PMC**。点开「检索范围」，能看到各库返回了多少候选、哪些请求没成功。找到相似论文后，先读它的原句。关键词都对得上，作者真的做了同一个实验吗？
+
+![Idea 查重，核对检索范围、论文题名、重合术语和原文依据](docs/images/idea.png)
+
+想再深入一点？选 1–5 篇有摘要的论文，确认后让 **AI 创新性分析** 对照已有工作，提出可能的差异和验证方案。初筛按原词匹配，AI 依据摘要解读。两者都可能漏掉相关研究，不能凭结果断言首创。
 
 ## 🧭 从这个问题出发，试着走一遍
 
@@ -52,7 +64,7 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 ## 🚀 第一次用，先不用配任何东西
 
-1. [下载 Windows x64 压缩包](https://github.com/weixiao-czy/data_base_agent/releases/latest/download/LiteratureAgent-windows-x64.zip)，解压到可写目录，双击 `LiteratureSearchAgent.exe`。若系统缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)，按提示安装即可。
+1. [下载 Windows x64 单文件版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)，保存到可写目录，双击 `LiteratureSearchAgent.exe`。若系统缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)，按提示安装即可。
 2. 在首页点一个示例问题，或者直接贴入自己的选题。右上角可以切换深浅外观。
 3. 试试 `Ctrl K` 找回上次的对话，`Ctrl N` 开个新题。想备份笔记，点 **设置 → 打开文件夹**。
 
@@ -61,34 +73,36 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 | 你想做的事 | 需要什么 |
 | --- | --- |
 | 澄清方向、生成基础翻译卡、管理收藏和笔记、对照已有摘要 | 本机即可，使用本地规则 |
-| 查论文、生成文献地图、追踪引文 | 连接公开数据库，无需模型密钥 |
-| 让模型参与澄清和规划、生成 AI 证据矩阵 | 自备模型密钥，可能产生费用 |
+| 查论文、生成文献地图、追踪引文、Idea 查重初筛 | 连接公开数据库，无需模型密钥 |
+| 让模型参与澄清和规划、生成 AI 证据矩阵、AI 创新性分析 | 自备模型密钥，可能产生费用 |
 
-发布包不附带 API Key。设置里的默认服务地址和模型名只是预填项。桌面端会沿用本机 `%USERPROFILE%\.databaseagent\config.json` 中的设置，密钥以明文保存，请勿分享这个文件。公开检索会发送检索词或论文标识，AI 解读会发送相关论文标题、摘要和问题。
+澄清消息下方会显示「本地规则 · 模板提问」或「模型生成」。无密钥时，程序根据关键词和轮次挑选预设问题，打字动效来自桌面界面。
+
+发布版不附带 API Key。设置里的默认服务地址和模型名只是预填项。桌面端会沿用本机 `%USERPROFILE%\.databaseagent\config.json` 中的设置，密钥以明文保存，请勿分享这个文件。公开检索会发送检索词或论文标识，AI 解读会发送相关论文标题、摘要和问题。Idea 的本地初筛只发送公开检索词，选择 AI 创新性分析并确认后才会向模型发送完整想法与勾选的论文标题和摘要。
 
 ## 🔌 也想让自己的 Agent 帮忙查文献？
 
-同一个压缩包里还有一个 `literature-mcp.exe`。在桌面侧栏点 **外部 Agent → 复制配置**，合并到支持 stdio 的 MCP 客户端里，就可以试着交给它这样一个任务。
+双击打开桌面，传入 `--mcp` 参数就能让同一个 EXE 作为 MCP 服务运行。在桌面侧栏点 **外部 Agent → 复制配置**，合并到支持 stdio 的 MCP 客户端里，就可以试着交给它这样一个任务。
 
 > 帮我找 5 篇关于神经机器翻译的论文。先给我看检索式，等我确认后再查。把有摘要的论文放在一起，列出每篇用了哪些评测数据。
 
-六个工具涵盖澄清、规划、检索、地图、引文和摘要对比。MCP 服务独立运行，不读取桌面密钥、个人文献库和对话。[查看工具参数与 Codex 配置示例](docs/native.md#外部-agent-接入)
+八个工具涵盖澄清、规划、检索、地图、引文、摘要对比、Idea 查重和创新性分析。MCP 服务独立运行，不读取桌面密钥、个人文献库和对话。[查看工具参数与 Codex 配置示例](docs/native.md#外部-agent-接入)
 
 ## 从源码构建
 
-Windows x64 安装 [Go 1.26 或更高版本](https://go.dev/dl/)，[下载源码](https://github.com/weixiao-czy/data_base_agent/archive/refs/heads/master.zip) 并解压。在 `go.mod` 所在目录运行一条命令。
+Windows x64 安装 [Go 1.26 或更高版本](https://go.dev/dl/)，[下载源码](https://github.com/weixiao-czy/LiteratureAgent/archive/refs/heads/master.zip) 并解压。在 `go.mod` 所在目录运行一条命令。
 
 ```powershell
 go run ./tools/build
 ```
 
-在 `output/LiteratureAgent-windows-x64/` 里就能找到桌面和 MCP 两个 EXE。首次编译会下载 Go 依赖，无需 Python、Node.js 或 Wails CLI。
+生成的 `output/LiteratureSearchAgent.exe` 同时支持桌面和 MCP。首次编译会下载 Go 依赖，无需 Python、Node.js 或 Wails CLI。
 
 <details>
 <summary>开发、测试与打包</summary>
 
 - `cmd/desktop` 包含 Wails 窗口、前端和本地存储。
-- `cmd/literature-mcp` 提供独立的 stdio MCP 服务。
+- `internal/mcpserver` 实现 stdio 服务，`cmd/literature-mcp` 保留独立编译入口。
 - `internal` 包含检索规划、论文检索、文献地图、引文网络和摘要解读。
 - `tools` 负责 Windows 资源、编译和打包。
 
@@ -100,14 +114,14 @@ node --test tests/desktop.test.mjs
 ./tools/release.ps1
 ```
 
-前端测试使用 Node.js 22.12+，无需安装 npm 依赖。PowerShell 7 打包脚本会检查 MCP 工具发现，生成含工具定义、配置示例、使用说明和校验清单的 ZIP。
+前端测试使用 Node.js 22.12+，无需安装 npm 依赖。PowerShell 7 发布脚本编译单个 EXE，验证 MCP 握手和八项工具，再输出 SHA-256。
 
 </details>
 
 ## 🤝 一起把找论文这件事做得更顺手
 
-如果有一个选题让它搜偏了，欢迎带着**脱敏后的问题和你期待找到的论文**来 [提个 Issue](https://github.com/weixiao-czy/data_base_agent/issues)。这样的例子对改进检索特别有用。
+如果有一个选题让它搜偏了，欢迎带着**脱敏后的问题和你期待找到的论文**来 [提个 Issue](https://github.com/weixiao-czy/LiteratureAgent/issues)。这样的例子对改进检索特别有用。
 
 感谢 [weixiao-czy](https://github.com/weixiao-czy)、[SunSean-1145](https://github.com/SunSean-1145) 和 [CNOFNee](https://github.com/CNOFNee) 一起做出这个项目。欢迎 PR，也欢迎把它分享给下一位正在准备组会的同学。
 
-[MIT License](LICENSE) · [桌面与 MCP 使用手册](docs/native.md) · [版本记录](https://github.com/weixiao-czy/data_base_agent/releases)
+[MIT License](LICENSE) · [桌面与 MCP 使用手册](docs/native.md) · [版本记录](https://github.com/weixiao-czy/LiteratureAgent/releases)
