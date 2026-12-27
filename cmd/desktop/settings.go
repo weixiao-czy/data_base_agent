@@ -49,7 +49,7 @@ func (a *App) LoadSettings() (Preferences, error) {
 
 func (a *App) preferences() Preferences {
 	cfg := a.config
-	p := Preferences{HasKey: cfg.Key != "", HasSci: cfg.SciKey != "", MCP: filepath.Join(a.bin, "literature-mcp.exe")}
+	p := Preferences{HasKey: cfg.Key != "", HasSci: cfg.SciKey != "", MCP: a.executable}
 	cfg.Key, cfg.SciKey = "", ""
 	p.Values = cfg
 	return p

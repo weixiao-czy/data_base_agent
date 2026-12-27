@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/weixiao-czy/data_base_agent/internal/mcpserver"
+
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
@@ -22,15 +24,20 @@ import (
 var frontend embed.FS
 
 type App struct {
-	ctx             context.Context
-	root, maps, bin string
-	mu              sync.Mutex
-	config          Settings
-	jobs            map[string]context.CancelFunc
-	slots           chan struct{}
+	ctx                    context.Context
+	root, maps, executable string
+	mu                     sync.Mutex
+	config                 Settings
+	jobs                   map[string]context.CancelFunc
+	slots                  chan struct{}
 }
 
 func main() {
+	// Dispatch before creating a WebView or reading any desktop configuration.
+	if len(os.Args) > 1 && os.Args[1] == "--mcp" {
+		mcpserver.Run(os.Args[2:])
+		return
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		log.Fatal(err)
@@ -41,7 +48,7 @@ func main() {
 		log.Fatal(err)
 	}
 	bin := filepath.Dir(exe)
-	app := &App{root: root, bin: bin, maps: filepath.Join(bin, "output", "maps"), jobs: make(map[string]context.CancelFunc), slots: make(chan struct{}, 3)}
+	app := &App{root: root, executable: exe, maps: filepath.Join(bin, "output", "maps"), jobs: make(map[string]context.CancelFunc), slots: make(chan struct{}, 3)}
 	assets, err := fs.Sub(frontend, "web")
 	if err != nil {
 		log.Fatal(err)

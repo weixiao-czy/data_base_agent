@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test and build the two native applications
+      - name: Test and build the desktop application with embedded MCP
         shell: pwsh
         run: |
           go mod verify
@@ -59,7 +59,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $zip = 'output/LiteratureAgent-windows-x64.zip'
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
-          "$hash  LiteratureAgent-windows-x64.zip" | Set-Content -Encoding ascii "$zip.sha256"
-          gh release create "$env:RELEASE_TAG" $zip "$zip.sha256" --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "文献检索 Agent $env:RELEASE_TAG · Windows x64 + MCP" --notes-file docs/release.md
+          $exe = 'output/LiteratureSearchAgent.exe'
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+          $notes = Get-Content -Raw docs/release.md
+          "$notes`n`n**SHA-256** · ``$hash``" | Set-Content -Encoding utf8NoBOM output/notes.md
+          gh release create "$env:RELEASE_TAG" $exe --repo "$env:GITHUB_REPOSITORY" --verify-tag --title "文献检索 Agent $env:RELEASE_TAG · Windows x64 + MCP" --notes-file output/notes.md

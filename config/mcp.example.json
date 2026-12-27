@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "literature": {
-      "command": "C:/Tools/LiteratureAgent/literature-mcp.exe",
-      "args": []
+      "command": "C:/Tools/LiteratureAgent/LiteratureSearchAgent.exe",
+      "args": ["--mcp"]
     }
   }
 }

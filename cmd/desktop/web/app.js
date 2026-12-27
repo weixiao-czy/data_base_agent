@@ -346,13 +346,13 @@ async function start() {
   $('historyQ').oninput = refreshList
   $('mcp').onclick = () => {
     const config = JSON.stringify(
-      { mcpServers: { literature: { command: prefs.mcp, args: [] } } },
+      { mcpServers: { literature: { command: prefs.mcp, args: ['--mcp'] } } },
       null,
       2,
     )
     panel(
       '连接外部 Agent',
-      `<p>在支持 stdio 的客户端中合并以下配置。默认可用本地规则生成计划，联网查询公开文献。请将两个 EXE 放在同一目录。</p><pre>${esc(config)}</pre><p>可调用工具</p><pre>clarify_topic · 澄清研究方向\nplan_search · 生成检索计划\nsearch_papers · 查找论文\nbuild_literature_map · 构建文献地图\ncitation_network · 查询双向引文\ncompare_papers · 对比给定的论文摘要</pre><button class="solid" id="copy">${icon('copy')}复制配置</button>`,
+      `<p>在支持 stdio 的客户端中合并以下配置。默认可用本地规则生成计划，联网查询公开文献。同一个 EXE 通过 --mcp 启动服务，无需打开桌面窗口。移动 EXE 后请重新复制配置。</p><pre>${esc(config)}</pre><p>可调用工具</p><pre>clarify_topic · 澄清研究方向\nplan_search · 生成检索计划\nsearch_papers · 查找论文\nbuild_literature_map · 构建文献地图\ncitation_network · 查询双向引文\ncompare_papers · 对比给定的论文摘要</pre><button class="solid" id="copy">${icon('copy')}复制配置</button>`,
     )
     $('copy').onclick = () => {
       dialog.close()

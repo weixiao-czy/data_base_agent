@@ -1,4 +1,4 @@
-// Command build compiles the Windows desktop and stdio MCP executables.
+// Command build compiles one Windows application with desktop and stdio MCP entry points.
 // Run it from the repository root with go run ./tools/build.
 package main
 
@@ -11,7 +11,7 @@ import (
 	"runtime"
 )
 
-const outputDir = "output/LiteratureAgent-windows-x64"
+const outputDir = "output"
 
 func main() {
 	log.SetFlags(0)
@@ -24,18 +24,11 @@ func main() {
 	if err := writeResources(); err != nil {
 		log.Fatalf("Windows resources: %v", err)
 	}
-	build("LiteratureSearchAgent.exe", "./cmd/desktop", "-tags=desktop,production", "-ldflags=-s -w -H windowsgui")
-	build("literature-mcp.exe", "./cmd/literature-mcp", "-ldflags=-s -w")
-}
-
-func build(name, pkg string, flags ...string) {
-	output := filepath.Join(outputDir, name)
-	args := []string{"build", "-mod=readonly", "-trimpath", "-o", output}
-	args = append(args, flags...)
-	cmd := exec.Command("go", append(args, pkg)...)
+	output := filepath.Join(outputDir, "LiteratureSearchAgent.exe")
+	cmd := exec.Command("go", "build", "-mod=readonly", "-trimpath", "-tags=desktop,production", "-ldflags=-s -w -H windowsgui", "-o", output, "./cmd/desktop")
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	if err := cmd.Run(); err != nil {
-		log.Fatalf("Build %s: %v", name, err)
+		log.Fatal(err)
 	}
 	fmt.Println(output)
 }
