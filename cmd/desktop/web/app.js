@@ -1,4 +1,4 @@
-import { $, esc, icon, decorate } from './visual.js'
+import { $, esc, icon, decorate, themedMap } from './visual.js'
 import { conversation, settings, planText, paperText } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
@@ -102,8 +102,8 @@ function showMap(m) {
   if (!m) return
   desk.close()
   $('mapTitle').textContent = m.topic
-  frame.srcdoc = m.html
   $('viewer').hidden = false
+  frame.srcdoc = themedMap(m.html, getComputedStyle(document.documentElement))
 }
 window.addEventListener('message', (e) => {
   if (

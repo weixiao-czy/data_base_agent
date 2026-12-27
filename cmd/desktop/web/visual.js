@@ -55,3 +55,35 @@ export const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   )
+// Transfer only static color tokens to the sandboxed map, never document text.
+export function themedMap(html, style) {
+  const aliases = {
+    bg: 'canvas',
+    panel: 'surface',
+    'ink-2': 'text',
+    'ink-3': 'sub',
+    line: 'stroke',
+    'paper-ink': 'canvas',
+  }
+  const names = [
+    ...Object.keys(aliases),
+    'ink',
+    'accent',
+    'primary',
+    'inverse',
+    'hover',
+    'tint',
+    'stroke',
+    'sub',
+    'text',
+    'deep',
+  ]
+  const colors = names
+    .map((name) => {
+      const value = style.getPropertyValue('--' + (aliases[name] || name)).trim()
+      return /^#[a-f0-9]{6}$/i.test(value) ? `--${name}:${value}` : ''
+    })
+    .filter(Boolean)
+    .join(';')
+  return html.replace('<html ', () => `<html data-desktop style="${colors}" `)
+}

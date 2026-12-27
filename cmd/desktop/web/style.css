@@ -1077,6 +1077,9 @@ iframe {
   #examples button {
     gap: 10px;
   }
+  #examples .icon:last-child {
+    margin-left: auto;
+  }
 }
 @media (max-height: 720px) {
   :root {

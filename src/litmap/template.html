@@ -106,6 +106,21 @@
     .side-head{padding:8px 14px}
     .topbar{margin:8px;gap:6px}
   }
+  /* A desktop host may supply its palette. Standalone exports keep the defaults. */
+  :root[data-desktop] .edge{stroke:var(--line)}
+  :root[data-desktop] .btn{box-shadow:0 1px 2px #20190c0d;transition:background .16s,box-shadow .16s,transform .18s}
+  :root[data-desktop] .btn:hover{background:var(--hover);border-color:var(--line);box-shadow:0 2px 6px #20190c14}
+  :root[data-desktop] .btn:active{transform:scale(.96)}
+  :root[data-desktop] .chip,:root[data-desktop] .side-head .q code{background:var(--tint);color:var(--accent)}
+  :root[data-desktop] .paper{border-color:var(--line)}
+  :root[data-desktop] .paper:hover{background:var(--hover)}
+  :root[data-desktop] .paper a{color:var(--accent)}
+  :root[data-desktop] .search input:focus{box-shadow:0 0 0 3px var(--tint)}
+  :root[data-desktop] .node:hover rect:first-child{stroke:var(--accent)}
+  :root[data-desktop] .legend span:last-child{color:var(--ink-3)!important}
+  @media(prefers-reduced-motion:reduce){
+    :root[data-desktop] .btn{transition:none;transform:none}
+  }
 </style>
 </head>
 <body>
@@ -132,10 +147,10 @@
     </div>
 
     <div class="legend">
-      <span><i style="background:#1f2937"></i>研究主题</span>
-      <span><i style="background:#2f6fed"></i>研究维度</span>
-      <span><i style="background:#ffffff;border:1px solid #cfd6e2"></i>检索方向</span>
-      <span><i style="background:#eef2f9"></i>文献</span>
+      <span><i style="background:var(--primary,#1f2937)"></i>研究主题</span>
+      <span><i style="background:var(--accent,#2f6fed)"></i>研究维度</span>
+      <span><i style="background:var(--panel);border:1px solid var(--line)"></i>检索方向</span>
+      <span><i style="background:var(--tint,#eef2f9)"></i>文献</span>
       <span style="color:#aeb6c2">点击节点展开 / 折叠</span>
     </div>
   </div>
@@ -258,15 +273,15 @@ function fitText(s, avail, fs){
 }
 
 function nodeStyle(n){
-  if (n._isPaper) return {fill:'#f4f7fc', stroke:'#dde4f0', dash:'2 3', color:'#5a6b85', weight:'400'};
+  if (n._isPaper) return {fill:'var(--hover,#f4f7fc)', stroke:'var(--stroke,#dde4f0)', dash:'2 3', color:'var(--sub,#5a6b85)', weight:'400'};
   switch (n._depth){
-    case 0: return {fill:'#1f2937', stroke:'#1f2937', color:'#ffffff', weight:'650'};
+    case 0: return {fill:'var(--primary,#1f2937)', stroke:'var(--primary,#1f2937)', color:'var(--inverse,#ffffff)', weight:'650'};
     case 1: {
       const c = PALETTE[(n._idx||0) % PALETTE.length];
-      return {fill:'#edf3ff', stroke:'#c9dbff', color:'#1c3d7a', weight:'650', accent:c};
+      return {fill:'var(--tint,#edf3ff)', stroke:'var(--stroke,#c9dbff)', color:'var(--deep,#1c3d7a)', weight:'650', accent:c};
     }
-    case 2: return {fill:'#ffffff', stroke:'#d8dfea', color:'#2b3543', weight:'550'};
-    default: return {fill:'#f4f7fc', stroke:'#dde4f0', color:'#5a6b85', weight:'400'};
+    case 2: return {fill:'var(--panel)', stroke:'var(--stroke,#d8dfea)', color:'var(--text,#2b3543)', weight:'550'};
+    default: return {fill:'var(--hover,#f4f7fc)', stroke:'var(--stroke,#dde4f0)', color:'var(--sub,#5a6b85)', weight:'400'};
   }
 }
 
@@ -339,14 +354,14 @@ function draw(){
       b.setAttribute('width', bw); b.setAttribute('height', bh);
       b.setAttribute('rx', 8);
       b.setAttribute('fill', n._depth === 0 ? 'rgba(255,255,255,.18)' :
-        (n._paperOpen ? '#2f6fed' : '#eef2f9'));
+        (n._paperOpen ? 'var(--accent)' : 'var(--hover,#eef2f9)'));
       g.appendChild(b);
 
       const t = document.createElementNS(NS, 'text');
       t.setAttribute('class', 'badge-txt');
       t.setAttribute('x', bx + bw/2); t.setAttribute('y', by + 11.5);
       t.setAttribute('text-anchor', 'middle');
-      t.setAttribute('fill', n._depth === 0 ? '#fff' : (n._paperOpen ? '#fff' : '#5b6b86'));
+      t.setAttribute('fill', n._depth === 0 ? 'var(--inverse,#fff)' : (n._paperOpen ? 'var(--paper-ink,#fff)' : 'var(--sub,#5b6b86)'));
       t.textContent = badgeN;
       g.appendChild(t);
     }
@@ -358,7 +373,7 @@ function draw(){
       chev.setAttribute('x', n._w - (badgeN ? 36 : 16));
       chev.setAttribute('y', n._h/2 + 4);
       chev.setAttribute('font-size', 9);
-      chev.setAttribute('fill', n._depth === 0 ? 'rgba(255,255,255,.6)' : '#9aa5b6');
+      chev.setAttribute('fill', n._depth === 0 ? 'var(--inverse,rgba(255,255,255,.6))' : 'var(--sub,#9aa5b6)');
       chev.textContent = (n._expanded || n._paperOpen) ? '▾' : '▸';
       g.appendChild(chev);
     }
@@ -385,6 +400,7 @@ function applyTransform(){
 function fit(){
   const w = +svg.getAttribute('data-w'), h = +svg.getAttribute('data-h');
   const rect = svg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
   scale = Math.min(rect.width / w, rect.height / h, 1.05);
   scale = Math.max(scale, 0.25);
   tx = (rect.width - w * scale) / 2;
@@ -535,7 +551,12 @@ document.getElementById('stats').textContent =
   `${DATA.stats.total_papers} 篇文献 · ${DATA.stats.total_topics} 个检索方向`;
 draw();
 fit();
-window.addEventListener('resize', () => { draw(); fit(); });
+// A reopened embedded map can start at zero size until its host becomes visible.
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(fit).observe(svg);
+} else {
+  window.addEventListener('resize', fit);
+}
 </script>
 </body>
 </html>

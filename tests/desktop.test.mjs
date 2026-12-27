@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { themedMap } from '../cmd/desktop/web/visual.js'
 import assert from 'node:assert/strict'
 import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
 import { conversation } from '../cmd/desktop/web/render.js'
@@ -92,4 +93,20 @@ test('matrix exposes evidence, handles gaps, and escapes model and book fields',
   assert.match(html, /没有可核对的依据/)
   assert.doesNotMatch(html + editor(book) + libraryRow(book, 0), /<script>/)
   assert.doesNotMatch(reportView({ ...report, mode: 'local' }, ''), /AI 证据矩阵/)
+})
+test('map appearance is scoped to trusted palette values and preserves the payload', () => {
+  const doc = '<html lang="zh-CN"><body>$& &lt;title&gt;</body></html>'
+  const html = themedMap(doc, {
+    getPropertyValue: (name) => (name === '--canvas' ? '#abcdef' : '"><script>bad()</script>'),
+  })
+  assert.match(html, /data-desktop style="--bg:#abcdef;/)
+  assert.doesNotMatch(html, /<script>/)
+  assert.equal(html.slice(html.indexOf('<body>')), doc.slice(doc.indexOf('<body>')))
+})
+test('the assistant mark and text reveal preserve untrusted turn text', () => {
+  const c = initial()
+  c.messages.push({ role: 'agent', content: '<button data-work="save">paper</button>' })
+  const chat = conversation(c, false)
+  assert.match(chat, /class="reply">&lt;button/)
+  assert.doesNotMatch(chat, /data-work="save"/)
 })
