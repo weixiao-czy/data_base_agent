@@ -84,7 +84,7 @@ func concepts(topic string, seeds []Brief) []string {
 	return out
 }
 
-// Generic terms from the Python mapper (src/litmap/terms.py).
+// Generic terms shared with the original literature mapper.
 const stopwords = `a about abstract academic accuracy accurate achieve achieved achieving across additional
 addresses advancements advantage advantages again al all allow allows also although
 among amount an analyses analysis and any approach approaches are art article as aspect

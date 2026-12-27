@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/weixiao-czy/data_base_agent/src/prompts"
+	"github.com/weixiao-czy/data_base_agent/internal/planning/prompts"
 )
 
 type Option struct {

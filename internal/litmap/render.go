@@ -6,7 +6,7 @@ import (
 	"html"
 	"strings"
 
-	maptemplate "github.com/weixiao-czy/data_base_agent/src/litmap"
+	"github.com/weixiao-czy/data_base_agent/internal/litmap/viewer"
 )
 
 func (m *Map) HTML() string {
@@ -18,7 +18,7 @@ func (m *Map) HTML() string {
 		"__TOPIC__", html.EscapeString(m.Topic),
 		"__GEN__", html.EscapeString(m.GeneratedAt),
 		"__DATA__", string(payload),
-	).Replace(maptemplate.HTML)
+	).Replace(viewer.HTML)
 }
 
 var markdownEscapes = strings.NewReplacer(

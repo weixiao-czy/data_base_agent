@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/weixiao-czy/data_base_agent/src/prompts"
+	"github.com/weixiao-czy/data_base_agent/internal/planning/prompts"
 	"gopkg.in/yaml.v3"
 )
 

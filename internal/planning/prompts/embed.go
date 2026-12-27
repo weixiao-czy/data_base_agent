@@ -1,4 +1,4 @@
-// Package prompts embeds the same templates used by the Python CLI and GUI.
+// Package prompts embeds the research assistant instructions.
 package prompts
 
 import _ "embed"

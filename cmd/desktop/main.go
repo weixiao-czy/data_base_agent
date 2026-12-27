@@ -15,7 +15,10 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
-//go:embed web
+// Only distribute the files used by the desktop UI.
+//
+//go:embed web/index.html web/style.css web/workspace.css
+//go:embed web/app.js web/motion.js web/render.js web/research.js web/turn.js web/visual.js web/workspace.js
 var frontend embed.FS
 
 type App struct {
