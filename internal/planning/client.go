@@ -19,6 +19,7 @@ import (
 type Client struct {
 	APIKey, BaseURL, Model string
 	Timeout                time.Duration
+	Progress               func(string)
 }
 
 type Entry struct {
@@ -72,9 +73,10 @@ func (c *Client) chat(ctx context.Context, system, prompt string, temperature fl
 	}
 	timeout := c.Timeout
 	if timeout <= 0 {
-		timeout = time.Minute
+		timeout = 180 * time.Second
 	}
-	ctx, cancel := context.WithTimeout(ctx, timeout)
+	parent := ctx
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	model := strings.TrimSpace(c.Model)
 	if model == "" {
@@ -88,12 +90,27 @@ func (c *Client) chat(ctx context.Context, system, prompt string, temperature fl
 	// Some reasoning models reject sampling controls. Retry only that error.
 	if errors.Is(err, errSampling) {
 		delete(payload, "temperature")
-		return complete(ctx, endpoint, key, payload)
+		answer, err = complete(ctx, endpoint, key, payload)
+	}
+	if errors.Is(err, errGateway) && ctx.Err() == nil {
+		if c.Progress != nil {
+			c.Progress("模型网关暂不可用，即将重试一次")
+		}
+		select {
+		case <-ctx.Done():
+			err = ctx.Err()
+		case <-time.After(time.Second):
+			answer, err = complete(ctx, endpoint, key, payload)
+		}
+	}
+	if errors.Is(err, context.DeadlineExceeded) && parent.Err() == nil {
+		return "", fmt.Errorf("模型响应超过 %v，请缩短问题或调高模型超时后重试", timeout)
 	}
 	return answer, err
 }
 
 var errSampling = errors.New("模型不支持采样参数")
+var errGateway = errors.New("模型网关暂不可用，请稍后重试")
 
 func complete(ctx context.Context, endpoint, key string, payload map[string]any) (string, error) {
 	body, err := json.Marshal(payload)
@@ -129,6 +146,8 @@ func complete(ctx context.Context, endpoint, key string, payload map[string]any)
 			return "", errors.New("未找到模型，请检查模型名和 Base URL")
 		case 429:
 			return "", errors.New("模型服务限流或额度不足")
+		case 502, 503, 504:
+			return "", errGateway
 		}
 		return "", fmt.Errorf("模型请求失败（HTTP %d）", res.StatusCode)
 	}

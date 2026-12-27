@@ -198,6 +198,9 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       .querySelectorAll('[data-abstract]')
       .forEach((el) => (el.oninput = () => (reading[el.dataset.abstract].abstract = el.value)))
   }
+  window.runtime.EventsOn('research-progress', (id, text) => {
+    if (job?.id === id) job.label.textContent = text
+  })
   async function run(id, fn, render, output = 'answer') {
     if (job) return toast('已有任务进行中，请等待或先取消')
     const request = (job = { id, output })
@@ -208,7 +211,10 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       idea: '检索相似论文并核对术语',
       review: '分析差异并核对引句',
     }
-    el.innerHTML = `<div class="actions"><div class="waiting">正在${label[id]} <i></i><i></i><i></i></div><button class="choice" data-work="cancel">取消</button></div>`
+    el.innerHTML = `<div class="actions"><div class="waiting"><span>正在${label[id]}</span><time>0 秒</time> <i></i><i></i><i></i></div><button class="choice" data-work="cancel">取消</button></div>`
+    request.label = el.querySelector('span')
+    const clock = el.querySelector('time'), start = Date.now()
+    const timer = setInterval(() => clock.textContent = Math.round((Date.now() - start)/1000) + ' 秒', 1000)
     el.scrollIntoView({ block: 'nearest' })
     try {
       const result = await fn()
@@ -216,6 +222,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     } catch (err) {
       if (request === job) el.innerHTML = `<p class="warning">${esc(err)}</p>`
     } finally {
+      clearInterval(timer)
       if (request === job) job = null
     }
   }

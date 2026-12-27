@@ -14,7 +14,11 @@ func (a *App) ideaTask(id string) (context.Context, func(), error) {
 	if _, busy := a.jobs[id]; busy {
 		return nil, nil, errors.New("请等待当前任务完成或先取消")
 	}
-	ctx, cancel := context.WithTimeout(a.ctx, 90*time.Second)
+	timeout := 90 * time.Second
+	if id == "review" {
+		timeout = 2*time.Duration(max(180, a.config.ModelTimeout))*time.Second + 10*time.Second
+	}
+	ctx, cancel := context.WithTimeout(a.ctx, timeout)
 	a.jobs[id] = cancel
 	return ctx, func() {
 		cancel()
@@ -42,5 +46,6 @@ func (a *App) ReviewIdea(input idea.ReviewInput) (idea.ReviewReport, error) {
 	}
 	defer done()
 	llm, _ := a.clients()
+	llm.Progress = a.progress(ctx, "review")
 	return idea.Review(ctx, input, llm)
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"github.com/weixiao-czy/data_base_agent/internal/reading"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
@@ -20,5 +21,14 @@ func (a *App) Analyze(papers []search.Paper, question string, useAI bool) (readi
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); delete(a.jobs, "reading"); a.mu.Unlock() }()
 	client, _ := a.clients()
+	client.Progress = a.progress(ctx, "reading")
 	return reading.Analyze(ctx, papers, question, useAI, client)
+}
+
+func (a *App) progress(ctx context.Context, task string) func(string) {
+	return func(message string) {
+		if ctx.Err() == nil && a.executable != "" {
+			runtime.EventsEmit(a.ctx, "research-progress", task, message)
+		}
+	}
 }

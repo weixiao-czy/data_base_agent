@@ -121,6 +121,7 @@ export function settings(p) {
  ${p.has_key ? check('清除现有模型密钥', 'clearKey') : ''}
  ${field('OpenAI 兼容地址', 'openai_base_url', 'url')}
  ${field('模型名称', 'openai_model')}
+ ${field('单次模型请求超时（秒）', 'model_timeout', 'number', 'min="30" max="600" required')}
  ${check('按选项预生成下一题（额外消耗模型额度）', 'prefetch')}
  <details><summary>SciMaster 检索</summary>
  <p>${p.has_sci ? '已从本机配置读取 SciMaster 密钥。留空会保留密钥。' : '未配置 SciMaster 密钥，可检索 Crossref、arXiv、OpenAlex 和 Europe PMC。'}</p>

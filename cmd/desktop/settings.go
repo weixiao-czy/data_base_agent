@@ -13,16 +13,17 @@ import (
 )
 
 type Settings struct {
-	Key      string `json:"openai_api_key"`
-	Base     string `json:"openai_base_url"`
-	Model    string `json:"openai_model"`
-	SciKey   string `json:"scimaster_api_key"`
-	SciURL   string `json:"scimaster_base_url"`
-	Rounds   int    `json:"max_rounds"`
-	Limit    int    `json:"search_default_limit"`
-	Timeout  int    `json:"search_timeout"`
-	CLI      bool   `json:"enable_cli"`
-	Prefetch bool   `json:"prefetch"`
+	Key          string `json:"openai_api_key"`
+	Base         string `json:"openai_base_url"`
+	Model        string `json:"openai_model"`
+	SciKey       string `json:"scimaster_api_key"`
+	SciURL       string `json:"scimaster_base_url"`
+	Rounds       int    `json:"max_rounds"`
+	Limit        int    `json:"search_default_limit"`
+	Timeout      int    `json:"search_timeout"`
+	ModelTimeout int    `json:"model_timeout"`
+	CLI          bool   `json:"enable_cli"`
+	Prefetch     bool   `json:"prefetch"`
 }
 type Preferences struct {
 	Values Settings `json:"values"`
@@ -43,6 +44,9 @@ func (a *App) LoadSettings() (Preferences, error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return Preferences{}, err
 	}
+	if cfg.ModelTimeout < 30 || cfg.ModelTimeout > 600 {
+		cfg.ModelTimeout = 180
+	}
 	a.config = cfg
 	return a.preferences(), nil
 }
@@ -58,6 +62,12 @@ func (a *App) preferences() Preferences {
 func (a *App) SaveSettings(cfg Settings, clearKey, clearSci bool) (Preferences, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if cfg.ModelTimeout == 0 {
+		cfg.ModelTimeout = 180
+	}
+	if cfg.ModelTimeout < 30 || cfg.ModelTimeout > 600 {
+		return Preferences{}, errors.New("模型超时范围为 30–600 秒")
+	}
 	if cfg.Rounds < 1 || cfg.Rounds > 20 || cfg.Limit < 1 || cfg.Limit > 50 || cfg.Timeout < 5 || cfg.Timeout > 120 {
 		return Preferences{}, errors.New("请检查轮次、结果数量和超时范围")
 	}
@@ -93,6 +103,6 @@ func (a *App) clients() (*planning.Client, *search.Client) {
 	a.mu.Lock()
 	cfg := a.config
 	a.mu.Unlock()
-	return &planning.Client{APIKey: cfg.Key, BaseURL: cfg.Base, Model: cfg.Model},
+	return &planning.Client{APIKey: cfg.Key, BaseURL: cfg.Base, Model: cfg.Model, Timeout: time.Duration(cfg.ModelTimeout) * time.Second},
 		&search.Client{SciMasterKey: cfg.SciKey, SciMasterURL: cfg.SciURL, Timeout: time.Duration(cfg.Timeout) * time.Second, EnableCLI: cfg.CLI}
 }
