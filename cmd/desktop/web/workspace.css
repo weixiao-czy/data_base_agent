@@ -1,11 +1,3 @@
-.subject {
-  font-size: 12px;
-  color: #69758c;
-  min-width: 65px;
-}
-#examples button .icon:last-child {
-  transform: none;
-}
 .storage,
 .heading,
 .filters,
@@ -35,17 +27,18 @@
   font-size: 12px;
 }
 .error {
-  color: #9f3a32;
+  color: var(--deep);
 }
 #workspace {
   position: absolute;
-  inset: 62px 0 0;
-  background: white;
+  inset: var(--top) 0 0;
+  background: var(--canvas);
   overflow: auto;
   scrollbar-width: thin;
 }
 .desk {
-  width: min(92%, 980px);
+  animation: enter 0.23s var(--ease);
+  width: min(90%, 940px);
   margin: auto;
   padding: 12px 0 55px;
 }
@@ -60,7 +53,7 @@
   margin: 0;
 }
 .filters {
-  margin: 12px 0;
+  margin: 16px 0;
 }
 .filters input {
   flex: 1;
@@ -70,7 +63,7 @@
 }
 .entry {
   border-bottom: 1px solid var(--line);
-  padding: 22px 2px 15px;
+  padding: 19px 2px 15px;
 }
 .entry h3,
 .reading h3,
@@ -90,7 +83,7 @@
   text-align: right;
   gap: 7px;
   font-size: 12px;
-  color: var(--blue);
+  color: var(--accent);
   margin-left: 18px;
 }
 time {
@@ -102,15 +95,15 @@ time {
   flex-wrap: wrap;
 }
 .tags span {
-  background: var(--muted);
-  color: #445577;
+  background: var(--hover);
+  color: var(--text);
   font-size: 12px;
   padding: 2px 7px;
   margin: 5px 0;
   border-radius: 5px;
 }
 .note {
-  border-left: 2px solid #c1d1f5;
+  border-left: 2px solid var(--coral);
   padding-left: 9px;
 }
 .entry .actions,
@@ -122,7 +115,7 @@ time {
   gap: 6px;
 }
 .quick[aria-pressed='true'] {
-  color: var(--blue);
+  color: var(--accent);
   background: var(--tint);
 }
 .blank {
@@ -130,7 +123,7 @@ time {
   padding: clamp(50px, 13vh, 150px) 0 32px;
 }
 .blank .icon {
-  color: var(--blue);
+  color: var(--accent);
   width: 36px;
   height: 36px;
   stroke-width: 1.3;
@@ -144,7 +137,7 @@ time {
   align-items: flex-start;
 }
 .reading strong {
-  color: var(--blue);
+  color: var(--accent);
 }
 .reading > div {
   flex: 1;
@@ -154,22 +147,12 @@ time {
   margin-top: 6px;
 }
 .ask {
-  border: 1px solid #c5d1e9;
-  border-radius: 13px;
-  box-shadow: var(--shadow);
-  padding: 12px 15px;
   margin: 16px 0 10px;
 }
-.ask:focus-within {
-  border-color: #91ace6;
-}
 .ask textarea {
-  width: 100%;
-  padding: 4px;
-  border: none;
-  outline: none;
+  min-height: 58px;
+  font-size: 15px;
   resize: vertical;
-  min-height: 52px;
 }
 .ask .actions {
   justify-content: flex-end;
@@ -183,9 +166,9 @@ time {
   margin-right: auto;
 }
 .warning {
-  color: #855522;
+  color: var(--warning);
   font-size: 13px;
-  background: #fff7e8;
+  background: var(--caution);
   padding: 9px 14px;
   margin: 10px 0;
   border-radius: 7px;
@@ -197,11 +180,13 @@ time {
 blockquote {
   margin: 7px 0;
   padding: 7px 11px;
-  border-left: 2px solid var(--blue);
+  border-left: 2px solid var(--accent);
   background: var(--muted);
   font-size: 13px;
 }
 .table {
+  background: var(--surface);
+  box-shadow: var(--shadow);
   overflow: auto;
   margin: 18px 0;
   border-radius: 11px;
@@ -229,8 +214,8 @@ th {
   left: 0;
   min-width: 94px;
   width: 94px;
-  color: #425480;
-  background: #f8f9fc;
+  color: var(--text);
+  background: var(--muted);
   font-size: 13px;
 }
 thead td,
@@ -253,7 +238,7 @@ td small {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: white;
+  background: var(--canvas);
   padding: 12px 0;
   border-block: 1px solid var(--line);
 }
@@ -268,7 +253,7 @@ td small {
 }
 .plot {
   position: relative;
-  background: radial-gradient(#e0e5f1 0.7px, transparent 0.9px) center/15px 15px;
+  background: radial-gradient(var(--stroke) 0.7px, transparent 0.9px) center/15px 15px;
 }
 .plot > svg {
   position: absolute;
@@ -277,53 +262,48 @@ td small {
   pointer-events: none;
 }
 .plot [data-edge] {
-  stroke: #b4c4e3;
+  stroke: var(--faint);
   stroke-width: 1.4;
   fill: none;
 }
 .plot [data-edge].lit {
-  stroke: var(--blue);
+  stroke: var(--accent);
   stroke-width: 2.5;
 }
 .node {
   position: absolute;
   transform: translateY(-50%);
   width: 26%;
-  border: 1px solid #dce3f2;
-  background: white;
+  border: 1px solid var(--stroke);
+  background: var(--surface);
   box-shadow: var(--shadow);
   font-size: 13px;
   height: 39px;
 }
-.node:active {
-  transform: translateY(-50%);
-}
+
 .node b {
   white-space: nowrap;
   flex: none;
   max-width: 5em;
   overflow: hidden;
   font-size: 11px;
-  color: #5c72a2;
+  color: var(--sub);
 }
-.node:hover,
+.node:enabled:hover,
 .node[aria-pressed='true'] {
-  color: var(--blue);
+  color: var(--accent);
   background: var(--tint);
-  border-color: #537adf;
+  border-color: var(--accent);
 }
-.node[data-index='0'] {
-  background: var(--blue);
-  color: white;
+.node[data-index='0'],
+.node[data-index='0']:enabled:hover {
+  background: var(--primary);
+  color: var(--inverse);
 }
 .node[data-index='0'] b {
-  color: white;
+  color: var(--inverse);
 }
-@media (max-height: 720px) {
-  #workspace {
-    top: 52px;
-  }
-}
+
 @media (max-width: 930px) {
   .desk {
     width: 94%;
@@ -361,4 +341,31 @@ td small {
 }
 #editBook .actions .solid {
   margin-top: 0;
+}
+.entry .actions .quick:hover,
+.paper .quick:hover {
+  color: var(--accent);
+}
+.tags span {
+  border: 1px solid var(--line);
+}
+#entries,
+.reading {
+  overflow-wrap: anywhere;
+}
+.filters input,
+.filters select {
+  box-shadow: var(--shadow);
+}
+.legend span {
+  font-weight: 550;
+}
+.plot marker path {
+  fill: var(--faint);
+}
+#detail .actions {
+  gap: 4px;
+}
+.reading textarea {
+  display: block;
 }

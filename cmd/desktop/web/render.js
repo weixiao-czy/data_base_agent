@@ -1,4 +1,4 @@
-import { esc, icon } from './visual.js'
+import { esc, icon, folio } from './visual.js'
 
 import { paperTools } from './research.js'
 export function planText(c) {
@@ -36,7 +36,7 @@ export function paperText(p, i) {
     .join('\n')
 }
 function card(c) {
-  return `<section class="card"><h2>需求翻译卡</h2>${planText(c)
+  return `<section class="card"><h2>${icon('book')}需求翻译卡</h2>${planText(c)
     .split('\n')
     .map((line) => {
       const [name, ...rest] = line.split(' · ')
@@ -54,14 +54,19 @@ function paper(p, i) {
 }
 export function conversation(c, busy) {
   let html = c.messages
-    .map(
-      (m, i) =>
-        `<div class="${m.role === 'user' ? (busy && i === c.messages.length - 1 ? 'user sent' : 'user') : 'agent'}">${esc(m.content)}</div>`,
+    .map((m, i) =>
+      m.role === 'user'
+        ? `<div class="${busy && i === c.messages.length - 1 ? 'user sent' : 'user'}">${esc(m.content)}</div>`
+        : `<div class="agent"><span class="folio">${folio}</span><div class="reply">${esc(m.content)}</div></div>`,
     )
     .join('')
   if (c.plan_card) html += card(c.plan_card)
   if (c.search_results?.length) html += c.search_results.map(paper).join('')
-  if (busy) return html + '<div class="waiting" role="status">正在处理 <i></i><i></i><i></i></div>'
+  if (busy)
+    return (
+      html +
+      `<div class="waiting" role="status"><span class="folio">${folio}</span>正在处理 <i></i><i></i><i></i></div>`
+    )
   const button = (action, label, cls = 'choice') =>
     `<button class="${cls}" data-action="${action}">${label}</button>`
   html += '<div class="actions">'
@@ -98,9 +103,9 @@ export function settings(p) {
     `<label>${label}<input name="${k}" value="${esc(v[k])}" type="${type}" ${extra}></label>`
   const check = (label, k) =>
     `<label class="check"><input name="${k}" type="checkbox" ${v[k] ? 'checked' : ''}>${label}</label>`
-  return `<form autocomplete="off">
+  return `<form id="preferences" autocomplete="off">
  <div class="storage"><div>本机数据目录<p id="folder"></p></div><button type="button" class="choice" id="openFolder">${icon('folder')}打开文件夹</button></div>
- <p>密钥仅保存在本机配置文件。留空保留原值，未配置时使用本地规则。</p>
+ <h3>模型服务</h3><p>密钥保存在本机。留空保留已有密钥，未配置时使用本地规则。</p>
  ${field('模型 API Key', 'openai_api_key', 'password', p.has_key ? 'placeholder="已配置"' : '')}
  ${p.has_key ? check('清除现有模型密钥', 'clearKey') : ''}
  ${field('OpenAI 兼容地址', 'openai_base_url', 'url')}
@@ -111,7 +116,7 @@ export function settings(p) {
  ${p.has_sci ? check('清除 SciMaster 密钥', 'clearSci') : ''}
  ${field('SciMaster 地址', 'scimaster_base_url', 'url')}
  ${check('公共检索无结果时调用本机 sci 命令', 'enable_cli')}</details>
- <div class="pair">${field('澄清轮次', 'max_rounds', 'number', 'min="1" max="20" required')}
+ <h3>检索偏好</h3><div class="pair">${field('澄清轮次', 'max_rounds', 'number', 'min="1" max="20" required')}
  ${field('结果数量', 'search_default_limit', 'number', 'min="1" max="50" required')}
  ${field('超时（秒）', 'search_timeout', 'number', 'min="5" max="120" required')}</div>
  <button class="solid">保存设置</button></form>`

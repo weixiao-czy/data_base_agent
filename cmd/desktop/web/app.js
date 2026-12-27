@@ -3,7 +3,7 @@ import { conversation, settings, planText, paperText } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
 import { workspace } from './workspace.js'
-import { reveal, transition } from './motion.js'
+import { reveal, transition, setupAppearance, setRail, markMethod } from './motion.js'
 
 const api = window.go.main.App
 const bridge = window.runtime
@@ -50,7 +50,7 @@ function refreshList() {
           `<div class="row ${current.id === c.id ? 'active' : ''}"><button data-chat="${esc(c.id)}">${icon('chat')}<span>${esc(c.title)}</span></button>
   <button data-delete="${esc(c.id)}" title="删除对话">${icon('trash')}</button></div>`,
       )
-      .join('') || `<div class="empty">${q ? '没有匹配的对话' : '还没有对话'}</div>`
+      .join('') || `<div class="empty">${q ? '没有匹配的对话' : '暂无对话记录'}</div>`
 }
 function draw(c = current, animate = false) {
   const welcome = c.messages.length === 0
@@ -61,11 +61,12 @@ function draw(c = current, animate = false) {
   $('thread').innerHTML = welcome ? '' : conversation(c, active)
   $('send').innerHTML = icon(active ? 'stop' : 'up')
   $('send').title = active ? '停止' : '发送'
+  $('send').setAttribute('aria-label', $('send').title)
+  $('send').classList.toggle('running', Boolean(active))
   input.disabled = !!active
   $('mode').classList.toggle('online', prefs.has_key)
   $('methods').hidden = !welcome
-  for (const btn of document.querySelectorAll('[data-method]'))
-    btn.setAttribute('aria-pressed', btn.dataset.method === method)
+  markMethod(method)
   desk.sync()
   input.placeholder = welcome ? '描述你的研究兴趣，或输入一组关键词…' : '输入选项或补充说明…'
   $('status').textContent = active
@@ -80,7 +81,7 @@ function draw(c = current, animate = false) {
   const last = [...$('thread').querySelectorAll('.user')].at(-1)
   if (last && !active && (c.search_results?.length || c.plan_card))
     scroll.scrollTop = Math.min(scroll.scrollTop, last.offsetTop - scroll.offsetTop - 20)
-  if (animate && c.question) reveal([...$('thread').querySelectorAll('.agent')].at(-1))
+  if (animate && c.question) reveal([...$('thread').querySelectorAll('.reply')].at(-1))
 }
 function leaveMap() {
   $('viewer').hidden = true
@@ -238,7 +239,7 @@ function suggest() {
     .slice(page, page + 3)
     .map(
       ([i, label, text]) =>
-        `<button data-example="${text}">${icon(i)}<span class="subject">${label}</span>${text}${icon('link')}</button>`,
+        `<button data-example="${text}">${icon(i)}<span class="prompt">${text}</span><span class="subject">${label}</span>${icon('insert')}</button>`,
     )
     .join('')
   page = 3 - page
@@ -270,13 +271,13 @@ async function act(b) {
   }
   if (d.example) {
     input.value = d.example
+    input.dispatchEvent(new Event('input'))
     input.focus()
     return
   }
   if ('method' in d) {
     method = d.method
-    for (const btn of document.querySelectorAll('[data-method]'))
-      btn.setAttribute('aria-pressed', btn === b)
+    markMethod(method)
     input.focus()
     return
   }
@@ -317,6 +318,7 @@ async function act(b) {
 }
 async function start() {
   decorate()
+  setupAppearance(bridge)
   suggest()
   $('start').append($('composer'))
   prefs = await api.LoadSettings()
@@ -337,7 +339,9 @@ async function start() {
     q.hidden = !q.hidden
     q.value = ''
     refreshList()
-    q.focus()
+    $('filter').setAttribute('aria-expanded', !q.hidden)
+    if (!q.hidden) q.focus()
+    else if ($('workspace').hidden) input.focus()
   }
   $('historyQ').oninput = refreshList
   $('mcp').onclick = () => {
@@ -356,7 +360,7 @@ async function start() {
     }
   }
   $('shuffle').onclick = suggest
-  $('toggle').onclick = () => document.body.classList.toggle('collapsed')
+  $('toggle').onclick = () => setRail(document.body.classList.contains('collapsed'))
   for (const id of ['library', 'compare', 'network'])
     $(id).onclick = () => (active ? toast('请先停止当前检索') : desk.open(id))
   document.addEventListener('click', (e) => {
@@ -364,7 +368,19 @@ async function start() {
     if (b && Object.keys(b.dataset).length) act(b).catch(toast)
   })
   document.addEventListener('keydown', (e) => {
-    if (!dialog.open && e.ctrlKey && e.key.toLowerCase() === 'n') {
+    if (dialog.open || e.isComposing) return
+    if (e.key === 'Escape' && !$('historyQ').hidden) {
+      $('filter').click()
+      return
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault()
+      setRail(true)
+      if ($('historyQ').hidden) $('filter').click()
+      else $('historyQ').select()
+      return
+    }
+    if (e.ctrlKey && e.key.toLowerCase() === 'n') {
       e.preventDefault()
       select()
     }

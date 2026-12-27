@@ -1,36 +1,18 @@
 export function decorate() {
   document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
-  // A folded research notebook with a plotted surface, drawn on a common grid.
-  const project = (u, v) => [
-    55 + 98 * u + 66 * v,
-    81 +
-      28 * u -
-      47 * v -
-      45 * Math.exp(-((u - 0.53) ** 2 * 10 + (v - 0.55) ** 2 * 12)) +
-      7 * Math.sin(6 * u + 2 * v),
-  ]
-  let lines = ''
-  for (let axis = 0; axis < 2; axis++) {
-    for (let i = 0; i <= 18; i++) {
-      const points = Array.from({ length: 39 }, (_, j) =>
-        project(...(axis ? [i / 18, j / 38] : [j / 38, i / 18]))
-          .map((x) => x.toFixed(2))
-          .join(','),
-      ).join(' ')
-      lines += `<polyline points="${points}" stroke-opacity="${i % 3 ? '.4' : '.85'}"/>`
-    }
-  }
-  $('drawing').innerHTML = `<g fill="#f4f7ff" stroke="#6c8ee5" stroke-linejoin="round">
-  <path d="M33 90 106 36 224 71 149 125Z"/><path d="m33 86 73-54 118 35-75 54Z" fill="#d8e3ff"/>
-  <path d="M33 81 106 27 224 62 149 54l-0 0 0 62Z" fill="white"/>
-  <path d="M33 81 106 27 224 62 149 116Z" fill="#fff"/>
-  <path d="M44 78 117 27 M49 80 122 28" stroke-opacity=".45"/>
-  </g><g fill="none" stroke="#2454ca" stroke-width=".85">${lines}</g>
-  <path d="M15 73h28m154-43h29m-9 63v21M110 9v19" stroke="#6991e7" stroke-dasharray="2 3"/>
-  <g fill="#2855bc"><circle cx="17" cy="73" r="2.4"/><circle cx="110" cy="9" r="2"/><circle cx="226" cy="30" r="2.4"/><circle cx="217" cy="114" r="2"/></g>`
+  // The book mark is shared by the workspace, greeting and assistant.
+  document.querySelectorAll('.folio').forEach((el) => (el.innerHTML = folio))
 }
+export const folio = `<svg viewBox="0 0 52 48" aria-hidden="true" fill="currentColor">
+ <path d="M25 42C20 36 11 34 3 34V13Q7 13 10 15V30Q20 33 25 42ZM27 42C32 36 41 34 49 34V13Q45 13 42 15V30Q32 33 27 42Z"/>
+ <path d="M24 38Q19 32 12 29V7Q16 9 18 12V26Q23 31 24 38ZM28 38Q33 32 40 29V7Q36 9 34 12V26Q29 31 28 38Z"/>
+ <path d="M26 35Q25 29 20 25V3Q24 6 26 11Q28 6 32 3V25Q27 29 26 35Z"/>
+ </svg>`
 // Small line icons shared by navigation, the editor and result controls.
 const paths = {
+  moon: 'M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  insert: 'M20 5v9H5m5-5-5 5 5 5',
   panel: 'M3 4h18v16H3zM10 4v16',
   shelf: 'M4 4v16M8 4v16M12 6v14M15 4l5 16',
   matrix: 'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -46,7 +28,8 @@ const paths = {
   map: 'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6',
   plug: 'M8 8h10v4a5 5 0 0 1-10 0zM10 8V3m6 5V3M13 17v1q0 3-3 3H6',
-  settings: 'M5 8h14M5 16h14M9 5v6m6 2v6',
+  settings:
+    'M2 7h4m5 0h11M2 17h11m5 0h4M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
   book: 'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1zM12 6v14',
   up: 'M12 20V4m-7 7 7-7 7 7',
   down: 'm6 9 6 6 6-6',

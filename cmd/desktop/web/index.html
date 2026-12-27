@@ -10,24 +10,26 @@
   </head>
   <body>
     <aside>
-      <div class="brand">
-        <svg viewBox="0 0 36 36" aria-hidden="true">
-          <path fill="#2052ce" d="M3 10 18 2l15 8-15 8z" />
-          <path fill="#668aef" d="m3 15 15 8 15-8v6l-15 8-15-8z" />
-          <path fill="#142e76" d="m3 24 15 8 15-8v3l-15 8-15-8z" /></svg
-        >文献检索 <b>Agent</b>
-      </div>
+      <div class="brand"><span class="folio" aria-hidden="true"></span>文献检索 <b>Agent</b></div>
       <button id="new"><i data-i="compose"></i>新建对话<kbd>Ctrl N</kbd></button>
+      <button id="filter" title="搜索对话 (Ctrl K)">
+        <i data-i="search"></i>搜索对话<kbd>Ctrl K</kbd>
+      </button>
+      <input
+        id="historyQ"
+        type="search"
+        placeholder="搜索对话标题"
+        aria-label="搜索对话标题"
+        hidden
+      />
       <nav>
+        <div class="label">研究工具</div>
         <button id="library"><i data-i="shelf"></i>个人文献库<small id="count"></small></button>
         <button id="compare"><i data-i="matrix"></i>论文解读</button>
         <button id="network"><i data-i="network"></i>引文网络</button>
         <button id="maps"><i data-i="map"></i>文献地图</button>
       </nav>
-      <div class="label">
-        最近对话<button id="filter" title="搜索对话"><i data-i="search"></i></button>
-      </div>
-      <input id="historyQ" placeholder="搜索对话标题" hidden />
+      <div class="label">最近对话</div>
       <div id="history"></div>
       <div class="bottom">
         <button id="mcp"><i data-i="plug"></i>外部 Agent<small>MCP</small></button>
@@ -36,22 +38,20 @@
     </aside>
     <main>
       <header class="top">
-        <button id="toggle" title="切换侧边栏" aria-label="切换侧边栏">
+        <button id="toggle" aria-expanded="true" title="切换侧边栏" aria-label="切换侧边栏">
           <i data-i="panel"></i></button
-        ><strong id="title">新对话</strong><button id="mode"></button>
+        ><strong id="title">新对话</strong><button id="mode" title="模型设置"></button
+        ><button id="theme" aria-label="切换外观"><i data-i="moon"></i></button>
       </header>
       <div id="scroll">
         <div id="welcome" class="column">
           <section id="hero">
-            <div>
-              <h1>今天想研究什么？</h1>
-              <p>从研究问题到文献对读，先说说你的想法。</p>
-            </div>
-            <svg id="drawing" viewBox="0 0 250 132" aria-hidden="true"></svg>
+            <span class="folio" aria-hidden="true"></span>
+            <h1>今天想研究什么？</h1>
           </section>
           <div id="start"></div>
           <div class="suggest">
-            <h3>试试这些问题</h3>
+            <h3>从这些问题开始</h3>
             <button id="shuffle"><i data-i="rotate"></i>换一组</button>
           </div>
           <div id="examples"></div>
@@ -73,7 +73,7 @@
             <button type="button" data-method="search"><i data-i="search"></i>直接检索</button>
             <button type="button" data-method="map"><i data-i="map"></i>文献地图</button>
           </div>
-          <span id="status"></span
+          <span id="status" role="status"></span
           ><button id="send" class="solid" title="发送"><i data-i="up"></i></button>
         </div>
       </form>
