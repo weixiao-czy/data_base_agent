@@ -1,23 +1,25 @@
 # 文献检索 Agent
 
-Windows x64 文献检索桌面应用与独立的 MCP 服务。可从研究问题生成检索计划，查找论文、收藏到本机、查看双向引文网络，并对照最多 6 篇论文的摘要和引文依据。
+基于 Go 和 Wails 的 Windows x64 文献检索桌面应用与独立的 MCP 服务。可从研究问题生成检索计划，查找论文、收藏到本机、查看双向引文网络，并对照最多 6 篇论文的摘要和引文依据。
 
 [下载已发布的 Windows 版本](https://github.com/weixiao-czy/data_base_agent/releases/latest) · [桌面使用与 MCP 配置](docs/native.md)
 
 ## 从源码构建
 
-在 Windows x64 上安装 [Go](https://go.dev/dl/) 1.26 或更新版本。首次构建会下载 `go.mod` 所列的依赖。桌面界面使用系统 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，HTML、CSS、JavaScript、提示词与地图模板均编入 Go 程序。无需安装 Python、Node.js 或 Wails CLI。
+在 Windows x64 上安装 [Go](https://go.dev/dl/) 1.26 或更新版本（已验证 1.27.0）。首次构建会下载 `go.mod` 所列的依赖。桌面界面使用系统 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)，HTML、CSS、JavaScript、提示词与地图模板均编入 Go 程序。无需安装 Python、Node.js 或 Wails CLI。
 
-解压源码后在仓库根目录用 PowerShell 7 运行以下命令。
+[下载主分支源码](https://github.com/weixiao-czy/data_base_agent/archive/refs/heads/master.zip) 并解压。在包含 `go.mod` 的目录打开终端，运行一条命令。
 
 ```powershell
-./tools/release.ps1
+go run ./tools/build
 ```
 
 | 文件 | 用途 |
 | --- | --- |
 | `output/LiteratureAgent-windows-x64/LiteratureSearchAgent.exe` | 双击启动桌面客户端 |
 | `output/LiteratureAgent-windows-x64/literature-mcp.exe` | 由外部 Agent 通过 stdio 启动 |
+
+直接编译两个程序只需要 Go。打包 ZIP 另需 PowerShell 7。
 
 不配置模型也可使用规则规划、本地文献库及公共源检索。程序不从仓库目录读取 `.env`。桌面密钥保存在用户配置中，MCP 另行配置。请勿将个人配置和文献数据提交到 Git。
 

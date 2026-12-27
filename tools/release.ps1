@@ -4,20 +4,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    if ((go env GOOS) -ne 'windows' -or (go env GOARCH) -ne 'amd64') {
-        throw 'Run on Windows with Go targeting windows/amd64.'
-    }
+    go run -mod=readonly ./tools/build
+    if ($LASTEXITCODE) { throw 'Windows build failed' }
     $name = 'LiteratureAgent-windows-x64'
     $dir = Join-Path $PWD "output/$name"
-    New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $desktop = Join-Path $dir 'LiteratureSearchAgent.exe'
     $server = Join-Path $dir 'literature-mcp.exe'
-    go run -mod=readonly ./tools/winresources
-    if ($LASTEXITCODE) { throw 'Resource generation failed' }
-    go build -mod=readonly -trimpath -tags 'desktop,production' -ldflags '-s -w -H windowsgui' -o $desktop ./cmd/desktop
-    if ($LASTEXITCODE) { throw 'Desktop build failed' }
-    go build -mod=readonly -trimpath -ldflags '-s -w' -o $server ./cmd/literature-mcp
-    if ($LASTEXITCODE) { throw 'Server build failed' }
 
     # Discover the actual schemas from the executable. This doubles as a protocol smoke test.
     $requests = @(

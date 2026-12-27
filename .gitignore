@@ -26,7 +26,6 @@
 !/tests/desktop.test.mjs
 /tools/*
 !/tools/release.ps1
-!/tools/winresources/
 !/tools/build/
 
 # Local and generated content is never a release input.
