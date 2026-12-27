@@ -105,13 +105,19 @@ export function settings(p) {
     `<label class="check"><input name="${k}" type="checkbox" ${v[k] ? 'checked' : ''}>${label}</label>`
   return `<form id="preferences" autocomplete="off">
  <div class="storage"><div>本机数据目录<p id="folder"></p></div><button type="button" class="choice" id="openFolder">${icon('folder')}打开文件夹</button></div>
- <h3>模型服务</h3><p>密钥保存在本机。留空保留已有密钥，未配置时使用本地规则。</p>
+ <h3>模型服务</h3><p>${
+   p.has_key
+     ? '已从本机配置读取模型密钥。调用模型可能产生费用。留空会保留密钥，勾选下方选项可清除。'
+     : '当前使用本地规则，未配置模型密钥。澄清和规划可在本机完成，公开检索只需联网。AI 解读需另配密钥。'
+ }</p>
+ <p>密钥以明文保存在本机 config.json，升级后会沿用。请勿分享该文件。</p>
  ${field('模型 API Key', 'openai_api_key', 'password', p.has_key ? 'placeholder="已配置"' : '')}
  ${p.has_key ? check('清除现有模型密钥', 'clearKey') : ''}
  ${field('OpenAI 兼容地址', 'openai_base_url', 'url')}
  ${field('模型名称', 'openai_model')}
  ${check('按选项预生成下一题（额外消耗模型额度）', 'prefetch')}
  <details><summary>SciMaster 检索</summary>
+ <p>${p.has_sci ? '已从本机配置读取 SciMaster 密钥。留空会保留密钥。' : '未配置 SciMaster 密钥，可直接检索 Crossref 和 arXiv。'}</p>
  ${field('SciMaster API Key', 'scimaster_api_key', 'password', p.has_sci ? 'placeholder="已配置"' : '')}
  ${p.has_sci ? check('清除 SciMaster 密钥', 'clearSci') : ''}
  ${field('SciMaster 地址', 'scimaster_base_url', 'url')}

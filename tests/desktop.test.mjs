@@ -2,9 +2,21 @@ import test from 'node:test'
 import { themedMap } from '../cmd/desktop/web/visual.js'
 import assert from 'node:assert/strict'
 import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
-import { conversation } from '../cmd/desktop/web/render.js'
+import { conversation, settings } from '../cmd/desktop/web/render.js'
 
 import { graphView, reportView, editor, libraryRow } from '../cmd/desktop/web/research.js'
+
+test('settings distinguish local rules from saved credentials for each provider', () => {
+  const local = settings({ values: {} })
+  assert.match(local, /当前使用本地规则/)
+  assert.match(local, /未配置 SciMaster 密钥/)
+  assert.doesNotMatch(local, /已从本机配置读取/)
+  const saved = settings({ values: {}, has_key: true, has_sci: true })
+  assert.match(saved, /已从本机配置读取模型密钥/)
+  assert.match(saved, /已从本机配置读取 SciMaster 密钥/)
+  assert.match(saved, /明文保存在本机/)
+  assert.doesNotMatch(saved, /当前使用本地规则/)
+})
 
 function question(key = '1') {
   return {
