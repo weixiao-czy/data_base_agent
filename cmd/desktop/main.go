@@ -25,6 +25,10 @@ import (
 //go:embed web/idea.js web/pdf.js web/update.js
 var frontend embed.FS
 
+const windowClass = "LiteratureAgentDesktop"
+
+var installTaskbarIcon func(context.Context)
+
 type App struct {
 	ctx                    context.Context
 	root, maps, executable string
@@ -60,9 +64,10 @@ func main() {
 		Title: "文献检索 Agent", Width: 1240, Height: 844, MinWidth: 760, MinHeight: 570,
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnStartup:   func(ctx context.Context) { app.ctx = ctx },
+		OnDomReady:  installTaskbarIcon,
 		OnShutdown:  func(context.Context) { app.Cancel(); app.closeUpdate() },
 		Bind:        []any{app},
-		Windows:     &windows.Options{Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
+		Windows:     &windows.Options{WindowClassName: windowClass, Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
 	})
 	if err != nil {
 		log.Fatal(err)
