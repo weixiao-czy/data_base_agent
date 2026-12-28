@@ -12,6 +12,7 @@ import (
 )
 
 type reviewRequest struct {
+	Depth  string    `json:"depth,omitempty" jsonschema:"quick (default) or deep for an extra simulated peer review model call"`
 	Idea   string    `json:"idea" jsonschema:"Research idea to share with the model (1–2000 characters)"`
 	Papers []article `json:"papers" jsonschema:"1–5 selected title and abstract pairs from check_idea or supplied by the user"`
 	UseAI  bool      `json:"use_ai,omitempty" jsonschema:"Set only with explicit consent to send this idea and these abstracts to the configured model"`
@@ -53,7 +54,7 @@ func registerIdea(s *mcp.Server, llm *planning.Client, discover discovery) {
 			for _, p := range in.Papers {
 				input.Papers = append(input.Papers, search.Paper{Title: p.Title, Abstract: p.Abstract})
 			}
-			result, err := idea.Review(ctx, input, llm)
+			result, err := idea.ReviewAtDepth(ctx, input, llm, in.Depth)
 			return nil, result, err
 		})
 }

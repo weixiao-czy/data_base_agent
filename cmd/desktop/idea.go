@@ -40,6 +40,10 @@ func (a *App) CheckIdea(input idea.Input) (idea.Report, error) {
 
 // Only called by the separate, opt-in review dialog.
 func (a *App) ReviewIdea(input idea.ReviewInput) (idea.ReviewReport, error) {
+	return a.ReviewWithDepth(input, "")
+}
+
+func (a *App) ReviewWithDepth(input idea.ReviewInput, depth string) (idea.ReviewReport, error) {
 	ctx, done, err := a.ideaTask("review")
 	if err != nil {
 		return idea.ReviewReport{}, err
@@ -47,5 +51,5 @@ func (a *App) ReviewIdea(input idea.ReviewInput) (idea.ReviewReport, error) {
 	defer done()
 	llm, _ := a.clients()
 	llm.Progress = a.progress(ctx, "review")
-	return idea.Review(ctx, input, llm)
+	return idea.ReviewAtDepth(ctx, input, llm, depth)
 }
