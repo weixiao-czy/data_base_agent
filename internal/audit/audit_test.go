@@ -40,3 +40,14 @@ func TestWholeReportAndChronology(t *testing.T) {
 		t.Fatal("confused separate rounds")
 	}
 }
+
+func TestMatchingEndpoints(t *testing.T) {
+	c := Claim{Text: "两者都声称提升事实性", Quotes: []Quote{{Index: 1, Quote: "improved factuality"}, {Index: 2, Quote: "improved performance"}}}
+	if guard(c, Verdict{Status: Direct}).Status != Insufficient {
+		t.Fatal("generic performance treated as factuality")
+	}
+	c.Quotes[1].Quote = "higher factual accuracy"
+	if guard(c, Verdict{Status: Direct}).Status != Direct {
+		t.Fatal("rejected two explicit endpoints")
+	}
+}

@@ -81,6 +81,14 @@ var absence = regexp.MustCompile(`(?i)(未提及|未提到|未报告|没有提�
 var costClaim = regexp.MustCompile(`(?i)(成本|开销|费用|耗时|延迟|cost|latency).{0,8}(高|低|少|小|便宜|下降|增加|降低|节省|lower|higher)|(降低|节省|减少|提高|lower|higher).{0,6}(成本|开销|耗时|延迟|cost|latency)`)
 var costData = regexp.MustCompile(`(?i)成本|开销|耗时|延迟|费用|cost|latency|runtime|run time|inference time|throughput|flops`)
 
+// A generic performance gain cannot establish a shared gain in a
+// particular endpoint. Check each source, not the concatenated quotes.
+var sharedGain = regexp.MustCompile(`(?:两者|两篇|双方|二者|均|都).{0,16}(?:提高|提升|改善|增强|优于)`)
+var endpoints = []struct{ name, evidence *regexp.Regexp }{
+	{regexp.MustCompile(`事实性|事实准确`), regexp.MustCompile(`(?i)factual|fact[- ]checking|事实性|事实准确`)},
+	{regexp.MustCompile(`引用准确|引用正确`), regexp.MustCompile(`(?i)citation (accuracy|correctness|precision)|引用准确|引用正确`)},
+}
+
 func guard(c Claim, v Verdict) Verdict {
 	if v.Status == Conflict || v.Status == Insufficient {
 		return v
@@ -99,6 +107,18 @@ func guard(c Claim, v Verdict) Verdict {
 	if c.Kind == Proposal || c.Kind == Guidance {
 		v.Status = Inference
 		return v
+	}
+	if len(c.Quotes) > 1 && sharedGain.MatchString(c.Text) {
+		for _, ep := range endpoints {
+			if !ep.name.MatchString(c.Text) {
+				continue
+			}
+			for _, q := range c.Quotes {
+				if !ep.evidence.MatchString(q.Quote) {
+					return Verdict{Insufficient, "并非每条引句都报告了这一具体指标。"}
+				}
+			}
+		}
 	}
 	// Apply quantitative guards to reported results, not proposed experiments.
 	facts, _, _ := strings.Cut(c.Text, "\n待验证假设：")
