@@ -9,6 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/weixiao-czy/data_base_agent/internal/audit"
 	"github.com/weixiao-czy/data_base_agent/internal/planning"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
@@ -24,12 +25,14 @@ type ReviewReport struct {
 }
 
 type Finding struct {
-	Index      int    `json:"index"`
-	Overlap    string `json:"overlap"`
-	Difference string `json:"difference"`
-	Hypothesis string `json:"hypothesis"`
-	Test       string `json:"test"`
-	Quote      string `json:"quote"`
+	audit.Verdict
+	Proposal   audit.Verdict `json:"proposal"`
+	Index      int           `json:"index"`
+	Overlap    string        `json:"overlap"`
+	Difference string        `json:"difference"`
+	Hypothesis string        `json:"hypothesis"`
+	Test       string        `json:"test"`
+	Quote      string        `json:"quote"`
 }
 
 const reviewPrompt = `你是科研选题评审助手。只比较用户的研究想法和提供的论文摘要，使用简明中文。
@@ -39,6 +42,7 @@ const reviewPrompt = `你是科研选题评审助手。只比较用户的研究�
 每篇至多一条，保留输入的 index。quote 必须是对应摘要中的一段连续原文，8 到 400 字，不得改写、翻译或拼接。
 overlap 必须能由引句和研究想法直接核实。difference 只描述有依据的差异，证据不足时说明需核对全文的具体问题。摘要未提及不等于论文未做。
 hypothesis 必须是有可能被推翻的假设。test 给出比较对象、控制条件和可观察的结果，说明何种结果会否定假设。建议和假设不得作为已证实的发现。
+验证方案必须是可执行的实验，明确基线、控制变量、评价指标和证伪标准，不能只是查全文。禁止使用“如果摘要没提及则假设成立”这类推理。区分机制与效果，摘要无可比的成本和准确率数据时，禁止猜测其高低。
 各项均不得超过 400 字。不宣称首创、无人研究或给出创新分数。没有充分依据的论文跳过，全部跳过时返回 {"findings":[]}。`
 
 // Only these fields may cross the model boundary, even as search.Paper grows.
@@ -81,14 +85,50 @@ func Review(ctx context.Context, input ReviewInput, llm *planning.Client) (Revie
 	if err != nil {
 		return ReviewReport{}, err
 	}
-	raw, err := llm.Chat(ctx, reviewPrompt, string(payload))
+	raw, err := llm.JSON(ctx, reviewPrompt, string(payload))
 	if ctx.Err() != nil {
 		return ReviewReport{}, ctx.Err()
 	}
 	if err != nil {
 		return ReviewReport{}, err
 	}
-	return verifiedReview(raw, docs), nil
+	result := verifiedReview(raw, docs)
+	claims := make([]audit.Claim, 0, len(result.Findings))
+	for _, f := range result.Findings {
+		quotes := []audit.Quote{{Index: f.Index, Quote: f.Quote}}
+		claims = append(claims,
+			audit.Claim{Text: "已有工作与可能差异：" + f.Overlap + "\n" + f.Difference, Quotes: quotes},
+			audit.Claim{Text: "\n待验证假设：" + f.Hypothesis + "\n验证方案：" + f.Test, Quotes: quotes})
+	}
+	verdicts, warning := audit.Check(ctx, llm, payload, claims)
+	if ctx.Err() != nil {
+		return ReviewReport{}, ctx.Err()
+	}
+	result.Warning += warning
+	filtered := result.Findings[:0]
+	for i, f := range result.Findings {
+		f.Verdict = verdicts[2*i]
+		f.Proposal = verdicts[2*i+1]
+		if f.Proposal.Status == audit.Direct {
+			f.Proposal.Status = audit.Inference
+		}
+		if f.Status == audit.Direct && (strings.Contains(f.Difference, "可能") || strings.Contains(f.Difference, "需核对")) {
+			f.Status = audit.Inference
+		}
+		if f.Status == audit.Conflict {
+			continue
+		}
+		if f.Status == audit.Insufficient {
+			f.Overlap = "证据不足，请核对原文。"
+			f.Difference = ""
+		}
+		if f.Proposal.Status == audit.Conflict || f.Proposal.Status == audit.Insufficient {
+			f.Hypothesis, f.Test = "", ""
+		}
+		filtered = append(filtered, f)
+	}
+	result.Findings = filtered
+	return result, nil
 }
 
 func verifiedReview(raw string, docs []abstract) ReviewReport {

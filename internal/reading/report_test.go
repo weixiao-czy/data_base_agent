@@ -84,6 +84,9 @@ func TestEvidenceAndDataIsolation(t *testing.T) {
 		{"text":"重复引用","sources":[{"index":1,"quote":"本研究采用了随机抽样。"},{"index":1,"quote":"本研究采用了随机抽样。"}]},
 		{"text":"无效编号","sources":[{"index":0,"quote":"本研究采用了随机抽样。"},{"index":3,"quote":"本研究采用了分层抽样。"}]},
 		{"text":"未提供证据"}]}`
+		if strings.Contains(prompt, `"claims"`) {
+			answer = `{"verdicts":[{"id":1,"status":"direct","reason":"抽样"},{"id":2,"status":"direct","reason":"随机"},{"id":3,"status":"direct","reason":"分层"},{"id":4,"status":"inference","reason":"需核对实验条件"}]}`
+		}
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": planning.Entry{Role: "assistant", Content: "\x60\x60\x60json\n" + answer + "\n\x60\x60\x60"}}}})
 	})
 	got, err := Analyze(t.Context(), papers, "采样差异", true, client)
@@ -91,6 +94,9 @@ func TestEvidenceAndDataIsolation(t *testing.T) {
 		t.Fatal(got, err)
 	}
 	first := got.Rows[0]
+	if got.Comparisons[0].Status != "inference" || first.Method == nil || first.Method.Status != "direct" {
+		t.Fatal(got)
+	}
 	if first.Title != "A" || first.Excerpt != papers[0].Abstract || first.Answer == nil || first.Limitations != nil || first.Data != nil || first.Method == nil || got.Rows[1].Method != nil || got.Rows[2].Method.Text != "分层" {
 		t.Fatal(first)
 	}

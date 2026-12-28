@@ -47,13 +47,16 @@ func TestReviewChecksQuotesAndLimitsOutboundData(t *testing.T) {
 		{"index":1,"overlap":"抽样","difference":"需复核样本量","hypothesis":"分层可以降低波动","test":"固定样本量比较方差","quote":"本文采用分层抽样收集样本。"},
 		{"index":2,"overlap":"错引","difference":"错引","hypothesis":"错引","test":"错引","quote":"本文采用分层抽样收集样本。"}
 		]}`
+		if strings.Contains(raw, `"claims"`) {
+			reply = `{"verdicts":[{"id":1,"status":"inference","reason":"需验证"},{"id":2,"status":"inference","reason":"实验建议"}]}`
+		}
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": planning.Entry{Content: reply}}}})
 	}))
 	defer server.Close()
 	llm := &planning.Client{APIKey: "test-only", BaseURL: server.URL, Timeout: 5 * time.Second}
 	result, err := Review(t.Context(), input, llm)
 	if err != nil || len(result.Findings) != 1 || result.Findings[0].Index != 1 ||
-		result.Findings[0].Quote != "本文采用分层抽样收集样本。" || !strings.Contains(result.Warning, "部分") {
+		result.Findings[0].Status != "inference" || result.Findings[0].Quote != "本文采用分层抽样收集样本。" || !strings.Contains(result.Warning, "部分") {
 		t.Fatalf("unexpected findings %+v, err %v", result, err)
 	}
 }

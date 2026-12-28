@@ -57,7 +57,16 @@ func (c *Client) Chat(ctx context.Context, system, prompt string) (string, error
 	return c.chat(ctx, system, prompt, 0.7)
 }
 
+// JSON asks compatible gateways for a single parseable object.
+func (c *Client) JSON(ctx context.Context, system, prompt string) (string, error) {
+	return c.request(ctx, system, prompt, 0.15, true)
+}
+
 func (c *Client) chat(ctx context.Context, system, prompt string, temperature float64) (string, error) {
+	return c.request(ctx, system, prompt, temperature, false)
+}
+
+func (c *Client) request(ctx context.Context, system, prompt string, temperature float64, structured bool) (string, error) {
 	key := strings.TrimSpace(c.APIKey)
 	if key == "" {
 		return "", errors.New("未配置模型 API Key")
@@ -86,10 +95,19 @@ func (c *Client) chat(ctx context.Context, system, prompt string, temperature fl
 		"model": model, "temperature": temperature,
 		"messages": []Entry{{"system", system}, {"user", prompt}},
 	}
+	if structured {
+		payload["response_format"] = map[string]string{"type": "json_object"}
+	}
 	answer, err := complete(ctx, endpoint, key, payload)
-	// Some reasoning models reject sampling controls. Retry only that error.
-	if errors.Is(err, errSampling) {
-		delete(payload, "temperature")
+	for range 2 {
+
+		if errors.Is(err, errSampling) && payload["temperature"] != nil {
+			delete(payload, "temperature")
+		} else if errors.Is(err, errFormat) && payload["response_format"] != nil {
+			delete(payload, "response_format")
+		} else {
+			break
+		}
 		answer, err = complete(ctx, endpoint, key, payload)
 	}
 	if errors.Is(err, errGateway) && ctx.Err() == nil {
@@ -110,6 +128,7 @@ func (c *Client) chat(ctx context.Context, system, prompt string, temperature fl
 }
 
 var errSampling = errors.New("模型不支持采样参数")
+var errFormat = errors.New("模型不支持 JSON 模式")
 var errGateway = errors.New("模型网关暂不可用，请稍后重试")
 
 func complete(ctx context.Context, endpoint, key string, payload map[string]any) (string, error) {
@@ -137,6 +156,9 @@ func complete(ctx context.Context, endpoint, key string, payload map[string]any)
 		case 400, 422:
 			data, _ := io.ReadAll(io.LimitReader(res.Body, 8192))
 			msg := strings.ToLower(string(data))
+			if strings.Contains(msg, "response_format") || strings.Contains(msg, "json_object") {
+				return "", errFormat
+			}
 			if strings.Contains(msg, "temperature") || strings.Contains(msg, "sampling") {
 				return "", errSampling
 			}

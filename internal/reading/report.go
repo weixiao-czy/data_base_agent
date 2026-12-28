@@ -7,9 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"strings"
-	"time"
 	"unicode/utf8"
 
+	"github.com/weixiao-czy/data_base_agent/internal/audit"
 	"github.com/weixiao-czy/data_base_agent/internal/planning"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
@@ -40,11 +40,13 @@ type Fields struct {
 }
 
 type Evidence struct {
+	audit.Verdict
 	Text  string `json:"text"`
 	Quote string `json:"quote"`
 }
 
 type Comparison struct {
+	audit.Verdict
 	Text    string   `json:"text"`
 	Sources []Source `json:"sources"`
 }
@@ -111,9 +113,7 @@ func Analyze(ctx context.Context, papers []search.Paper, question string, useAI 
 		if err != nil {
 			return Report{}, err
 		}
-		request, cancel := context.WithTimeout(ctx, 90*time.Second)
-		defer cancel()
-		reply, err := client.Chat(request, instructions, string(payload))
+		reply, err := client.JSON(ctx, instructions, string(payload))
 		if ctx.Err() != nil {
 			return Report{}, ctx.Err()
 		}
@@ -121,6 +121,10 @@ func Analyze(ctx context.Context, papers []search.Paper, question string, useAI 
 			report.Warning = "模型调用失败，已显示本地摘要。" + err.Error()
 		} else {
 			report.apply(reply, question != "")
+			report.audit(ctx, client, payload)
+			if ctx.Err() != nil {
+				return Report{}, ctx.Err()
+			}
 		}
 	}
 	return report, nil
