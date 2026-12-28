@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/weixiao-czy/data_base_agent/internal/planning/prompts"
+	"github.com/weixiao-czy/data_base_agent/internal/prompts"
 	"gopkg.in/yaml.v3"
 )
 
@@ -44,8 +44,8 @@ func (c *Client) Plan(ctx context.Context, topic, interpretation string, history
 			rounds++
 		}
 	}
-	prompt := prompts.PlanCard + fmt.Sprintf("\n\n---\n\n用户原始输入：%s\n确认的研究方向：%s\n对话轮次：%d 轮\n对话历史：\n%s\n\n请输出 YAML 格式的需求翻译卡：", topic, interpretation, rounds, historyText(history))
-	answer, err := c.chat(ctx, "你是一个文献检索辅助助手，生成结构化的需求翻译卡。", prompt, 0.5)
+	prompt := fmt.Sprintf("\n\n---\n\n用户原始输入：%s\n确认的研究方向：%s\n对话轮次：%d 轮\n对话历史：\n%s\n\n请输出 YAML 格式的需求翻译卡：", topic, interpretation, rounds, historyText(history))
+	answer, err := c.chat(ctx, prompts.PlanCard, prompt, 0.5)
 	if err == nil {
 		if card, ok := parseCard(answer); ok {
 			return card, ""

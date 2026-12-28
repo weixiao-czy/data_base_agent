@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/weixiao-czy/data_base_agent/internal/planning/prompts"
+	"github.com/weixiao-czy/data_base_agent/internal/prompts"
 )
 
 type Option struct {
@@ -75,8 +75,8 @@ func fallback(err error) string {
 }
 
 func (c *Client) Restate(ctx context.Context, topic string) Question {
-	prompt := prompts.Restate + "\n\n---\n\n用户输入：「" + topic + "」\n请输出复述和选项："
-	answer, err := c.Chat(ctx, "你是一个文献检索辅助助手，帮助用户澄清研究兴趣。", prompt)
+	prompt := "\n\n---\n\n用户输入：「" + topic + "」\n请输出复述和选项："
+	answer, err := c.Chat(ctx, prompts.Restate, prompt)
 	q := parseQuestion(answer)
 	if err != nil || q.Body == "" || len(q.Options) < 2 {
 		q = ruleRestate(topic)
@@ -99,8 +99,8 @@ func (c *Client) Probe(ctx context.Context, interpretation string, history []Ent
 		return Question{Warning: "已达到澄清轮次上限，请生成需求翻译卡。"}
 	}
 	recent := history[max(0, len(history)-6):]
-	prompt := prompts.Probe + fmt.Sprintf("\n\n---\n\n当前理解：%s\n当前轮次：第 %d 轮\n剩余机会：%d 轮\n对话历史：\n%s\n\n请输出追问问题：", interpretation, round, maxRounds-round, historyText(recent))
-	answer, err := c.Chat(ctx, "你是一个文献检索辅助助手，帮助用户明确研究方向。", prompt)
+	prompt := fmt.Sprintf("\n\n---\n\n当前理解：%s\n当前轮次：第 %d 轮\n剩余机会：%d 轮\n对话历史：\n%s\n\n请输出追问问题：", interpretation, round, maxRounds-round, historyText(recent))
+	answer, err := c.Chat(ctx, prompts.Probe, prompt)
 	q := parseQuestion(answer)
 	if err != nil || q.Body == "" || len(q.Options) < 2 {
 		q = ruleProbe(interpretation, history, round)
