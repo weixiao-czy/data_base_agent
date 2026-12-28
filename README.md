@@ -4,7 +4,7 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.2.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.3.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
@@ -29,6 +29,8 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 应用会同时查 **Crossref、arXiv、OpenAlex 和 Europe PMC**。点开「检索范围」，能看到各库返回了多少候选、哪些请求没成功。找到相似论文后，先读它的原句。关键词都对得上，作者真的做了同一个实验吗？
 
 ![Idea 查重，核对检索范围、论文题名、重合术语和原文依据](docs/images/idea.png)
+
+试着反过来问一句，**如果我的想法已经有人做过，他们会用什么词来描述它？** 点「寻找反例」，改一改建议的检索词，再搜一轮。来回切换两轮结果，看看换个叫法之后，有没有哪篇论文让你想重新写一遍选题。
 
 想再深入一点？选 1–5 篇有摘要的论文，确认后让 **AI 创新性分析** 对照已有工作，提出可能的差异和验证方案。初筛按原词匹配，AI 依据摘要解读。两者都可能漏掉相关研究，不能凭结果断言首创。
 
@@ -62,6 +64,16 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 有时最有用的发现，恰恰是「摘要里没写」。把缺的那项记进 **个人文献库**，下次打开全文就知道该找什么了。引句匹配只验证原句存在，推论还要自己判断。
 
+### 把那句「摘要里没写」，追到原文里
+
+打开 **PDF 阅读**，试着问 [Self-RAG](https://arxiv.org/abs/2310.11511) 一句。
+
+> 作者给大多数任务设置的 retrieval threshold 是多少？ALCE 也一样吗？
+
+先看它准备读哪几页，再决定要不要发给模型。回答里有个小小的页码按钮，点一下，回到那段给出实验设置的原文。只想自己翻？直接搜关键词，全文搜索在本机完成。
+
+**AI 解读会多做一轮核查。** 哪些话原文直接支持，哪些是有待验证的推论，哪些还缺证据，分开标出来。生成和核查使用同一个模型，通常会产生两次调用。关键数字仍值得自己核对一遍。
+
 ## 🚀 第一次用，先不用配任何东西
 
 1. [下载 Windows x64 单文件版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)，保存到可写目录，双击 `LiteratureSearchAgent.exe`。若系统缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)，按提示安装即可。
@@ -86,7 +98,7 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 > 帮我找 5 篇关于神经机器翻译的论文。先给我看检索式，等我确认后再查。把有摘要的论文放在一起，列出每篇用了哪些评测数据。
 
-八个工具涵盖澄清、规划、检索、地图、引文、摘要对比、Idea 查重和创新性分析。MCP 服务独立运行，不读取桌面密钥、个人文献库和对话。[查看工具参数与 Codex 配置示例](docs/native.md#外部-agent-接入)
+十个工具涵盖澄清、规划、检索、地图、引文、摘要对比、Idea 查重、反例检索和创新性分析。MCP 服务独立运行，不读取桌面密钥、个人文献库和对话。[查看工具参数与 Codex 配置示例](docs/native.md#外部-agent-接入)
 
 ## 从源码构建
 
@@ -114,7 +126,7 @@ node --test tests/desktop.test.mjs
 ./tools/release.ps1
 ```
 
-前端测试使用 Node.js 22.12+，无需安装 npm 依赖。PowerShell 7 发布脚本编译单个 EXE，验证 MCP 握手和八项工具，再输出 SHA-256。
+前端测试使用 Node.js 22.12+，无需安装 npm 依赖。PowerShell 7 发布脚本编译单个 EXE，验证 MCP 握手和十项工具，再输出 SHA-256。
 
 </details>
 
