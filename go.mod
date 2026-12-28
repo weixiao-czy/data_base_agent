@@ -3,6 +3,7 @@ module github.com/weixiao-czy/data_base_agent
 go 1.26.0
 
 require (
+	github.com/ledongthuc/pdf v0.0.0-20261209143936-5d80f2d4399e
 	github.com/modelcontextprotocol/go-sdk v1.8.0
 	github.com/tc-hib/winres v0.3.1
 	github.com/wailsapp/wails/v2 v2.16.0
