@@ -23,6 +23,8 @@ export function next(c, text, action, max) {
     c.round = 0
     c.history = [{ role: 'user', content: text }]
     c.plan_card = null
+    delete c.query_draft
+    c.plan_warning = c.query_used = ''
     c.search_results = []
     c.sources = []
     c.mapped = false
@@ -74,6 +76,9 @@ export function accept(c, action, r) {
   } else if (r.card) {
     c.stage = 'plan'
     c.plan_card = r.card
+    delete c.query_draft
+    c.plan_warning = r.warning || ''
+    c.query_used = ''
     c.mapped = false
   } else if (action === 'map') {
     c.mapped = true
@@ -85,6 +90,8 @@ export function accept(c, action, r) {
   } else if (action === 'search') {
     c.stage = 'results'
     c.search_results = r.papers || []
+    delete c.query_draft
+    c.query_used = r.query_used || ''
     c.sources = r.sources || []
     answer(
       c.search_results.length

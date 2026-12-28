@@ -115,11 +115,15 @@ window.addEventListener('message', (e) => {
 })
 async function submit(text, action = '') {
   if (active || !text.trim()) return
+  if (current.stage === 'plan' && $('searchQuery')) current.query_draft = $('searchQuery').value
   const c = structuredClone(current)
   const step = next(c, text.trim(), action, prefs.values.max_rounds)
-  const id = (active = crypto.randomUUID())
   const topic =
-    step.action === 'search' && c.plan_card ? c.plan_card.search_plan.suggested_queries[0] : c.topic
+    step.action === 'search' && c.plan_card
+      ? ($('searchQuery')?.value ?? c.plan_card.search_plan.suggested_queries[0]).trim()
+      : c.topic
+  if (!topic) return toast('请填写要发给论文库的检索词')
+  const id = (active = crypto.randomUUID())
   input.value = ''
   input.style.height = ''
   try {
@@ -143,6 +147,7 @@ async function submit(text, action = '') {
             })
     }
     if (id !== active) return
+    if (step.action === 'search') reply.query_used = topic
     accept(c, step.action, reply)
     c.timestamp = new Date().toISOString()
     const warning = reply.warning || reply.question?.warning
@@ -287,6 +292,14 @@ async function act(b) {
     return
   }
   if (d.url) return api.OpenLink(d.url)
+  if ('queryIndex' in d) {
+    const field = $('searchQuery')
+    if (field) {
+      field.value = current.plan_card.search_plan.suggested_queries[Number(d.queryIndex)]
+      field.focus()
+    }
+    return
+  }
   if ('bib' in d) return copy(current.search_results[d.bib].bibtex)
   if (a === 'new' || a === 'refine') return select()
   if (a === 'other') {

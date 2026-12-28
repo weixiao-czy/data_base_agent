@@ -1156,3 +1156,22 @@ iframe {
     translate: 0;
   }
 }
+
+.query-editor {
+  margin: 18px 0 10px;
+}
+.query-editor label {
+  font-size: 13px;
+  color: var(--sub);
+}
+.query-editor input {
+  width: 100%;
+  margin: 7px 0 0;
+}
+.query-editor .choice {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}

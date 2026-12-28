@@ -199,3 +199,23 @@ test('mentor and peer review render only escaped text with linked anchors', () =
   assert.match(panel, /研究空白/)
   assert.doesNotMatch(panel, /<img|unlinked/)
 })
+
+test('rule fallback and actual query survive the transition to results', () => {
+  const c = initial()
+  const card = {
+    suggested_keywords: {},
+    search_plan: { suggested_queries: ['topic A', 'topic B'] },
+  }
+  accept(c, 'plan', { card, warning: '<img>回退' })
+  let html = conversation(c)
+  assert.match(html, /本地规则/)
+  assert.match(html, /id="searchQuery"/)
+  assert.match(html, /data-query-index="1"/)
+  assert.doesNotMatch(html, /<img>/)
+  accept(c, 'search', { papers: [], query_used: 'topic B <img>' })
+  html = conversation(c)
+  assert.match(html, /实际检索词 · topic B &lt;img&gt;/)
+  assert.doesNotMatch(html, /id="searchQuery"/)
+  next(c, 'another topic', 'restate', 1)
+  assert.equal(c.plan_warning + c.query_used, '')
+})

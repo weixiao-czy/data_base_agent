@@ -17,6 +17,7 @@ export function planText(c) {
     ['建议查询', plan.suggested_queries],
     ['下一步', c.next_actions],
   ]
+    .filter(([, v]) => (Array.isArray(v) ? v.length : v))
     .map(([k, v]) => k + ' · ' + (Array.isArray(v) ? v.join(' / ') : v))
     .join('\n')
 }
@@ -35,8 +36,10 @@ export function paperText(p, i) {
     .filter(Boolean)
     .join('\n')
 }
-function card(c) {
-  return `<section class="card"><h2>${icon('book')}需求翻译卡</h2>${planText(c)
+function card(c, warning) {
+  return `<section class="card"><h2>${icon('book')}需求翻译卡</h2>${warning ? `<div class="warning">本地规则 · ${esc(warning)}</div>` : ''}${planText(
+    c,
+  )
     .split('\n')
     .map((line) => {
       const [name, ...rest] = line.split(' · ')
@@ -53,7 +56,8 @@ function paper(p, i) {
  ${p.bibtex ? `<button data-bib="${i}" class="quick">${icon('copy')}复制 BibTeX</button>` : ''}</div></section>`
 }
 function attribution(via) {
-  if (via === 'rules') return '<small class="via" title="按关键词与轮次选择预设问题">本地规则 · 模板提问</small>'
+  if (via === 'rules')
+    return '<small class="via" title="按关键词与轮次选择预设问题">本地规则 · 模板提问</small>'
   if (via === 'model') return '<small class="via">模型生成</small>'
   return ''
 }
@@ -65,7 +69,16 @@ export function conversation(c, busy) {
         : `<div class="agent"><span class="folio">${folio}</span><div class="response"><div class="reply">${esc(m.content)}</div>${attribution(m.via)}</div></div>`,
     )
     .join('')
-  if (c.plan_card) html += card(c.plan_card)
+  if (c.plan_card) html += card(c.plan_card, c.plan_warning)
+  if (c.query_used) html += `<p class="hint">实际检索词 · ${esc(c.query_used)}</p>`
+  if (!busy && c.stage === 'plan' && c.plan_card?.search_plan?.suggested_queries?.length) {
+    const terms = c.plan_card.search_plan.suggested_queries
+    html += `<section class="query-editor">
+    <label for="searchQuery">发送给论文库的检索词</label>
+    <input id="searchQuery" maxlength="2000" value="${esc(c.query_draft ?? terms[0])}" spellcheck="false">
+    ${terms.length > 1 ? `<div class="actions">${terms.map((q, i) => `<button class="choice" data-query-index="${i}">${esc(q)}</button>`).join('')}</div>` : ''}
+    </section>`
+  }
   html += sourceList(c.sources)
   if (c.search_results?.length) html += c.search_results.map(paper).join('')
   if (busy)
