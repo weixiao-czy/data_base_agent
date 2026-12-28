@@ -4,7 +4,7 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.4.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.4.1)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
@@ -49,6 +49,8 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 你关心的是翻译得更准，还是训练得更快？这两个问题会把你带到不同的论文里。
 
 选 **对话澄清**，逐步缩小范围。遇到拿不准的地方，直接跳过。最后拿到一张 **需求翻译卡**，上面列着研究问题、关键词、建议检索式和还没想清楚的地方。你可以改完再搜。
+
+**开始检索前，先看一眼实际会发出去的词。** 比如你想比较单头与多头注意力，可以选 `multi-head attention single-head`。想找理论分析，切到 `multi-head attention expressivity`。也可以直接改写输入框。模型未配置或生成计划失败时，翻译卡会标明本地规则和原因。
 
 已经有了关键词？切到 **直接检索**，试试 `Transformer neural machine translation`。想先看看这个领域有哪些方向？选 **文献地图**，从综述、方法、数据集和评测等分支展开。地图可以导出成独立 HTML，留到组会上边讲边点。
 
