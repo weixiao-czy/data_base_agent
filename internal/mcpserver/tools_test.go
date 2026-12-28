@@ -53,6 +53,8 @@ func TestProtocol(t *testing.T) {
 		{"build_literature_map", map[string]any{"topic": "retrieval", "max_queries": 21}, true},
 		{"citation_network", map[string]any{"identifier": "invalid"}, true},
 		{"compare_papers", map[string]any{"papers": []any{}}, true},
+		{"compare_papers", map[string]any{"papers": []article{{Title: "Test", Abstract: "Local only"}}, "perspective": "reviewer"}, false},
+		{"compare_papers", map[string]any{"papers": []article{{Title: "Test", Abstract: "Local only"}}, "perspective": "unknown"}, true},
 		{"compare_papers", map[string]any{"papers": []article{{Title: "A", Abstract: "Testing local excerpts"}}}, false},
 		{"plan_search", map[string]any{"topic": " "}, true},
 	} {
