@@ -153,3 +153,20 @@ test('the assistant mark and text reveal preserve untrusted turn text', () => {
   assert.match(chat, /class="reply">&lt;button/)
   assert.doesNotMatch(chat, /data-work="save"/)
 })
+import { pageHits, pdfResults } from '../cmd/desktop/web/pdf.js'
+import { verdict } from '../cmd/desktop/web/research.js'
+test('review states and PDF references are escaped and keep original page numbers', () => {
+  assert.deepEqual(pageHits(['A', 'B', 'ab'], 'b'), [2, 3])
+  assert.deepEqual(pageHits(['A', 'B'], 'x'), [])
+  assert.equal(verdict({ status: '<img>' }), '')
+  const bad = '<img onerror=alert(1)>'
+  const html = pdfResults({
+    pages: [7],
+    characters: 250,
+    findings: [{ page: 7, quote: bad, answer: bad, status: 'inference', reason: bad }],
+  })
+  assert.match(html, /data-page="7"/)
+  assert.match(html, /推论/)
+  assert.doesNotMatch(html, /<img/)
+  assert.match(matchList({ queries: [], matches: [], suggestions: [], total: 0 }, true), /返回首轮/)
+})

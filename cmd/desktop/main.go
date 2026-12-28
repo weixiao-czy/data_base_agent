@@ -21,7 +21,7 @@ import (
 //
 //go:embed web/index.html web/style.css web/workspace.css
 //go:embed web/app.js web/motion.js web/render.js web/research.js web/turn.js web/visual.js web/workspace.js
-//go:embed web/idea.js
+//go:embed web/idea.js web/pdf.js
 var frontend embed.FS
 
 type App struct {

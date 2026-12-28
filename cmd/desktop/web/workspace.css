@@ -444,3 +444,61 @@ td small {
 .coverage > div {
   margin: 6px 0 0 12px;
 }
+.assessment {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--sub);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.assessment b {
+  display: inline-block;
+  margin-right: 4px;
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-weight: 550;
+  color: var(--accent);
+  background: var(--tint);
+}
+.assessment.direct b {
+  color: var(--text);
+  background: var(--muted);
+}
+.assessment.insufficient b {
+  color: var(--warning);
+  background: var(--caution);
+}
+#pdfText {
+  position: relative;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.85;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 22px;
+  height: clamp(170px, 34vh, 400px);
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+#pdfText mark {
+  background: var(--caution);
+  color: var(--warning);
+  box-shadow: 0 1px var(--accent);
+}
+#pageCount {
+  font-size: 12px;
+  color: var(--sub);
+}
+.filters:has(#pdfFilter) {
+  flex-wrap: wrap;
+}
+#pdfFilter {
+  min-width: 160px;
+}
+#counterForm textarea {
+  width: 100%;
+  margin: 12px 0;
+}

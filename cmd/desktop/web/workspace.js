@@ -1,5 +1,6 @@
 import { $, esc, icon } from './visual.js'
 import { ideaPage } from './idea.js'
+import { pdfPage } from './pdf.js'
 import {
   statuses,
   libraryRow,
@@ -14,6 +15,7 @@ import {
 const key = (p) => p.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') || p.doi || p.url || p.title
 const pageNames = {
   idea: 'Idea 查重',
+  pdf: 'PDF 阅读',
   library: '个人文献库',
   compare: '论文解读',
   network: '引文网络',
@@ -34,6 +36,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     position = 0
   let saved = new Map()
   const ideas = ideaPage({ api, view, sync, run, toast, panel, dialog, options, prefs })
+  const pdf = pdfPage({ api, view, run, toast, panel, dialog, options, prefs })
   function target(d) {
     if (d.group === 'idea') return ideas.paper(d.index)
     const item = { node: nodes, book: books, result: results() }[d.group]?.[d.index]
@@ -188,7 +191,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
        ? items +
          `<div class="ask"><textarea id="question" maxlength="1000" rows="2" placeholder="想核对什么？例如，研究方法和样本差异会怎样影响结论？"></textarea>
    <div class="actions"><button class="choice" data-work="local">本地查看摘要</button>${launch('AI 解读', 'ai', 'spark')}</div></div>
-   <p class="hint">点击 AI 解读会将有摘要的论文标题、摘要与问题发给设置中的模型，可能消耗额度。本地查看无需密钥。</p>
+   <p class="hint">点击 AI 解读会将有摘要的论文标题、摘要与问题发给设置中的模型，生成后再调用一次模型核查，可能消耗额度。本地查看无需密钥。</p>
    <div id="answer"></div>`
        : `<div class="blank">${icon('matrix')}<h2>选一篇精读，或选多篇对比</h2><p>在文献库或检索结果中点击「加入对比」，最多选 6 篇。</p><p>AI 可从目的、方法、样本、发现和局限五个维度整理摘要证据。</p></div>`
    }`,
@@ -206,6 +209,8 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     const request = (job = { id, output })
     const el = $(output)
     const label = {
+      pdf: '阅读选中页并核对原文',
+      counter: '检索可能推翻创新主张的工作',
       reading: '整理摘要证据',
       citations: '查询引文关系',
       idea: '检索相似论文并核对术语',
@@ -213,8 +218,12 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     }
     el.innerHTML = `<div class="actions"><div class="waiting"><span>正在${label[id]}</span><time>0 秒</time> <i></i><i></i><i></i></div><button class="choice" data-work="cancel">取消</button></div>`
     request.label = el.querySelector('span')
-    const clock = el.querySelector('time'), start = Date.now()
-    const timer = setInterval(() => clock.textContent = Math.round((Date.now() - start)/1000) + ' 秒', 1000)
+    const clock = el.querySelector('time'),
+      start = Date.now()
+    const timer = setInterval(
+      () => (clock.textContent = Math.round((Date.now() - start) / 1000) + ' 秒'),
+      1000,
+    )
     el.scrollIntoView({ block: 'nearest' })
     try {
       const result = await fn()
@@ -283,6 +292,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     )
   }
   function open(id) {
+    if (id === 'pdf') pdf.open()
     if (id === 'idea') ideas.open()
     if (id === 'library') library()
     if (id === 'compare') compare([...selected.values()])

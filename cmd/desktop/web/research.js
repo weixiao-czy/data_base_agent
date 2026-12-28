@@ -4,8 +4,9 @@ export function sourceList(sources = []) {
   if (!sources.length) return ''
   const warnings = sources.filter((s) => s.warning)
   return `<details class="sources"><summary>检索来源 · ${sources.length} 个${warnings.length ? ' · ' + warnings.length + ' 个未完整返回' : ''}</summary>
-    <p>以下为各来源合并前的候选数。</p>${sources.map((s) =>
-      `<p><b>${esc(s.name)}</b> · ${esc(s.count)} 篇 ${esc(s.warning)}</p>`).join('')}</details>`
+    <p>以下为各来源合并前的候选数。</p>${sources
+      .map((s) => `<p><b>${esc(s.name)}</b> · ${esc(s.count)} 篇 ${esc(s.warning)}</p>`)
+      .join('')}</details>`
 }
 export const statuses = { unread: '未读', reading: '在读', read: '已读' }
 export function meta(p) {
@@ -61,6 +62,11 @@ const fields = {
   limitations: '研究局限',
   answer: '问题回应',
 }
+export function verdict(v) {
+  const labels = { direct: '原文直接支持', inference: '推论 · 待验证', insufficient: '证据不足' }
+  if (!Object.hasOwn(labels, v.status)) return ''
+  return `<div class="assessment ${v.status}"><b>${labels[v.status]}</b> ${esc(v.reason)}</div>`
+}
 function quote(q, i) {
   return `<details><summary>${i ? '[' + i + '] ' : ''}核对原句</summary><blockquote>${esc(q)}</blockquote></details>`
 }
@@ -72,7 +78,7 @@ export function reportView(report, question) {
   const cross = comparisons
     .map(
       (c) =>
-        `<article class="finding">${esc(c.text)}${c.sources.map((s) => quote(s.quote, s.index)).join('')}</article>`,
+        `<article class="finding">${esc(c.text)}${verdict(c)}${c.sources.map((s) => quote(s.quote, s.index)).join('')}</article>`,
     )
     .join('')
   const matrix = Object.entries(fields)
@@ -80,7 +86,9 @@ export function reportView(report, question) {
     .map(([k, v]) =>
       tableRow(v, (r) => {
         const item = r[k]
-        return item ? esc(item.text) + quote(item.quote) : '<small>没有可核对的依据</small>'
+        return item
+          ? esc(item.text) + verdict(item) + quote(item.quote)
+          : '<small>没有可核对的依据</small>'
       }),
     )
     .join('')

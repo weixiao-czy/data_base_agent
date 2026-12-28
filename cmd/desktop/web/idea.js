@@ -1,5 +1,5 @@
 import { $, esc, icon } from './visual.js'
-import { paperTools, sourceList, urlButton, meta } from './research.js'
+import { paperTools, sourceList, urlButton, meta, verdict } from './research.js'
 
 const example = {
   idea: '能否在检索增强生成（RAG）中加入引用核验，减少医学问答中的幻觉？',
@@ -21,7 +21,7 @@ export function ideaForm(draft) {
     <div id="answer" aria-live="polite"></div>`
 }
 
-export function matchList(report) {
+export function matchList(report, second = false) {
   const coverage = report.queries
     .map(
       (q) =>
@@ -41,12 +41,15 @@ export function matchList(report) {
     <div class="actions">${paperTools(i, 'idea')}${urlButton(m.paper)}</div></article>`,
     )
     .join('')
-  return `<div class="heading"><h2>创新性初筛</h2><button class="choice" id="exportIdea">${icon('save')}导出报告</button></div>
+  return `<div class="heading"><h2>${second ? '反驳检索 · 新候选' : '创新性初筛'}</h2><button class="choice" id="exportIdea">${icon('save')}导出报告</button></div>
     <details class="coverage"><summary>去重后 ${report.total} 篇候选 · 展示 ${report.matches.length} 篇 · 检索范围${report.queries.some((q) => q.warning) ? '（部分检索未完成）' : ''}</summary>${coverage}</details>
     <p class="hint">${esc(report.warning)}</p>
     <section class="idea-next"><h3>下一步怎么验证</h3>
     ${report.suggestions.map((s) => '<p>' + esc(s) + '</p>').join('')}
-    ${matches ? '<button class="choice" id="reviewIdea">' + icon('spark') + 'AI 创新性分析</button>' : ''}</section>
+    <div class="actions"><button class="solid" id="counter">${icon('search')}${second ? '调整反驳检索' : '寻找反例'}</button>
+    ${second ? '<button class="choice" id="original">返回首轮</button>' : ''}
+    ${matches ? '<button class="choice" id="reviewIdea">' + icon('spark') + 'AI 创新性分析</button>' : ''}</div></section>
+    <div id="counterProgress" aria-live="polite"></div>
     <div id="reviewResult" aria-live="polite"></div>${matches}`
 }
 
@@ -58,9 +61,10 @@ export function reviewView(review, papers) {
       .map(
         (f) => `<article class="entry idea-match">
       <h3>${esc(papers[f.index - 1]?.title)}</h3>
-      <p><b>已有工作</b>　${esc(f.overlap)}</p><p><b>可能差异</b>　${esc(f.difference)}</p>
+      <p><b>已有工作</b>　${esc(f.overlap)}</p>${f.difference ? '<p><b>可能差异</b>　' + esc(f.difference) + '</p>' : ''}
+      ${verdict(f)}
       <blockquote>${esc(f.quote)}</blockquote>
-      <p><b>创新假设</b>　${esc(f.hypothesis)}</p><p><b>验证方案</b>　${esc(f.test)}</p>
+      ${f.hypothesis ? '<p><b>创新假设</b>　' + esc(f.hypothesis) + '</p><p><b>验证方案</b>　' + esc(f.test) + '</p>' + verdict(f.proposal || {}) : ''}
     </article>`,
       )
       .join('')}</div>`
@@ -70,6 +74,9 @@ export function reviewView(review, papers) {
 export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, prefs }) {
   let draft = { idea: '', terms: '' },
     report,
+    original,
+    second,
+    reviews = new Map(),
     review,
     reviewed,
     snapshot
@@ -81,7 +88,8 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
     form.oninput = () => {
       draft = { idea: $('ideaDraft').value, terms: $('ideaTerms').value }
       $('ideaExample').hidden = Boolean(draft.idea || draft.terms)
-      report = review = reviewed = null
+      report = original = second = review = reviewed = null
+      reviews.clear()
       $('answer').replaceChildren()
     }
     $('ideaExample').onclick = () => {
@@ -102,7 +110,8 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
       )
         return toast('请填写想法和 1–3 组检索词，每组最多 200 字')
       const request = { idea: draft.idea.trim(), queries }
-      report = review = reviewed = null
+      report = original = second = review = reviewed = null
+      reviews.clear()
       form.inert = true
       try {
         await run(
@@ -110,7 +119,7 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
           () => api.CheckIdea(request),
           (result) => {
             snapshot = request
-            report = result
+            original = report = result
             review = reviewed = null
             render()
             $('answer').scrollIntoView({ block: 'start' })
@@ -122,8 +131,57 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
     }
     if (report) render()
   }
+  function switchReport(next) {
+    report = next
+    ;({ review, reviewed } = reviews.get(next) || {})
+    render()
+    $('answer').scrollIntoView({ block: 'start' })
+  }
+  async function counter() {
+    const seed = { queries: snapshot.queries, papers: original.matches.map((m) => m.paper) }
+    const anchor = $('counter')
+    const terms = second ? second.queries.map((q) => q.query) : await api.PreviewCounter(seed)
+    if (!anchor.isConnected) return
+    panel(
+      '寻找能推翻创新主张的工作',
+      `<p>换一组词查找可能已实现相同思路的研究。只向数据库发送下列 1–3 组词，每行一组。首轮已展示的论文会被排除。</p>
+    <form id="counterForm"><textarea rows="5" required maxlength="604">${esc(terms.join('\n'))}</textarea><button class="solid">确认并检索</button></form>`,
+    )
+    $('counterForm').onsubmit = async (e) => {
+      e.preventDefault()
+      const queries = e.target
+        .querySelector('textarea')
+        .value.split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+      dialog.close()
+      const form = $('ideaForm'),
+        buttons = anchor.parentElement
+      form.inert = buttons.inert = true
+      try {
+        await run(
+          'counter',
+          () => api.CounterSearch({ seed, idea: snapshot.idea, queries }),
+          (r) => {
+            reviews.delete(second)
+            second = r
+            switchReport(r)
+          },
+          'counterProgress',
+        )
+      } finally {
+        form.inert = buttons.inert = false
+      }
+    }
+  }
   function render() {
-    $('answer').innerHTML = matchList(report)
+    $('answer').innerHTML = matchList(report, report === second)
+    $('counter').onclick = () => counter().catch(toast)
+    if ($('original')) $('original').onclick = () => switchReport(original)
+    else if (second) {
+      $('counter').textContent = '查看反驳检索'
+      $('counter').onclick = () => switchReport(second)
+    }
     sync()
     if (review) $('reviewResult').innerHTML = reviewView(review, reviewed)
     $('exportIdea').onclick = async () => {
@@ -131,7 +189,17 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
         if (
           await api.Export(
             'json',
-            JSON.stringify({ input: snapshot, report, review, reviewed }, null, 2),
+            JSON.stringify(
+              {
+                input: snapshot,
+                report: original,
+                ...reviews.get(original),
+                counter: second,
+                counterReview: reviews.get(second),
+              },
+              null,
+              2,
+            ),
           )
         )
           toast('已导出报告，含原始想法，请妥善保管')
@@ -152,7 +220,7 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
     if (!prefs().has_key) return options()
     panel(
       '确认发送给模型',
-      `<p>将把上方完整想法和勾选论文的标题、摘要发送给 ${esc(prefs().values.openai_model)}，可能产生费用。请选择 1–5 篇。</p>
+      `<p>将把完整想法和勾选论文的标题、摘要发送给 ${esc(prefs().values.openai_model)}，生成后再调用一次模型核查，可能产生费用。请选择 1–5 篇。</p>
       <p>${esc(prefs().values.openai_base_url)}</p>
       <form id="consent">${papers.map((p, i) => `<label class="check"><input type="checkbox" value="${i}" ${i < 3 ? 'checked' : ''}>${esc(p.title)}</label>`).join('')}
       <button class="solid">同意并开始分析</button></form>`,
@@ -165,7 +233,8 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
       const form = $('ideaForm')
       review = reviewed = null
       const button = $('reviewIdea')
-      form.inert = button.disabled = true
+      const controls = button.parentElement
+      form.inert = controls.inert = true
       try {
         await run(
           'review',
@@ -173,13 +242,14 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
           (result, el) => {
             review = result
             reviewed = chosen
+            reviews.set(report, { review, reviewed })
             el.innerHTML = reviewView(review, chosen)
             el.scrollIntoView({ block: 'start' })
           },
           'reviewResult',
         )
       } finally {
-        form.inert = button.disabled = false
+        form.inert = controls.inert = false
       }
     }
   }
