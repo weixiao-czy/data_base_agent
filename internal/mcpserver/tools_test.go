@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/weixiao-czy/data_base_agent/internal/idea"
 	"github.com/weixiao-czy/data_base_agent/internal/planning"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
@@ -30,7 +31,7 @@ func TestProtocol(t *testing.T) {
 	}
 	defer cs.Close()
 	tools, err := cs.ListTools(ctx, nil)
-	if err != nil || len(tools.Tools) != 8 {
+	if err != nil || len(tools.Tools) != 10 {
 		t.Fatal(tools, err)
 	}
 	for _, tc := range []struct {
@@ -42,6 +43,8 @@ func TestProtocol(t *testing.T) {
 		{"plan_search", map[string]any{"topic": "retrieval", "focus": "semantic search"}, false},
 		{"search_papers", map[string]any{"query": "retrieval"}, false},
 		{"search_papers", map[string]any{"query": "retrieval", "limit": 0}, true},
+		{"preview_counter", map[string]any{"queries": []string{"retrieval augmented generation"}}, false},
+		{"counter_search", map[string]any{"seed": idea.CounterSeed{Queries: []string{"retrieval augmented generation"}}, "idea": "private research topic", "queries": []string{"retrieval"}}, false},
 		{"check_idea", map[string]any{"idea": "private research topic", "queries": []string{"retrieval"}}, false},
 		{"check_idea", map[string]any{"idea": "private research topic", "queries": []string{}}, true},
 		{"review_idea", map[string]any{"idea": "idea", "papers": []article{{Title: "test", Abstract: "local excerpt"}}}, true},

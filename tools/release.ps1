@@ -41,7 +41,7 @@ try {
         $proc.Dispose()
     }
     if ($env:RELEASE_TAG -and $env:RELEASE_TAG -ne "v$version") { throw "MCP version does not match the release tag" }
-    $expected = @("clarify_topic", "plan_search", "search_papers", "build_literature_map", "citation_network", "compare_papers", "check_idea", "review_idea")
+    $expected = @("clarify_topic", "plan_search", "search_papers", "build_literature_map", "citation_network", "compare_papers", "check_idea", "review_idea", "preview_counter", "counter_search")
     if (Compare-Object $expected @($response.result.tools.name)) { throw "Unexpected tools/list response" }
     Write-Host "Verified MCP $version with $($expected.Count) tools"
     Get-FileHash -Algorithm SHA256 -LiteralPath $desktop
