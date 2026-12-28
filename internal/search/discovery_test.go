@@ -63,7 +63,7 @@ func TestDiscoverQueriesAllSourcesAndRanksTitles(t *testing.T) {
 		return reply(500, "")
 	})}}
 	d, err := client.Discover(t.Context(), term, 5)
-	if err != nil || len(d.Papers) != 5 || len(d.Sources) != 4 {
+	if err != nil || len(d.Papers) != 1 || len(d.Sources) != 4 {
 		t.Fatalf("unexpected response %+v %v", d, err)
 	}
 	p := d.Papers[0]
@@ -146,7 +146,7 @@ func TestDiscoveryMatching(t *testing.T) {
 	if len(p) != 2 || p[0].Title != "文献检索效率优化" || p[1].Title == "other" {
 		t.Errorf("ranking %+v", p)
 	}
-	linked := rank("example", []batch{{papers: []Paper{
+	linked := rank("title", []batch{{papers: []Paper{
 		{Title: "First title", DOI: "10.1/example"},
 		{Title: "New title", DOI: "10.1/example", Abstract: "Abstract"},
 		{Title: "First title"},
@@ -171,5 +171,40 @@ func TestDiscoveryLive(t *testing.T) {
 	}
 	if err != nil || len(d.Papers) == 0 {
 		t.Fatalf("discovery failed: %v", err)
+	}
+}
+
+func TestRelevanceRequiresSubjectAndComparison(t *testing.T) {
+	papers := []Paper{
+		{Title: "马克思早期著作中的异化理论与现代数字劳动的关系适用性分析"},
+		{Title: "高中数学课堂运用导学案调查分析"},
+		{Title: "Multi-head Attention for Single Image Super-Resolution"},
+		{Title: "Figure 1: Single-head vs multi-head attention"},
+		{Title: "A theory of attention", Abstract: "We compare single-head and multi-headed attention."},
+		{Title: "多头注意力与单头注意力对比"},
+	}
+	input := []batch{{papers: papers}}
+	for _, query := range []string{"multi-head attention single-head", "多头注意力机制 与单头注意力对比"} {
+		got := rank(query, input, 10)
+		if len(got) != 2 || got[0].Title != papers[5].Title {
+			t.Fatalf("%s: %+v", query, got)
+		}
+	}
+	if len(rank("机制原理与理论分析 多头注意力的数学推导 参数作用", []batch{{papers: papers[:2]}}, 10)) != 0 {
+		t.Fatal("irrelevant filler")
+	}
+	if len(rank("催化剂失活 理论分析", []batch{{papers: papers[:2]}}, 10)) != 0 {
+		t.Fatal("generic terms")
+	}
+}
+
+func TestRejectNoOverlapWithoutPadding(t *testing.T) {
+	in := []batch{{papers: []Paper{{Title: "An economic analysis"}, {Title: "Rare event simulation", Abstract: "We study episodic memory."}}}}
+	got := rank("episodic memory", in, 10)
+	if len(got) != 1 || got[0].Title != "Rare event simulation" {
+		t.Fatal(got)
+	}
+	if len(rank("coastal erosion", in, 10)) != 0 {
+		t.Fatal("unrelated result was used as padding")
 	}
 }
