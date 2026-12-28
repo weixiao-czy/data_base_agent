@@ -2,6 +2,7 @@ import { $, esc, icon, decorate, themedMap } from './visual.js'
 import { conversation, settings, planText, paperText } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
+import { updater } from './update.js'
 import { workspace } from './workspace.js'
 import { reveal, transition, setupAppearance, setRail, markMethod } from './motion.js'
 
@@ -11,7 +12,8 @@ const branches = new Branches(api)
 const dialog = document.querySelector('dialog')
 const frame = document.querySelector('iframe')
 const input = $('input')
-let prefs,
+let showUpdates,
+  prefs,
   chats = [],
   current = initial(),
   active = '',
@@ -180,6 +182,7 @@ async function submit(text, action = '') {
 function options() {
   if (active) return toast('请先停止当前检索')
   panel('设置', settings(prefs))
+  showUpdates?.()
   const folder = $('folder')
   api
     .DataFolder()
@@ -422,6 +425,7 @@ async function start() {
     if (active === id) $('status').textContent = text
   })
   draw()
+  showUpdates = updater(api, bridge, prefs.version, () => Boolean(active), toast)
   desk.load().catch(toast)
 }
 start().catch((err) => toast('启动失败 · ' + err))

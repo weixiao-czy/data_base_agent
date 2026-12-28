@@ -219,3 +219,24 @@ test('rule fallback and actual query survive the transition to results', () => {
   next(c, 'another topic', 'restate', 1)
   assert.equal(c.plan_warning + c.query_used, '')
 })
+
+import { updateView } from '../cmd/desktop/web/update.js'
+
+test('only offer restart after verification and escape update errors', () => {
+  const view = (phase) =>
+    updateView(
+      {
+        phase,
+        info: { latest: 'v2.10.0', available: true, size: 1048576 },
+        error: '<img onerror=alert(1)>',
+        progress: 42,
+      },
+      'v2.5.0',
+    )
+  assert.match(view('available'), /下载更新 · 1.0 MB/)
+  assert.match(view('downloading'), /42%/)
+  assert.match(view('ready'), /重启并更新/)
+  for (const phase of ['current', 'failed', 'available', 'checking', 'downloading'])
+    assert.doesNotMatch(view(phase), /runUpdate|<img/)
+  assert.match(view('failed'), /&lt;img/)
+})

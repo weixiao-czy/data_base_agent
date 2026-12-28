@@ -35,10 +35,14 @@
       <div id="history"></div>
       <div class="bottom">
         <button id="mcp"><i data-i="plug"></i>外部 Agent<small>MCP</small></button>
-        <button id="settings"><i data-i="settings"></i>设置</button>
+        <button id="settings"><i data-i="settings"></i>设置<small id="updateBadge"></small></button>
       </div>
     </aside>
     <main>
+      <div id="updateNotice" hidden role="status">
+        <button id="showUpdate"><strong id="updateTitle"></strong>查看更新 ↗</button>
+        <button id="laterUpdate" aria-label="稍后提醒">稍后</button>
+      </div>
       <header class="top">
         <button id="toggle" aria-expanded="true" title="切换侧边栏" aria-label="切换侧边栏">
           <i data-i="panel"></i></button

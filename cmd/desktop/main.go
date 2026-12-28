@@ -21,7 +21,7 @@ import (
 //
 //go:embed web/index.html web/style.css web/workspace.css
 //go:embed web/app.js web/motion.js web/render.js web/research.js web/turn.js web/visual.js web/workspace.js
-//go:embed web/idea.js web/pdf.js
+//go:embed web/idea.js web/pdf.js web/update.js
 var frontend embed.FS
 
 type App struct {
@@ -29,6 +29,7 @@ type App struct {
 	root, maps, executable string
 	mu                     sync.Mutex
 	config                 Settings
+	updates                updater
 	jobs                   map[string]context.CancelFunc
 	slots                  chan struct{}
 }
@@ -58,7 +59,7 @@ func main() {
 		Title: "文献检索 Agent", Width: 1240, Height: 844, MinWidth: 760, MinHeight: 570,
 		AssetServer: &assetserver.Options{Assets: assets},
 		OnStartup:   func(ctx context.Context) { app.ctx = ctx },
-		OnShutdown:  func(context.Context) { app.Cancel() },
+		OnShutdown:  func(context.Context) { app.Cancel(); app.closeUpdate() },
 		Bind:        []any{app},
 		Windows:     &windows.Options{Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
 	})

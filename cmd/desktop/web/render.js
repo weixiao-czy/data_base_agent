@@ -122,7 +122,7 @@ export function settings(p) {
     `<label>${label}<input name="${k}" value="${esc(v[k])}" type="${type}" ${extra}></label>`
   const check = (label, k) =>
     `<label class="check"><input name="${k}" type="checkbox" ${v[k] ? 'checked' : ''}>${label}</label>`
-  return `<form id="preferences" autocomplete="off">
+  return `<div id="updates"></div><form id="preferences" autocomplete="off">
  <div class="storage"><div>本机数据目录<p id="folder"></p></div><button type="button" class="choice" id="openFolder">${icon('folder')}打开文件夹</button></div>
  <h3>模型服务</h3><p>${
    p.has_key

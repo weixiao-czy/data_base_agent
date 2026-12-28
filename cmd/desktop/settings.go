@@ -26,10 +26,11 @@ type Settings struct {
 	Prefetch     bool   `json:"prefetch"`
 }
 type Preferences struct {
-	Values Settings `json:"values"`
-	HasKey bool     `json:"has_key"`
-	HasSci bool     `json:"has_sci"`
-	MCP    string   `json:"mcp"`
+	Version string   `json:"version"`
+	Values  Settings `json:"values"`
+	HasKey  bool     `json:"has_key"`
+	HasSci  bool     `json:"has_sci"`
+	MCP     string   `json:"mcp"`
 }
 
 func (a *App) LoadSettings() (Preferences, error) {
@@ -53,7 +54,7 @@ func (a *App) LoadSettings() (Preferences, error) {
 
 func (a *App) preferences() Preferences {
 	cfg := a.config
-	p := Preferences{HasKey: cfg.Key != "", HasSci: cfg.SciKey != "", MCP: a.executable}
+	p := Preferences{Version: currentTag, HasKey: cfg.Key != "", HasSci: cfg.SciKey != "", MCP: a.executable}
 	cfg.Key, cfg.SciKey = "", ""
 	p.Values = cfg
 	return p
