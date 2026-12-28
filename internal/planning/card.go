@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"github.com/weixiao-czy/data_base_agent/internal/prompts"
@@ -49,19 +50,7 @@ func (c *Client) Plan(ctx context.Context, topic, interpretation string, history
 	answer, err := c.chat(ctx, prompts.PlanCard, prompt, 0.5)
 	if err == nil {
 		if card, ok := parseCard(answer); ok {
-			// A translated query may differ from the original spelling. Prefer
-			// the first on-topic suggestion when a known alias is available.
-			concept := subject.Recognize(topic)
-			if concept.English != "" {
-				q := card.SearchPlan.SuggestedQueries
-				i := slices.IndexFunc(q, concept.Matches)
-				if i > 0 {
-					q[0], q[i] = q[i], q[0]
-				}
-				if i < 0 && concept.Matches(interpretation) && utf8.RuneCountInString(q[0])+len(concept.English)+1 <= 2000 {
-					card.SearchPlan.SuggestedQueries = append([]string{concept.English + " " + q[0]}, q...)
-				}
-			}
+			prioritizeSubject(&card.SearchPlan, topic, interpretation)
 			return card, ""
 		}
 	}
@@ -124,55 +113,124 @@ func queries(text string, primary []string) SearchPlan {
 	return plan
 }
 
-var leadIn = regexp.MustCompile(`^(?:我想|我希望|我打算|我准备|请帮我|帮我|关于)(?:研究一下|研究|了解一下|了解|查找|检索|学习|探索)\s*`)
+// Prefer model queries covering the whole topic. Only add known public
+// terms to a model query, never copy raw, potentially private input into it.
+func prioritizeSubject(plan *SearchPlan, topic, focus string) {
+	var concepts []subject.Concept
+	for _, p := range subject.Split(topic) {
+		if p.English != "" && !slices.Contains(concepts, p.Concept) {
+			concepts = append(concepts, p.Concept)
+		}
+	}
+	if len(concepts) == 0 {
+		return
+	}
+	q := plan.SuggestedQueries
+	best, maxHits := 0, 0
+	for i, candidate := range q {
+		hits := 0
+		for _, c := range concepts {
+			if c.Matches(candidate) {
+				hits++
+			}
+		}
+		if hits > maxHits {
+			best, maxHits = i, hits
+		}
+	}
+	q[0], q[best] = q[best], q[0]
+	if maxHits == len(concepts) {
+		return
+	}
+	var missing []string
+	for _, c := range concepts {
+		if c.Matches(focus) && !c.Matches(q[0]) {
+			missing = append(missing, c.English)
+		}
+	}
+	if len(missing) > 0 {
+		combined := strings.Join(missing, " ") + " " + q[0]
+		if utf8.RuneCountInString(combined) <= 2000 {
+			plan.SuggestedQueries = append([]string{combined}, q...)
+		}
+	}
+}
 
-// Use the original noun phrase even if the chosen option is just a lens.
-// Only use a dictionary translation when it covers the whole topic.
+var leadIn = regexp.MustCompile(`^(?:我想|我希望|我打算|我准备|请帮我|帮我|请|想要|想)(?:研究一下|研究|了解一下|了解|查找|检索|学习|探索|查一下|找一下|找找|找|搜索|探讨|关于)\s*(?:关于)?\s*`)
+var tail = regexp.MustCompile(`(?:的相关文献|相关文献|的文献|的相关论文|相关论文|的论文|的研究进展|的研究现状)$`)
+var linking = regexp.MustCompile(`^(?:的|与|和|对|及|在|中|之间|以及|影响|关系|相关性|关联|作用|机制|研究|应用|比较|对比|如何|有何|有什么|探讨|[，、：:（）()\s])+$`)
+
+// Translate only complete questions. English qualifiers can pass through,
+// but an unrecognized Chinese qualifier makes the original query safer.
+func translate(core string) ([]string, []string) {
+	var en, zh []string
+	for _, p := range subject.Split(core) {
+		if p.English != "" {
+			if !slices.Contains(en, p.English) {
+				en = append(en, p.English)
+				zh = append(zh, p.Chinese)
+			}
+			continue
+		}
+		text := strings.TrimSpace(p.Text)
+		if text == "" || linking.MatchString(text) {
+			continue
+		}
+		if strings.ContainsFunc(text, func(r rune) bool { return unicode.Is(unicode.Han, r) }) {
+			return nil, nil
+		}
+		en = append(en, text)
+	}
+	if len(zh) == 0 || utf8.RuneCountInString(strings.Join(en, " ")) > 2000 {
+		return nil, nil
+	}
+	return en, zh
+}
+
 func localPlan(topic, focus, terms string) (Keywords, SearchPlan) {
-	core := strings.TrimSpace(leadIn.ReplaceAllString(strings.TrimSpace(topic), ""))
-	core = strings.Trim(core, "「」“”《》？。? ")
-	c := subject.Recognize(core)
-	if c.English != "" && (core == c.Chinese || core == c.Chinese+"机制" || strings.EqualFold(core, c.English)) {
-		kw := Keywords{Primary: []string{c.English}, Variants: []string{c.Chinese}, AdjacentFields: []string{}}
+	core := strings.TrimSpace(topic)
+	if clean := strings.Trim(tail.ReplaceAllString(leadIn.ReplaceAllString(core, ""), ""), "「」“”《》？。? "); clean != "" {
+		core = clean
+	}
+	if en, zh := translate(core); len(en) > 0 {
+		kw := Keywords{Primary: en, Variants: zh, AdjacentFields: []string{}}
 		plan := SearchPlan{Mode: "精准检索"}
 		add := func(s string) {
-			if !slices.Contains(plan.SuggestedQueries, s) {
+			if !slices.Contains(plan.SuggestedQueries, s) && utf8.RuneCountInString(s) <= 2000 {
 				plan.SuggestedQueries = append(plan.SuggestedQueries, s)
 			}
 		}
+		phrase := strings.Join(en, " ")
+		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
+			add(phrase + " " + strings.TrimSpace(extra))
+		}
+		c := subject.Recognize(core)
 		if c.English == "multi-head attention" {
 			kw.AdjacentFields = []string{"Transformer", "scaled dot-product attention"}
-		}
-		if c.CompareHeads(focus) {
-			add(c.English + " single-head")
-			kw.Variants = append(kw.Variants, "single-head attention")
+			if c.CompareHeads(focus) && !c.CompareHeads(core) {
+				add(phrase + " single-head")
+				kw.Variants = append(kw.Variants, "single-head attention")
+			}
 		}
 		if containsAny(focus, "原理", "理论分析", "推导", "参数", "表达能力") {
 			if c.English == "multi-head attention" {
-				add(c.English + " expressivity")
+				add(phrase + " expressivity")
 			}
-			add(c.English + " theoretical analysis")
+			add(phrase + " theoretical analysis")
 		}
-		add(c.English)
-		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
-			plan.SuggestedQueries = append([]string{c.English + " " + strings.TrimSpace(extra)}, plan.SuggestedQueries...)
-		}
+		add(phrase)
+		add(core)
 		return kw, plan
 	}
-	// A direction like “机制原理与理论分析（…）” must not displace a
-	// concise research subject that is absent from the first three keywords.
-	if core != "" && utf8.RuneCountInString(core) <= 48 && (core != topic || strings.ContainsAny(terms, "（(") || containsAny(terms, "理论分析", "理论研究", "应用实践", "系统实现", "作用机理", "数学推导", "机制原理", "参数作用")) {
-		terms = core
-		if _, extra, ok := strings.Cut(focus, "；"); ok {
-			terms += " " + extra
+	// A generic lens must never displace a subject, even a long one.
+	if core != "" && (core != topic || terms == topic || strings.ContainsAny(terms, "（(") || containsAny(terms, "理论分析", "理论研究", "应用实践", "系统实现", "作用机理", "数学推导", "机制原理", "参数作用")) {
+		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
+			core += " " + strings.TrimSpace(extra)
 		}
+		return Keywords{Primary: []string{core}, Variants: []string{}, AdjacentFields: []string{}}, SearchPlan{Mode: "精准检索", SuggestedQueries: []string{core}}
 	}
 	kw := keywords(terms)
-	plan := queries(terms, kw.Primary)
-	if core != "" && terms == core {
-		plan.SuggestedQueries = []string{core}
-	}
-	return kw, plan
+	return kw, queries(terms, kw.Primary)
 }
 
 func ruleCard(topic, interpretation string, history []Entry) Card {

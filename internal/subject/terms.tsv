@@ -1,0 +1,184 @@
+# Chinese	English	Alternative spellings (optional)
+机器学习	machine learning
+深度学习	deep learning
+大语言模型	large language models	large language model
+自然语言处理	natural language processing
+知识图谱	knowledge graphs	knowledge graph
+因果推断	causal inference
+计算机视觉	computer vision
+目标检测	object detection
+图像分割	image segmentation
+时间序列	time series
+推荐系统	recommender systems	recommender system
+语音识别	speech recognition
+人工智能	artificial intelligence
+人机交互	human computer interaction
+机器人	robotics	robots
+自动驾驶	autonomous driving
+# Mathematics and physical sciences
+偏微分方程	partial differential equations	partial differential equation
+随机过程	stochastic processes	stochastic process
+贝叶斯推断	Bayesian inference
+图论	graph theory
+拓扑学	topology
+非线性动力学	nonlinear dynamics
+量子纠缠	quantum entanglement
+量子计算	quantum computing
+量子光学	quantum optics
+超导	superconductivity	超导性
+引力波	gravitational waves	gravitational wave
+暗物质	dark matter
+黑洞	black holes	black hole
+系外行星	exoplanets	exoplanet
+湍流	turbulence
+流体力学	fluid mechanics
+# Engineering, energy and materials
+锂离子电池	lithium-ion batteries	lithium-ion battery	Li-ion batteries	Li-ion battery
+钠离子电池	sodium-ion batteries	sodium-ion battery
+固态电池	solid-state batteries	solid-state battery
+热失控	thermal runaway
+电池寿命	battery life
+钙钛矿	perovskite	perovskites
+太阳能电池	solar cells	solar cell
+风力发电	wind power
+可再生能源	renewable energy
+储能	energy storage
+智能电网	smart grid	smart grids
+电动汽车	electric vehicles	electric vehicle
+增材制造	additive manufacturing	3D打印	3d printing
+疲劳寿命	fatigue life
+有限元	finite element	有限元法	finite elements
+钢筋混凝土	reinforced concrete
+抗震性能	seismic performance
+结构健康监测	structural health monitoring
+石墨烯	graphene
+纳米材料	nanomaterials	nanomaterial
+光催化	photocatalysis
+电催化	electrocatalysis
+二氧化碳	carbon dioxide	CO2
+碳捕集	carbon capture	碳捕获
+# Earth, environment and agriculture
+气候变化	climate change
+全球变暖	global warming
+极端降水	extreme precipitation
+海平面上升	sea level rise
+生物多样性	biodiversity
+生态系统服务	ecosystem services	ecosystem service
+湿地	wetlands	wetland
+土地利用	land use
+遥感	remote sensing
+城市化	urbanization	urbanisation
+城市热岛	urban heat island	城市热岛效应	urban heat islands
+绿地	green space	green spaces	greenspace	greenspaces
+空气污染	air pollution
+水污染	water pollution
+地下水	groundwater
+微塑料	microplastics	microplastic
+土壤有机碳	soil organic carbon
+土壤水分	soil moisture
+水稻	rice	oryza sativa
+小麦	wheat
+玉米	maize
+作物产量	crop yield	crop yields
+干旱胁迫	drought stress
+耐盐性	salt tolerance	盐耐性	salinity tolerance
+抗旱性	drought tolerance
+光合作用	photosynthesis
+# Health, psychology and education
+偏头痛	migraine	migraines
+高血压	hypertension
+2型糖尿病	type 2 diabetes	二型糖尿病	Ⅱ型糖尿病	type II diabetes
+糖尿病	diabetes
+心血管疾病	cardiovascular disease	cardiovascular diseases
+阿尔茨海默病	Alzheimer's disease	Alzheimer disease
+帕金森病	Parkinson's disease	Parkinson disease
+肥胖	obesity	肥胖症
+慢性疼痛	chronic pain
+睡眠质量	sleep quality	quality of sleep
+睡眠不足	sleep deprivation	睡眠剥夺
+失眠	insomnia	失眠症
+心理健康	mental health
+焦虑	anxiety
+抑郁	depression	抑郁症
+正念	mindfulness
+工作记忆	working memory
+认知负荷	cognitive load
+认知功能	cognitive function
+社会支持	social support
+职业倦怠	burnout
+青少年	adolescents	adolescent	adolescence
+儿童	children	child
+大学生	college students	university students
+老年人	older adults
+生活质量	quality of life
+体育锻炼	physical exercise
+身体活动	physical activity
+远程医疗	telemedicine
+学习动机	learning motivation	motivation to learn	motivation for learning
+学习成绩	academic achievement	学业成绩	academic performance
+阅读理解	reading comprehension
+批判性思维	critical thinking
+形成性评价	formative assessment	形成性评估	formative evaluation
+翻转课堂	flipped classroom	flipped classrooms
+在线学习	online learning
+高等教育	higher education
+教育公平	educational equity	equity in education
+教师发展	teacher development
+# Economics, management, society and law
+最低工资	minimum wage	minimum wages
+就业	employment
+失业率	unemployment rate	unemployment rates
+收入不平等	income inequality
+经济增长	economic growth
+通货膨胀	inflation	通胀
+货币政策	monetary policy
+财政政策	fiscal policy
+金融风险	financial risk
+数字经济	digital economy
+技术创新	technological innovation
+公司治理	corporate governance
+企业绩效	firm performance	corporate performance
+供应链	supply chain	supply chains
+消费者行为	consumer behavior	consumer behaviour
+碳排放	carbon emissions	carbon emission
+碳交易	carbon trading
+人口老龄化	population aging	population ageing
+社会资本	social capital
+社会流动	social mobility
+社交媒体	social media
+性别差异	gender differences	gender difference
+公共政策	public policy
+国际贸易	international trade
+数据隐私	data privacy
+隐私保护	privacy protection
+个人信息保护	personal information protection
+知情同意	informed consent
+知识产权	intellectual property
+著作权	copyright	版权
+算法歧视	algorithmic discrimination
+# Humanities, arts and design
+文化遗产	cultural heritage
+非物质文化遗产	intangible cultural heritage	非遗
+数字化	digitization	digitisation	digitalization	digitalisation
+数字人文	digital humanities
+丝绸之路	Silk Road	丝路
+口述史	oral history
+工业革命	industrial revolution
+文化认同	cultural identity
+集体记忆	collective memory
+女性主义	feminism
+后殖民主义	postcolonialism
+叙事学	narratology
+世界文学	world literature
+比较文学	comparative literature
+语料库语言学	corpus linguistics
+第二语言习得	second language acquisition	二语习得
+语言政策	language policy
+音乐教育	music education
+艺术史	art history
+建筑遗产	architectural heritage
+城市更新	urban renewal
+城市设计	urban design
+景观设计	landscape design
+用户体验	user experience
+可用性	usability
