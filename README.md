@@ -4,7 +4,7 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.4.1)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.5.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
@@ -19,6 +19,18 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 > 「我想研究 Transformer 为什么能取代循环神经网络做机器翻译，第一篇该读什么？」
 
 打开 **文献检索 Agent**，把这句话原样放进去。关键词可以慢慢找，先把你好奇的事说清楚。
+
+## 一次搜两个条件，结果里还剩几个？
+
+> 「我想研究城市热岛与绿地。」只讲城市升温的文章很多，可绿地到底起了什么作用？
+
+在 **对话澄清** 里试试这句话。没配模型时，翻译卡也能把两个对象组合成 `urban heat island green space`。你可以先改词，再让四个数据库同时开找。结果会对照标题和摘要，优先展示同时涉及这两个对象的论文。
+
+换个学科也试试。**最低工资与就业**、**偏头痛与睡眠质量**、**水稻耐盐性**，都可以直接写进对话框。碰到生僻专名，先看看翻译卡有没有保留你关心的限定词。
+
+我们用同一组 12 道题，对照了新旧版本各自前五条结果。标题或摘要里能找全预设主题词的，从 **40 条增加到 56 条**。其中「宋代石窟造像」两版都只有一条完整命中。[看逐题结果和局限](docs/evaluation.md#跨学科检索对照)
+
+[浏览中文产品页](https://weixiao-czy.github.io/LiteratureAgent/) · [English tour](https://weixiao-czy.github.io/LiteratureAgent/index-en.html)
 
 ## 💡 这个想法，有人做过吗？
 
@@ -99,6 +111,10 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 1. [下载 Windows x64 单文件版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)，保存到可写目录，双击 `LiteratureSearchAgent.exe`。若系统缺少 [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)，按提示安装即可。
 2. 在首页点一个示例问题，或者直接贴入自己的选题。右上角可以切换深浅外观。
 3. 试试 `Ctrl K` 找回上次的对话，`Ctrl N` 开个新题。想备份笔记，点 **设置 → 打开文件夹**。
+
+### 更新时，不用再翻 GitHub 找文件
+
+从 **v2.5.0** 开始，每次打开桌面都会检查 GitHub 上的最新正式版。有更新时选「稍后」，或点「查看更新 → 下载更新」。确认文件大小和 SHA-256 后，再由你决定何时重启。程序保留原来的路径和一份旧版备份。旧客户端需要先手动下载一次。[更新与恢复说明](docs/native.md#版本更新)
 
 ### 为什么没填 API Key 也能用？
 
