@@ -19,7 +19,7 @@ import (
 
 // Only distribute the files used by the desktop UI.
 //
-//go:embed web/folio.svg web/fonts/*.woff2 web/fonts/*-LICENSE.txt
+//go:embed web/lens.js web/folio.svg web/fonts/*.woff2 web/fonts/*-LICENSE.txt
 //go:embed web/index.html web/style.css web/workspace.css
 //go:embed web/app.js web/motion.js web/render.js web/research.js web/turn.js web/visual.js web/workspace.js
 //go:embed web/idea.js web/pdf.js web/update.js

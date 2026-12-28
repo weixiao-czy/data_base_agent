@@ -68,8 +68,8 @@ export function setupAppearance(bridge) {
     const target = e.target.closest('button')
     if (!target || target.disabled || quiet()) return
     target.animate([{ scale: '0.96' }, { scale: '1.013', offset: 0.6 }, { scale: '1' }], {
-      duration: 200,
-      easing: 'ease-out',
+      duration: 270,
+      easing: 'cubic-bezier(.22,.92,.35,1.06)',
     })
   })
 }

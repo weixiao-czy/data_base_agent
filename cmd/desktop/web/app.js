@@ -2,6 +2,7 @@ import { $, esc, icon, decorate, themedMap } from './visual.js'
 import { conversation, settings, planText, paperText } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
+import { mountLens } from './lens.js'
 import { updater } from './update.js'
 import { workspace } from './workspace.js'
 import { reveal, transition, setupAppearance, setRail, markMethod } from './motion.js'
@@ -335,6 +336,7 @@ async function act(b) {
 async function start() {
   decorate()
   setupAppearance(bridge)
+  mountLens()
   suggest()
   $('start').append($('composer'))
   prefs = await api.LoadSettings()
