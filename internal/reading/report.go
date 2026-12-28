@@ -11,10 +11,12 @@ import (
 
 	"github.com/weixiao-czy/data_base_agent/internal/audit"
 	"github.com/weixiao-czy/data_base_agent/internal/planning"
+	"github.com/weixiao-czy/data_base_agent/internal/prompts"
 	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
 
 type Report struct {
+	Perspective string       `json:"perspective,omitempty"`
 	Mode        string       `json:"mode"`
 	Warning     string       `json:"warning"`
 	Rows        []Row        `json:"rows"`
@@ -31,6 +33,8 @@ type Row struct {
 
 // A missing or rejected claim is represented by null, not a negative finding.
 type Fields struct {
+	Insight     *Evidence `json:"insight,omitempty"`
+	Next        *Evidence `json:"next,omitempty"`
 	Objective   *Evidence `json:"objective"`
 	Method      *Evidence `json:"method"`
 	Data        *Evidence `json:"data"`
@@ -90,8 +94,20 @@ func prepare(papers []search.Paper, question string) ([]document, Report, error)
 // Analyze defaults to local excerpts on model failure. Explicit cancellations
 // propagate so a late result cannot replace the current desktop view.
 func Analyze(ctx context.Context, papers []search.Paper, question string, useAI bool, client *planning.Client) (Report, error) {
+	return AnalyzeAs(ctx, papers, question, useAI, client, "")
+}
+
+// AnalyzeAs keeps the model's role out of caller-controlled message content.
+func AnalyzeAs(ctx context.Context, papers []search.Paper, question string, useAI bool, client *planning.Client, perspective string) (Report, error) {
 	if err := ctx.Err(); err != nil {
 		return Report{}, err
+	}
+	if perspective == "" {
+		perspective = "researcher"
+	}
+	role, ok := map[string]string{"beginner": prompts.Beginner, "researcher": prompts.Researcher, "reviewer": prompts.Reviewer}[perspective]
+	if !ok {
+		return Report{}, errors.New("未知的阅读视角")
 	}
 	question = strings.TrimSpace(question)
 	docs, report, err := prepare(papers, question)
@@ -113,7 +129,7 @@ func Analyze(ctx context.Context, papers []search.Paper, question string, useAI 
 		if err != nil {
 			return Report{}, err
 		}
-		reply, err := client.JSON(ctx, instructions, string(payload))
+		reply, err := client.JSON(ctx, prompts.Matrix+"\n"+role, string(payload))
 		if ctx.Err() != nil {
 			return Report{}, ctx.Err()
 		}
@@ -121,6 +137,9 @@ func Analyze(ctx context.Context, papers []search.Paper, question string, useAI 
 			report.Warning = "模型调用失败，已显示本地摘要。" + err.Error()
 		} else {
 			report.apply(reply, question != "")
+			if report.Mode == "ai" {
+				report.Perspective = perspective
+			}
 			report.audit(ctx, client, payload)
 			if ctx.Err() != nil {
 				return Report{}, ctx.Err()

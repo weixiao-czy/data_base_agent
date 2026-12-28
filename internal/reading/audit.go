@@ -12,12 +12,16 @@ func (r *Report) audit(ctx context.Context, client *planning.Client, input []byt
 	var cells []**Evidence
 	for i := range r.Rows {
 		row := &r.Rows[i]
-		for _, ptr := range []**Evidence{&row.Objective, &row.Method, &row.Data, &row.Findings, &row.Limitations, &row.Answer} {
+		for _, ptr := range []**Evidence{&row.Objective, &row.Method, &row.Data, &row.Findings, &row.Limitations, &row.Answer, &row.Insight, &row.Next} {
 			if *ptr == nil {
 				continue
 			}
 			cells = append(cells, ptr)
-			claims = append(claims, audit.Claim{Text: (*ptr).Text, Quotes: []audit.Quote{{Index: row.Index, Quote: (*ptr).Quote}}})
+			kind := ""
+			if ptr == &row.Insight || ptr == &row.Next {
+				kind = audit.Guidance
+			}
+			claims = append(claims, audit.Claim{Kind: kind, Text: (*ptr).Text, Quotes: []audit.Quote{{Index: row.Index, Quote: (*ptr).Quote}}})
 		}
 	}
 	for _, c := range r.Comparisons {

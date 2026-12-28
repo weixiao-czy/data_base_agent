@@ -20,9 +20,10 @@ type article struct {
 	Abstract string `json:"abstract,omitempty"`
 }
 type readingRequest struct {
-	Papers   []article `json:"papers" jsonschema:"One to six title and abstract pairs"`
-	Question string    `json:"question,omitempty" jsonschema:"Optional comparison question, up to 1000 characters"`
-	UseAI    bool      `json:"use_ai,omitempty" jsonschema:"Explicit permission to send the titles, abstracts and question to the configured model. Default false."`
+	Perspective string    `json:"perspective,omitempty" jsonschema:"beginner for examples, researcher for replication (default), reviewer for peer review"`
+	Papers      []article `json:"papers" jsonschema:"One to six title and abstract pairs"`
+	Question    string    `json:"question,omitempty" jsonschema:"Optional comparison question, up to 1000 characters"`
+	UseAI       bool      `json:"use_ai,omitempty" jsonschema:"Explicit permission to send the titles, abstracts and question to the configured model. Default false."`
 }
 
 func registerResearch(s *mcp.Server, llm *planning.Client, slots chan struct{}) {
@@ -54,7 +55,7 @@ func registerResearch(s *mcp.Server, llm *planning.Client, slots chan struct{}) 
 			for i, p := range in.Papers {
 				papers[i] = search.Paper{Title: p.Title, Abstract: p.Abstract}
 			}
-			report, err := reading.Analyze(ctx, papers, in.Question, in.UseAI, llm)
+			report, err := reading.AnalyzeAs(ctx, papers, in.Question, in.UseAI, llm, in.Perspective)
 			return nil, report, err
 		})
 }

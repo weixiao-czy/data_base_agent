@@ -10,6 +10,10 @@ import (
 )
 
 func (a *App) Analyze(papers []search.Paper, question string, useAI bool) (reading.Report, error) {
+	return a.AnalyzeAs(papers, question, useAI, "")
+}
+
+func (a *App) AnalyzeAs(papers []search.Paper, question string, useAI bool, perspective string) (reading.Report, error) {
 	ctx, cancel := context.WithCancel(a.ctx)
 	defer cancel()
 	a.mu.Lock()
@@ -22,7 +26,7 @@ func (a *App) Analyze(papers []search.Paper, question string, useAI bool) (readi
 	defer func() { a.mu.Lock(); delete(a.jobs, "reading"); a.mu.Unlock() }()
 	client, _ := a.clients()
 	client.Progress = a.progress(ctx, "reading")
-	return reading.Analyze(ctx, papers, question, useAI, client)
+	return reading.AnalyzeAs(ctx, papers, question, useAI, client, perspective)
 }
 
 func (a *App) progress(ctx context.Context, task string) func(string) {

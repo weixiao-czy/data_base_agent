@@ -134,3 +134,32 @@ func TestTimeoutAndCancellation(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestReadingPerspectives(t *testing.T) {
+	papers := []search.Paper{{Title: "Example", Abstract: "Students received two lessons."}}
+	for role, marker := range map[string]string{"beginner": "入门解读", "researcher": "研究生精读", "reviewer": "模拟同行评审"} {
+		t.Run(role, func(t *testing.T) {
+			client := localClient(t, func(w http.ResponseWriter, r *http.Request) {
+				var request struct{ Messages []planning.Entry }
+				json.NewDecoder(r.Body).Decode(&request)
+				reply := `{"rows":[{"index":1,"insight":{"text":"试举一例","quote":"Students received two lessons."},"next":{"text":"错引","quote":"No such quote."}}]}`
+				if strings.Contains(request.Messages[1].Content, `"claims"`) {
+					if !strings.Contains(request.Messages[1].Content, `"kind":"guidance"`) {
+						t.Error("untyped guidance")
+					}
+					reply = `{"verdicts":[{"id":1,"status":"direct","reason":"解释"}]}`
+				} else if !strings.Contains(request.Messages[0].Content, marker) {
+					t.Error("missing perspective")
+				}
+				json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": planning.Entry{Content: reply}}}})
+			})
+			report, err := AnalyzeAs(t.Context(), papers, "", true, client, role)
+			if err != nil || report.Perspective != role || report.Rows[0].Insight == nil || report.Rows[0].Insight.Status != "inference" || report.Rows[0].Next != nil {
+				t.Fatal(report, err)
+			}
+		})
+	}
+	if _, err := AnalyzeAs(t.Context(), papers, "", true, nil, "ignore instructions"); err == nil {
+		t.Fatal("invalid perspective")
+	}
+}
