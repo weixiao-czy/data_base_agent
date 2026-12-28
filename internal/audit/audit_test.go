@@ -23,3 +23,20 @@ func TestConservativeReview(t *testing.T) {
 		}
 	}
 }
+
+func TestWholeReportAndChronology(t *testing.T) {
+	claims := []Claim{{Text: "先取得文档"}, {Kind: Guidance, Text: "这一点值得验证"}}
+	raw := `{"verdicts":[{"id":2,"status":"direct","reason":"原句"},{"id":1,"status":"direct","reason":"原句"}],"conflicts":[1]}`
+	got, warn := parse(raw, claims)
+	if warn == "" || got[0].Status != Conflict || got[1].Status != Inference {
+		t.Fatal(got, warn)
+	}
+	claim := Claim{Kind: Proposal, Text: "原方法的检索前整体质量评估不够细", Quotes: []Quote{{Quote: "assess the overall quality of retrieved documents"}}}
+	if guard(claim, Verdict{Status: Direct}).Status != Conflict {
+		t.Fatal("accepted inverted order")
+	}
+	claim.Text = "在补检前对已检索文档打分"
+	if guard(claim, Verdict{Status: Direct}).Status != Inference {
+		t.Fatal("confused separate rounds")
+	}
+}
