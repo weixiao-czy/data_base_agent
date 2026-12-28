@@ -53,17 +53,46 @@ export function matchList(report, second = false) {
     <div id="reviewResult" aria-live="polite"></div>${matches}`
 }
 
+const panelLabels = {
+  contribution: '最小贡献',
+  gap: '研究空白',
+  objection: '审稿人质疑',
+  feasibility: '预实验与可行性',
+  experiment: '对照与消融',
+  search: '寻找反例的检索词',
+}
+
+function peerReview(review) {
+  if (!review.panel?.length) return ''
+  const items = Object.entries(panelLabels)
+    .map(([kind, label]) => {
+      const item = review.panel.find((x) => x.kind === kind)
+      if (!item) return ''
+      const anchors = item.indices
+        .map((n) => review.findings.find((f) => f.index === n))
+        .filter(Boolean)
+      if (!anchors.length) return ''
+      return `<article class="guide"><h4>${label}</h4><p>${esc(item.text)}</p>
+ <details><summary>核对依据 ${anchors.map((f) => '[' + esc(f.index) + ']').join(' ')}</summary><p>${esc(item.reason)}</p>
+ ${anchors.map((f) => `<blockquote>[${esc(f.index)}] ${esc(f.quote)}</blockquote>`).join('')}</details></article>`
+    })
+    .join('')
+  return `<h3 class="guide-title">模拟同行评审</h3><div class="guides">${items}</div><h3 class="guide-title">逐篇核对</h3>`
+}
+
 export function reviewView(review, papers) {
   return `<div class="idea-review"><h2>AI 创新性分析</h2>
     <p class="hint">以下是待验证的假设。引句已与对应摘要比对，推论请核对全文。</p>
     ${review.warning ? '<p class="warning">' + esc(review.warning) + '</p>' : ''}
+    ${peerReview(review)}
     ${review.findings
       .map(
         (f) => `<article class="entry idea-match">
-      <h3>${esc(papers[f.index - 1]?.title)}</h3>
+      <h3>[${esc(f.index)}] ${esc(papers[f.index - 1]?.title)}</h3>
       <p><b>已有工作</b>　${esc(f.overlap)}</p>${f.difference ? '<p><b>可能差异</b>　' + esc(f.difference) + '</p>' : ''}
       ${verdict(f)}
       <blockquote>${esc(f.quote)}</blockquote>
+      ${!f.hypothesis && f.proposal?.status === 'insufficient' ? `<p class="hint">实验提案未通过复核 · ${esc(f.proposal.reason)}</p>` : ''}
       ${f.hypothesis ? '<p><b>创新假设</b>　' + esc(f.hypothesis) + '</p><p><b>验证方案</b>　' + esc(f.test) + '</p>' + verdict(f.proposal || {}) : ''}
     </article>`,
       )
@@ -220,14 +249,20 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
     if (!prefs().has_key) return options()
     panel(
       '确认发送给模型',
-      `<p>将把完整想法和勾选论文的标题、摘要发送给 ${esc(prefs().values.openai_model)}，生成后再调用一次模型核查，可能产生费用。请选择 1–5 篇。</p>
+      `<p>将把完整想法和勾选论文的标题、摘要发送给 ${esc(prefs().values.openai_model)}，生成与复核通常调用两次，可能产生费用。请选择 1–5 篇。</p>
       <p>${esc(prefs().values.openai_base_url)}</p>
-      <form id="consent">${papers.map((p, i) => `<label class="check"><input type="checkbox" value="${i}" ${i < 3 ? 'checked' : ''}>${esc(p.title)}</label>`).join('')}
+      <form id="consent">
+      <label class="check depth"><input id="deepReview" type="checkbox">深度评审 · 额外调用一次模型</label>
+      <p class="hint">把想法和匹配的引句再发给同一模型，模拟审稿质疑，设计对照实验和反例检索。检索词不会自动发送。</p>
+      ${papers.map((p, i) => `<label class="check"><input type="checkbox" value="${i}" ${i < 3 ? 'checked' : ''}>${esc(p.title)}</label>`).join('')}
       <button class="solid">同意并开始分析</button></form>`,
     )
     $('consent').onsubmit = async (event) => {
       event.preventDefault()
-      const chosen = [...event.target.querySelectorAll(':checked')].map((el) => papers[el.value])
+      const depth = $('deepReview').checked ? 'deep' : 'quick'
+      const chosen = [
+        ...event.target.querySelectorAll('input[type=checkbox]:checked:not(#deepReview)'),
+      ].map((el) => papers[el.value])
       if (!chosen.length || chosen.length > 5) return toast('请选 1–5 篇有摘要的论文')
       dialog.close()
       const form = $('ideaForm')
@@ -238,7 +273,7 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
       try {
         await run(
           'review',
-          () => api.ReviewIdea({ idea: snapshot.idea, papers: chosen }),
+          () => api.ReviewWithDepth({ idea: snapshot.idea, papers: chosen }, depth),
           (result, el) => {
             review = result
             reviewed = chosen

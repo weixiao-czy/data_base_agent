@@ -6,6 +6,7 @@ import {
   libraryRow,
   editor,
   reportView,
+  readingOptions,
   graphView,
   paperTools,
   meta,
@@ -168,6 +169,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       }
     }
   }
+  let perspective = 'researcher'
   function compare(papers, question = '') {
     reading = papers.map((p) => ({
       ...p,
@@ -189,14 +191,22 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
    ${
      items
        ? items +
-         `<div class="ask"><textarea id="question" maxlength="1000" rows="2" placeholder="想核对什么？例如，研究方法和样本差异会怎样影响结论？"></textarea>
+         `${readingOptions(perspective)}<div class="ask"><textarea id="question" maxlength="1000" rows="2" placeholder="想核对什么？例如，研究方法和样本差异会怎样影响结论？"></textarea>
    <div class="actions"><button class="choice" data-work="local">本地查看摘要</button>${launch('AI 解读', 'ai', 'spark')}</div></div>
    <p class="hint">点击 AI 解读会将有摘要的论文标题、摘要与问题发给设置中的模型，生成后再调用一次模型核查，可能消耗额度。本地查看无需密钥。</p>
    <div id="answer"></div>`
        : `<div class="blank">${icon('matrix')}<h2>选一篇精读，或选多篇对比</h2><p>在文献库或检索结果中点击「加入对比」，最多选 6 篇。</p><p>AI 可从目的、方法、样本、发现和局限五个维度整理摘要证据。</p></div>`
    }`,
     )
-    if ($('question')) $('question').value = question
+    if ($('question')) {
+      $('question').value = question
+      host.querySelector('.lens').onchange = (e) => {
+        perspective = e.target.value
+        host
+          .querySelectorAll('[data-lens]')
+          .forEach((el) => (el.hidden = el.dataset.lens !== perspective))
+      }
+    }
     host
       .querySelectorAll('[data-abstract]')
       .forEach((el) => (el.oninput = () => (reading[el.dataset.abstract].abstract = el.value)))
@@ -244,7 +254,7 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     const snapshot = structuredClone(reading)
     return run(
       'reading',
-      () => api.Analyze(snapshot, question, ai),
+      () => api.AnalyzeAs(snapshot, question, ai, perspective),
       (report, el) => {
         answer = { question, report }
         el.innerHTML = reportView(report, question)

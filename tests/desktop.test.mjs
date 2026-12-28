@@ -170,3 +170,32 @@ test('review states and PDF references are escaped and keep original page number
   assert.doesNotMatch(html, /<img/)
   assert.match(matchList({ queries: [], matches: [], suggestions: [], total: 0 }, true), /返回首轮/)
 })
+
+test('mentor and peer review render only escaped text with linked anchors', () => {
+  const bad = '<img onerror=alert(1)>'
+  const insight = { text: bad, quote: bad, reason: bad, status: 'inference' }
+  const html = reportView(
+    {
+      perspective: 'reviewer',
+      rows: [{ index: 1, title: bad, insight, next: insight }],
+      mode: 'ai',
+      comparisons: [],
+    },
+    '',
+  )
+  assert.match(html, /同行质疑/)
+  assert.match(html, /建议补验/)
+  assert.doesNotMatch(html, /<img/)
+  const panel = reviewView(
+    {
+      findings: [{ index: 1, quote: bad }],
+      panel: [
+        { kind: 'gap', indices: [1], text: bad, reason: bad },
+        { kind: 'search', indices: [4], text: 'unlinked' },
+      ],
+    },
+    [{ title: bad }],
+  )
+  assert.match(panel, /研究空白/)
+  assert.doesNotMatch(panel, /<img|unlinked/)
+})

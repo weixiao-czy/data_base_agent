@@ -70,6 +70,26 @@ export function verdict(v) {
 function quote(q, i) {
   return `<details><summary>${i ? '[' + i + '] ' : ''}核对原句</summary><blockquote>${esc(q)}</blockquote></details>`
 }
+const perspectives = {
+  beginner: ['入门解读', '用例子理解方法，看看哪些结论可以推广。', '举例理解', '想一想'],
+  researcher: ['研究生精读', '拆解方法与实验条件，找到复现的切入点。', '设计解读', '复现实验'],
+  reviewer: ['审稿人视角', '检查替代解释、证据边界和需要补做的实验。', '同行质疑', '建议补验'],
+}
+export function readingOptions(selected) {
+  return `<div class="lens" role="radiogroup" aria-label="阅读视角">${Object.entries(perspectives)
+    .map(
+      ([key, [title]]) =>
+        `<label><input type="radio" name="perspective" value="${key}" ${selected === key ? 'checked' : ''}><span>${title}</span></label>`,
+    )
+    .join('')}</div>
+ <div class="lens-help">${Object.entries(perspectives)
+   .map(
+     ([key, [, help]]) =>
+       `<span data-lens="${key}" ${selected === key ? '' : 'hidden'}>${help}</span>`,
+   )
+   .join('')}</div>`
+}
+
 export function reportView(report, question) {
   const { rows, comparisons, warning, mode } = report
   const ai = mode === 'ai'
@@ -80,6 +100,17 @@ export function reportView(report, question) {
       (c) =>
         `<article class="finding">${esc(c.text)}${verdict(c)}${c.sources.map((s) => quote(s.quote, s.index)).join('')}</article>`,
     )
+    .join('')
+  const [lens, , insight, next] = perspectives[report.perspective] || perspectives.researcher
+  const guidance = rows
+    .map((row) => {
+      const items = [
+        [insight, row.insight],
+        [next, row.next],
+      ].filter(([, item]) => item)
+      if (!items.length) return ''
+      return `<section class="guide"><h3>[${esc(row.index)}] ${esc(row.title)}</h3>${items.map(([label, item]) => `<h4>${label}</h4><p>${esc(item.text)}</p>${verdict(item)}${quote(item.quote)}`).join('')}</section>`
+    })
     .join('')
   const matrix = Object.entries(fields)
     .filter(([k]) => k !== 'answer' || question)
@@ -95,6 +126,7 @@ export function reportView(report, question) {
   return `${warning ? `<p class="warning">${esc(warning)}</p>` : ''}
  <div class="actions"><h2>${ai ? 'AI 证据矩阵' : '本地摘要对照'}</h2><button data-work="export" class="quick">${icon('save')}导出 JSON</button></div>
  ${ai ? `<p>仅依据摘要，已核对引句出处。请自行判断原句是否支持结论。</p>${question ? `<h3>${esc(question)}</h3>` : ''}${cross || (rows.length > 1 ? '<p>没有可核对的跨论文结论。</p>' : '')}` : ''}
+ ${ai && guidance ? `<h3 class="guide-title">${lens} · 导读</h3><div class="guides">${guidance}</div>` : ''}
  <div class="table"><table><thead>${tableRow('论文', (r) => `[${r.index}] ${esc(r.title)}`)}</thead>
  <tbody>${ai ? matrix : ''}${tableRow('原摘要', (r) => esc(r.excerpt) || '缺少摘要')}</tbody></table></div>`
 }

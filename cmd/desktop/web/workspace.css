@@ -502,3 +502,108 @@ td small {
   width: 100%;
   margin: 12px 0;
 }
+
+.lens {
+  display: flex;
+  gap: 3px;
+  max-width: 100%;
+  width: fit-content;
+  padding: 4px;
+  background: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 20px 0 7px;
+}
+.lens label {
+  position: relative;
+  cursor: pointer;
+  flex: 1 0 auto;
+}
+.lens input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.lens span {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: var(--sub);
+  padding: 6px 13px;
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.lens label:hover span {
+  background: var(--hover);
+}
+.lens input:checked + span {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--lift);
+  font-weight: 600;
+}
+.lens input:focus-visible + span {
+  outline: 2px solid var(--accent);
+}
+.lens-help {
+  color: var(--sub);
+  font-size: 13px;
+}
+.guide-title {
+  margin: 22px 0 10px;
+  font-size: 16px;
+}
+.guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr));
+  gap: 12px;
+  margin: 0 0 22px;
+}
+.guide {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guide h3 {
+  font-size: 14px;
+  margin: 0 0 13px;
+}
+.guide h4 {
+  font-size: 13px;
+  color: var(--accent);
+  margin: 0 0 5px;
+}
+.guide details + h4 {
+  margin-top: 14px;
+}
+.guide p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  margin: 0 0 9px;
+}
+.guide summary {
+  font-size: 12px;
+  cursor: pointer;
+  color: var(--sub);
+}
+#consent .depth {
+  padding: 12px;
+  background: var(--tint);
+  color: var(--deep);
+  border-radius: 10px;
+}
+#consent .hint {
+  margin: 7px 0 16px;
+}
