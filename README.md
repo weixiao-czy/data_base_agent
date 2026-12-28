@@ -4,13 +4,17 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.5.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v2.6.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
 </div>
 
-![浅色工作台，在对话框里写下关于 Transformer 与机器翻译的研究问题](docs/images/workspace.png)
+![v2.6.0 浅色研究工作台，翻页书形标志、可拖动镜片和三个检索入口](docs/images/workspace.png)
+
+**v2.6.0 换了新面貌。** 在任务栏找蓝色的翻页书标。打开工作台，拖动书页上的镜片，看看光线怎样穿过它。松开鼠标，它会慢慢归位。开始读论文时，动效就会停下。喜欢安静的界面，也可以在 Windows 辅助功能里关闭动画效果。
+
+已经在用 v2.5.0？打开 **设置 → 下载更新**，校验通过后选 **重启并更新**。
 
 下周要做组会分享。你搜了一个 `Transformer`，打开十几个标签页，读到第五篇，突然发现自己连第一篇为什么要收藏都忘了。
 
