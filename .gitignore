@@ -21,6 +21,7 @@
 !/config/mcp.example.json
 /docs/*
 !/docs/native.md
+!/docs/evaluation.md
 !/docs/release.md
 !/docs/images/
 /docs/images/*
