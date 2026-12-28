@@ -182,8 +182,9 @@ svg.icon {
   flex: none;
   color: var(--coral);
 }
-.folio svg {
+.folio img {
   width: 100%;
+  height: auto;
   display: block;
 }
 .solid,

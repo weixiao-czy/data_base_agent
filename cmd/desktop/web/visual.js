@@ -1,13 +1,8 @@
 export function decorate() {
   document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)))
-  // The book mark is shared by the workspace, greeting and assistant.
   document.querySelectorAll('.folio').forEach((el) => (el.innerHTML = folio))
 }
-export const folio = `<svg viewBox="0 0 52 48" aria-hidden="true" fill="currentColor">
- <path d="M25 42C20 36 11 34 3 34V13Q7 13 10 15V30Q20 33 25 42ZM27 42C32 36 41 34 49 34V13Q45 13 42 15V30Q32 33 27 42Z"/>
- <path d="M24 38Q19 32 12 29V7Q16 9 18 12V26Q23 31 24 38ZM28 38Q33 32 40 29V7Q36 9 34 12V26Q29 31 28 38Z"/>
- <path d="M26 35Q25 29 20 25V3Q24 6 26 11Q28 6 32 3V25Q27 29 26 35Z"/>
- </svg>`
+export const folio = '<img src="folio.svg" alt="" width="32" height="32" />'
 // Small line icons shared by navigation, the editor and result controls.
 const paths = {
   moon: 'M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z',
