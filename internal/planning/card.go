@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/weixiao-czy/data_base_agent/internal/prompts"
+	"github.com/weixiao-czy/data_base_agent/internal/subject"
 	"gopkg.in/yaml.v3"
 )
 
@@ -48,6 +49,19 @@ func (c *Client) Plan(ctx context.Context, topic, interpretation string, history
 	answer, err := c.chat(ctx, prompts.PlanCard, prompt, 0.5)
 	if err == nil {
 		if card, ok := parseCard(answer); ok {
+			// A translated query may differ from the original spelling. Prefer
+			// the first on-topic suggestion when a known alias is available.
+			concept := subject.Recognize(topic)
+			if concept.English != "" {
+				q := card.SearchPlan.SuggestedQueries
+				i := slices.IndexFunc(q, concept.Matches)
+				if i > 0 {
+					q[0], q[i] = q[i], q[0]
+				}
+				if i < 0 && concept.Matches(interpretation) && utf8.RuneCountInString(q[0])+len(concept.English)+1 <= 2000 {
+					card.SearchPlan.SuggestedQueries = append([]string{concept.English + " " + q[0]}, q...)
+				}
+			}
 			return card, ""
 		}
 	}
@@ -104,9 +118,61 @@ func queries(text string, primary []string) SearchPlan {
 		plan.Mode = "宽泛探索"
 		plan.SuggestedQueries = append(plan.SuggestedQueries, primary[0]+" "+primary[2])
 	}
-	runes := []rune(text)
-	plan.SuggestedQueries = append(plan.SuggestedQueries, string(runes[:min(20, len(runes))])+" research")
+	if len(primary) == 0 {
+		plan.SuggestedQueries = []string{text}
+	}
 	return plan
+}
+
+var leadIn = regexp.MustCompile(`^(?:我想|我希望|我打算|我准备|请帮我|帮我|关于)(?:研究一下|研究|了解一下|了解|查找|检索|学习|探索)\s*`)
+
+// Use the original noun phrase even if the chosen option is just a lens.
+// Only use a dictionary translation when it covers the whole topic.
+func localPlan(topic, focus, terms string) (Keywords, SearchPlan) {
+	core := strings.TrimSpace(leadIn.ReplaceAllString(strings.TrimSpace(topic), ""))
+	core = strings.Trim(core, "「」“”《》？。? ")
+	c := subject.Recognize(core)
+	if c.English != "" && (core == c.Chinese || core == c.Chinese+"机制" || strings.EqualFold(core, c.English)) {
+		kw := Keywords{Primary: []string{c.English}, Variants: []string{c.Chinese}, AdjacentFields: []string{}}
+		plan := SearchPlan{Mode: "精准检索"}
+		add := func(s string) {
+			if !slices.Contains(plan.SuggestedQueries, s) {
+				plan.SuggestedQueries = append(plan.SuggestedQueries, s)
+			}
+		}
+		if c.English == "multi-head attention" {
+			kw.AdjacentFields = []string{"Transformer", "scaled dot-product attention"}
+		}
+		if c.CompareHeads(focus) {
+			add(c.English + " single-head")
+			kw.Variants = append(kw.Variants, "single-head attention")
+		}
+		if containsAny(focus, "原理", "理论分析", "推导", "参数", "表达能力") {
+			if c.English == "multi-head attention" {
+				add(c.English + " expressivity")
+			}
+			add(c.English + " theoretical analysis")
+		}
+		add(c.English)
+		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
+			plan.SuggestedQueries = append([]string{c.English + " " + strings.TrimSpace(extra)}, plan.SuggestedQueries...)
+		}
+		return kw, plan
+	}
+	// A direction like “机制原理与理论分析（…）” must not displace a
+	// concise research subject that is absent from the first three keywords.
+	if core != "" && utf8.RuneCountInString(core) <= 48 && (core != topic || strings.ContainsAny(terms, "（(") || containsAny(terms, "理论分析", "理论研究", "应用实践", "系统实现", "作用机理", "数学推导", "机制原理", "参数作用")) {
+		terms = core
+		if _, extra, ok := strings.Cut(focus, "；"); ok {
+			terms += " " + extra
+		}
+	}
+	kw := keywords(terms)
+	plan := queries(terms, kw.Primary)
+	if core != "" && terms == core {
+		plan.SuggestedQueries = []string{core}
+	}
+	return kw, plan
 }
 
 func ruleCard(topic, interpretation string, history []Entry) Card {
@@ -132,12 +198,18 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 	if containsAny(interpretation, "用户", "体验") {
 		dims = append(dims, "用户体验")
 	}
+	if containsAny(interpretation, "原理", "理论", "推导") {
+		dims = append(dims, "机制与理论")
+	}
+	if containsAny(interpretation, "对比", "比较") {
+		dims = append(dims, "方法对比")
+	}
 	if len(dims) == 0 {
 		dims = []string{"理论研究", "实践应用"}
 	}
 	uncertainty := "研究方向已初步明确，可在检索过程中进一步细化"
 	for _, e := range history {
-		if containsAny(e.Content, "不知道", "跳过") || strings.EqualFold(e.Content, "skip") {
+		if e.Role == "user" && (containsAny(e.Content, "不知道", "跳过") || strings.EqualFold(e.Content, "skip")) {
 			uncertainty = "用户对某些方面不够确定，建议进一步探索"
 			break
 		}
@@ -151,11 +223,11 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 			terms += " " + adjustment
 		}
 	}
-	kw := keywords(terms)
+	kw, plan := localPlan(topic, interpretation, terms)
 	return Card{
 		ResearchInterest: topic, InterpretedQuestion: interpretation, ResearchIntentType: intent,
 		KeyDimensions: dims, SuggestedKeywords: kw, Uncertainties: []string{uncertainty},
-		SearchPlan:  queries(terms, kw.Primary),
-		NextActions: []string{"调用 SciMaster 检索", "导出到 Zotero/EndNote", "继续细化关键词"},
+		SearchPlan:  plan,
+		NextActions: []string{"确认实际检索词", "对照标题和摘要核对研究对象", "按需更换检索词"},
 	}
 }

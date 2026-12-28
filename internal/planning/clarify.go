@@ -122,9 +122,11 @@ func ruleRestate(topic string) Question {
 	prefix := "围绕「" + topic + "」的"
 	labels := []string{prefix + "理论研究", prefix + "应用实践", prefix + "系统实现"}
 	switch {
-	case containsAny(topic, "大模型", "LLM"):
+	case containsAny(topic, "多头注意力", "multi-head attention"):
+		labels = []string{prefix + "机制原理与理论分析（数学推导、参数作用、与单头注意力的对比）", prefix + "模型训练与效率", prefix + "应用实践"}
+	case containsAny(topic, "大模型", "LLM") && containsAny(topic, "检索", "文献"):
 		labels = []string{"大模型在文献检索中的应用（交互设计方向）", "大模型在文献检索中的应用（算法优化方向）", "大模型在文献检索中的应用（效果评估方向）"}
-	case containsAny(topic, "文献", "检索"):
+	case containsAny(topic, "文献检索", "论文检索"):
 		labels = []string{"文献检索系统的用户体验优化", "文献检索算法的改进", "文献检索效果的评估方法"}
 	}
 	q := Question{Body: "我理解你关注的是「" + topic + "」相关的问题。"}

@@ -35,7 +35,7 @@ func TestOfflineWorkflow(t *testing.T) {
 	history = append(history, Entry{"user", "跳过"})
 	card, warning := c.Plan(t.Context(), topic, "LLM 检索 算法 评估", history)
 	if warning == "" || !slices.Equal(card.KeyDimensions, []string{"算法优化", "效果评估"}) ||
-		!slices.Equal(card.SearchPlan.SuggestedQueries, []string{"LLM 检索 算法", "LLM 算法", "LLM 检索 算法 评估 research"}) ||
+		!slices.Equal(card.SearchPlan.SuggestedQueries, []string{"LLM 检索 算法", "LLM 算法"}) ||
 		!strings.Contains(card.Uncertainties[0], "不够确定") || card.SuggestedKeywords.Variants[0] != "评估" {
 		t.Fatalf("unexpected rule card: %+v", card)
 	}
@@ -169,5 +169,37 @@ func TestGatewayErrors(t *testing.T) {
 	c.BaseURL = "http://remote.example/v1"
 	if _, err := c.endpoint(); err == nil {
 		t.Error("insecure endpoint allowed")
+	}
+}
+
+func TestOfflineTopicIsNotReplacedByALens(t *testing.T) {
+	c := Client{}
+	focus := "机制原理与理论分析（多头注意力的数学推导、参数作用、与单头注意力的对比）"
+	for _, x := range []struct{ topic, focus, want string }{
+		{"我想研究多头注意力机制", focus, "multi-head attention single-head"},
+		{"我想研究多头注意力机制", c.Restate(t.Context(), "我想研究多头注意力机制").Options[0].Label, "multi-head attention single-head"},
+		{"检索增强生成", "应用实践", "retrieval augmented generation"},
+		{"我想研究图神经网络", "理论分析", "graph neural networks theoretical analysis"},
+		{"我想研究催化剂失活", "机制原理与理论分析（影响参数）", "催化剂失活"},
+	} {
+		card, warn := c.Plan(t.Context(), x.topic, x.focus, nil)
+		if warn == "" || card.SearchPlan.SuggestedQueries[0] != x.want {
+			t.Fatal(card, warn)
+		}
+	}
+}
+
+func TestModelPlanKeepsRecognizedTopic(t *testing.T) {
+	for _, candidate := range []string{"[theoretical analysis, multi-head attention expressivity]", "[theoretical analysis]"} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			answer := strings.Replace(yamlCard, "[document retrieval]", candidate, 1)
+			json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": Entry{"assistant", answer}}}})
+		}))
+		client := Client{APIKey: "test-only", BaseURL: server.URL}
+		card, warn := client.Plan(t.Context(), "多头注意力机制", "多头注意力的数学推导", nil)
+		server.Close()
+		if warn != "" || !strings.HasPrefix(card.SearchPlan.SuggestedQueries[0], "multi-head attention") {
+			t.Fatal(card, warn)
+		}
 	}
 }
