@@ -60,7 +60,11 @@ func Check(ctx context.Context, client *planning.Client, input []byte, claims []
 	}
 	payload["claims"], _ = json.Marshal(claims)
 	request, _ := json.Marshal(payload)
-	raw, err := client.JSON(ctx, prompts.Verification, string(request))
+	instructions := prompts.Verification
+	if _, ok := payload["idea"]; ok {
+		instructions += "\n" + prompts.ProposalReview
+	}
+	raw, err := client.JSON(ctx, instructions, string(request))
 	if err != nil {
 		return unavailable(len(claims))
 	}
@@ -121,8 +125,7 @@ func guard(c Claim, v Verdict) Verdict {
 		}
 	}
 	// Apply quantitative guards to reported results, not proposed experiments.
-	facts, _, _ := strings.Cut(c.Text, "\n待验证假设：")
-	if costClaim.MatchString(facts) {
+	if costClaim.MatchString(c.Text) {
 		for _, q := range c.Quotes {
 			if !costData.MatchString(q.Quote) {
 				return Verdict{Insufficient, "引句缺少可比较的成本或耗时数据。"}

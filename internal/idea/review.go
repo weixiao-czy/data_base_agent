@@ -123,10 +123,21 @@ func ReviewAtDepth(ctx context.Context, input ReviewInput, llm *planning.Client,
 		return ReviewReport{}, ctx.Err()
 	}
 	result.Warning += warning
+	// A plausible percentage can look like a sourced acceptance criterion.
+	// Keep the evidence, but withhold proposed cutoffs absent from the inputs.
+	for i, item := range result.Panel {
+		if unsupportedCutoff(item.Text, idea, claims[2*len(result.Findings)+i].Quotes) {
+			verdicts[2*len(result.Findings)+i] = unsupportedVerdict
+			result.Warning += "已隐藏含无出处数值门槛的评审建议。"
+		}
+	}
 	filtered := result.Findings[:0]
 	for i, f := range result.Findings {
 		f.Verdict = verdicts[2*i]
 		f.Proposal = verdicts[2*i+1]
+		if unsupportedCutoff(f.Hypothesis+" "+f.Test, idea, claims[2*i+1].Quotes) {
+			f.Proposal = unsupportedVerdict
+		}
 		if f.Proposal.Status == audit.Direct {
 			f.Proposal.Status = audit.Inference
 		}
@@ -192,4 +203,33 @@ func verifiedReview(raw string, docs []abstract) ReviewReport {
 		result.Warning = "部分论文缺少可核对的完整分析。已核对引句出处，推论仍需复核。"
 	}
 	return result
+}
+
+// Only compare like units. For example, 5 percentage points is not 5%.
+var cutoff = regexp.MustCompile(`(?:低于|高于|大于|小于|超过|至少|至多|达到|不足|少于|多于|小于等于|不及|增加|下降|提升|提高|降低|门槛|阈值|[<>≤≥]).{0,10}?(\d+(?:\.\d+)?\s*(?:个?百分点|[%％]|毫秒|秒|分钟|次|倍|元|美元)|0\.\d+)`)
+var quantities = regexp.MustCompile(`\d+(?:\.\d+)?(?:个?百分点|%|毫秒|秒|分钟|次|倍|元|美元)?`)
+var unsupportedVerdict = audit.Verdict{Status: audit.Insufficient, Reason: "数值门槛未见于想法或引句，请通过预实验另行确定。"}
+
+func unsupportedCutoff(text, idea string, quotes []audit.Quote) bool {
+	matches := cutoff.FindAllStringSubmatch(text, -1)
+	if len(matches) == 0 {
+		return false
+	}
+	clean := strings.NewReplacer("％", "%", "个百分点", "百分点", " ", "", "\t", "", "\n", "")
+	known := map[string]bool{}
+	add := func(s string) {
+		for _, q := range quantities.FindAllString(clean.Replace(s), -1) {
+			known[q] = true
+		}
+	}
+	add(idea)
+	for _, q := range quotes {
+		add(q.Quote)
+	}
+	for _, match := range matches {
+		if !known[clean.Replace(match[1])] {
+			return true
+		}
+	}
+	return false
 }

@@ -73,3 +73,22 @@ func TestDeepReview(t *testing.T) {
 		}
 	}
 }
+
+func TestUnsupportedCutoff(t *testing.T) {
+	quotes := []audit.Quote{{Index: 1, Quote: "Latency decreased by 20%."}}
+	for _, x := range []struct {
+		text string
+		bad  bool
+	}{
+		{"提升低于 5 个百分点或总检索次数增加超过 20%", true},
+		{"若提高 5％", true},
+		{"若成本超过20%", false},
+		{"至少提升5个百分点", true},
+		{"若低于 0.75", true},
+		{"若低于预先约定的门槛", false},
+	} {
+		if unsupportedCutoff(x.text, "最小提升是15个百分点", quotes) != x.bad {
+			t.Error(x.text)
+		}
+	}
+}
