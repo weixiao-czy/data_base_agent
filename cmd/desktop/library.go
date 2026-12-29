@@ -17,7 +17,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode"
 
 	"github.com/weixiao-czy/data_base_agent/internal/search"
 )
@@ -177,26 +176,15 @@ func doiKey(p search.Paper) string {
 	if s == "" {
 		s = strings.ToLower(p.URL)
 	}
-	for _, prefix := range []string{"https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"} {
-		if doi, ok := strings.CutPrefix(s, prefix); ok {
-			return strings.TrimSpace(doi)
-		}
+	if doi, ok := search.CutDOIPrefix(s); ok {
+		return doi
 	}
 	return strings.ToLower(p.DOI)
 }
 
-func titleKey(s string) string {
-	return strings.Map(func(r rune) rune {
-		if unicode.IsLetter(r) || unicode.IsDigit(r) {
-			return unicode.ToLower(r)
-		}
-		return -1
-	}, s)
-}
-
 // Prefer a precise identifier match even if an earlier title also matches.
 func matchBook(books []Book, p search.Paper) *Book {
-	doi, title := doiKey(p), titleKey(p.Title)
+	doi, title := doiKey(p), search.TitleKey(p.Title)
 	var byURL, byTitle *Book
 	for i := range books {
 		b := &books[i]
@@ -206,7 +194,7 @@ func matchBook(books []Book, p search.Paper) *Book {
 		if p.URL != "" && b.Paper.URL == p.URL {
 			byURL = b
 		}
-		if title != "" && titleKey(b.Paper.Title) == title {
+		if title != "" && search.TitleKey(b.Paper.Title) == title {
 			byTitle = b
 		}
 	}

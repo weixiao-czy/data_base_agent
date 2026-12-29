@@ -23,12 +23,7 @@ func normalizeDOI(raw string) string {
 	if len(v) > 512 {
 		return ""
 	}
-	for _, prefix := range []string{"https://doi.org/", "http://doi.org/", "http://dx.doi.org/", "https://dx.doi.org/", "doi:"} {
-		if strings.HasPrefix(strings.ToLower(v), prefix) {
-			v = strings.TrimSpace(v[len(prefix):])
-			break
-		}
-	}
+	v, _ = search.CutDOIPrefix(v)
 	if doiPattern.MatchString(v) && !strings.Contains(v, "/../") && !strings.HasSuffix(v, "/..") {
 		return v
 	}

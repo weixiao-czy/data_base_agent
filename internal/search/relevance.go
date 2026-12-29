@@ -1,16 +1,18 @@
 package search
 
 import (
-	"github.com/weixiao-czy/data_base_agent/internal/subject"
 	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
+
+	"github.com/weixiao-czy/data_base_agent/internal/subject"
 )
 
+var supplemental = regexp.MustCompile(`(?i)^\s*(?:(?:supplementary )?(?:fig(?:ure)?\.?|table|video|dataset)\s*\d+\s*[:.]|review of:)`)
 var theory = regexp.MustCompile(`(?i)expressiv|representation power|theoretical|capacity|approximation|low.rank|bottleneck|geometric analysis|表达能力|理论分析|低秩`)
 var filler = regexp.MustCompile(`理论分析|理论研究|应用实践|实践应用|机制原理|数学推导|参数作用|研究方法|方法研究|对比分析|相关领域|影响因素|的影响|的关系|相关性|如何|以及|研究|分析|对比|比较|机制|[与的]`)
-var stop = titleTerms("research analysis analyses study studies theory theoretical comparison applications application methods method effects effect impact review a an and or the of in on by to as for at into with from between via using how what is are versus vs based approach")
+var stop = wordSet("research analysis analyses study studies theory theoretical comparison applications application methods method effects effect impact review a an and or the of in on by to as for at into with from between via using how what is are versus vs based approach", false)
 var headQualifier = regexp.MustCompile(`(?i)单头(?:自)?注意力|单头|\bsingle[\s‐‑–-]*head(?:ed)?(?: attention)?\b`)
 var tokens = regexp.MustCompile(`\p{Han}+|[\p{Latin}\p{Greek}\p{Cyrillic}\pN]+|[\pL\pM]+`)
 
@@ -19,7 +21,7 @@ type facet struct {
 	concept subject.Concept
 }
 type relevance struct {
-	query                string
+	query, doi, arxivURL string
 	facets               []facet
 	attention            subject.Concept
 	compare, theoretical bool
@@ -36,7 +38,10 @@ func stem(w string) string {
 }
 
 func newRelevance(query string) relevance {
-	r := relevance{query: query}
+	r := relevance{
+		query: query, doi: bareDOI(query),
+		arxivURL: "https://arxiv.org/abs/" + strings.TrimPrefix(strings.ToLower(query), "arxiv:"),
+	}
 	seen := map[string]bool{}
 	add := func(f facet) {
 		if !seen[f.term] {
@@ -91,17 +96,31 @@ func (f facet) matches(text string, words map[string]bool) bool {
 	return hits >= 2 && hits*3 >= 2*(len(rs)-1)
 }
 
-func normalizedWords(text string) map[string]bool {
-	words := titleTerms(text)
-	for _, w := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsNumber(r) }) {
-		words[stem(w)] = true
+// Queries use literal words for tie-breaking. Titles and abstracts also
+// include stems, but only the original words produce adjacent Han pairs.
+func wordSet(text string, withStems bool) map[string]bool {
+	terms := make(map[string]bool)
+	for _, word := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}) {
+		terms[word] = true
+		if withStems {
+			terms[stem(word)] = true
+		}
+		// Adjacent Han pairs also match a phrase embedded in a longer title.
+		var prev rune
+		for _, r := range word {
+			if unicode.Is(unicode.Han, prev) && unicode.Is(unicode.Han, r) {
+				terms[string(prev)+string(r)] = true
+			}
+			prev = r
+		}
 	}
-	return words
+	return terms
 }
 
 func (r relevance) score(p Paper, title map[string]bool) (int, bool) {
-	id := strings.TrimPrefix(strings.ToLower(r.query), "arxiv:")
-	if (p.DOI != "" && strings.EqualFold(bareDOI(p.DOI), bareDOI(r.query))) || strings.EqualFold(p.URL, r.query) || strings.EqualFold(p.URL, "https://arxiv.org/abs/"+id) {
+	if (p.DOI != "" && strings.EqualFold(bareDOI(p.DOI), r.doi)) || strings.EqualFold(p.URL, r.query) || strings.EqualFold(p.URL, r.arxivURL) {
 		return 10000, true
 	}
 	if supplemental.MatchString(p.Title) {
@@ -126,7 +145,7 @@ func (r relevance) score(p Paper, title map[string]bool) (int, bool) {
 			continue
 		}
 		if abstract == nil {
-			abstract = normalizedWords(p.Abstract)
+			abstract = wordSet(p.Abstract, true)
 		}
 		if f.matches(p.Abstract, abstract) {
 			hits++

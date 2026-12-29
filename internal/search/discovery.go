@@ -4,11 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"sort"
 	"strings"
 	"sync"
-	"unicode"
 )
 
 type Discovery struct {
@@ -99,20 +97,21 @@ func (c *Client) Discover(ctx context.Context, query string, limit int) (Discove
 	return result, nil
 }
 
+type candidate struct {
+	paper                 Paper
+	score, hits, position int
+}
+
 // Compare title term coverage first. Within each relevance tier, interleave
 // providers by their native result position so a fast or large source cannot
 // crowd out the others. The scores are never interpreted as novelty estimates.
 func rank(query string, sources []batch, limit int) []Paper {
-	type candidate struct {
-		paper                 Paper
-		score, hits, position int
-	}
 	var candidates []candidate
-	terms := titleTerms(query)
+	terms := wordSet(query, false)
 	filter := newRelevance(query)
 	for _, source := range sources {
 		for i, p := range source.papers {
-			title := normalizedWords(p.Title)
+			title := wordSet(p.Title, true)
 			score, ok := filter.score(p, title)
 			if !ok {
 				continue
@@ -136,6 +135,11 @@ func rank(query string, sources []batch, limit int) []Paper {
 		}
 		return a.position < b.position
 	})
+	return mergeCandidates(candidates, limit)
+}
+
+// Keep scanning past the limit so later sources can fill missing abstracts.
+func mergeCandidates(candidates []candidate, limit int) []Paper {
 	out := make([]Paper, 0, limit)
 	// Remember identifiers even if we later prefer another source's abstract.
 	type record struct {
@@ -166,23 +170,3 @@ func rank(query string, sources []batch, limit int) []Paper {
 	}
 	return out
 }
-
-func titleTerms(text string) map[string]bool {
-	terms := make(map[string]bool)
-	for _, word := range strings.FieldsFunc(strings.ToLower(text), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
-	}) {
-		terms[word] = true
-		// Adjacent Han pairs also match a phrase embedded in a longer title.
-		var prev rune
-		for _, r := range word {
-			if unicode.Is(unicode.Han, prev) && unicode.Is(unicode.Han, r) {
-				terms[string(prev)+string(r)] = true
-			}
-			prev = r
-		}
-	}
-	return terms
-}
-
-var supplemental = regexp.MustCompile(`(?i)^\s*(?:(?:supplementary )?(?:fig(?:ure)?\.?|table|video|dataset)\s*\d+\s*[:.]|review of:)`)
