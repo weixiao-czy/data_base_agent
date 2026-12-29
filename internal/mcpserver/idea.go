@@ -22,7 +22,7 @@ type counterPreview struct {
 	Queries []string `json:"queries"`
 }
 
-func registerIdea(s *mcp.Server, llm *planning.Client, discover discovery) {
+func registerIdea(s *mcp.Server, llm *planning.Client, discover lookup[search.Discovery]) {
 	mcp.AddTool(s, tool("preview_counter", "Suggest alternative queries offline from initial queries and up to ten public papers. Ask the user to approve phrases before running counter_search.", false),
 		func(_ context.Context, _ *mcp.CallToolRequest, seed idea.CounterSeed) (*mcp.CallToolResult, counterPreview, error) {
 			queries, err := idea.PreviewCounter(seed)
@@ -50,10 +50,7 @@ func registerIdea(s *mcp.Server, llm *planning.Client, discover discovery) {
 			if len(in.Papers) > 5 {
 				return nil, idea.ReviewReport{}, errors.New("at most five papers")
 			}
-			input := idea.ReviewInput{Idea: in.Idea}
-			for _, p := range in.Papers {
-				input.Papers = append(input.Papers, search.Paper{Title: p.Title, Abstract: p.Abstract})
-			}
+			input := idea.ReviewInput{Idea: in.Idea, Papers: toPapers(in.Papers)}
 			result, err := idea.ReviewAtDepth(ctx, input, llm, in.Depth)
 			return nil, result, err
 		})

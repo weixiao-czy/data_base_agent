@@ -26,6 +26,14 @@ type readingRequest struct {
 	UseAI       bool      `json:"use_ai,omitempty" jsonschema:"Explicit permission to send the titles, abstracts and question to the configured model. Default false."`
 }
 
+func toPapers(articles []article) []search.Paper {
+	papers := make([]search.Paper, len(articles))
+	for i, p := range articles {
+		papers[i] = search.Paper{Title: p.Title, Abstract: p.Abstract}
+	}
+	return papers
+}
+
 func registerResearch(s *mcp.Server, llm *planning.Client, slots chan struct{}) {
 	mcp.AddTool(s, tool("citation_network", "Fetch up to 10 citing and 10 referenced works for one paper via public indexes. Inspect warnings for partial coverage.", true),
 		func(ctx context.Context, _ *mcp.CallToolRequest, in citationRequest) (*mcp.CallToolResult, citations.Graph, error) {
@@ -51,11 +59,7 @@ func registerResearch(s *mcp.Server, llm *planning.Client, slots chan struct{}) 
 			if len(in.Papers) > 6 {
 				return nil, reading.Report{}, errors.New("at most six papers")
 			}
-			papers := make([]search.Paper, len(in.Papers))
-			for i, p := range in.Papers {
-				papers[i] = search.Paper{Title: p.Title, Abstract: p.Abstract}
-			}
-			report, err := reading.AnalyzeAs(ctx, papers, in.Question, in.UseAI, llm, in.Perspective)
+			report, err := reading.AnalyzeAs(ctx, toPapers(in.Papers), in.Question, in.UseAI, llm, in.Perspective)
 			return nil, report, err
 		})
 }
