@@ -103,7 +103,7 @@ time {
   border-radius: 5px;
 }
 .note {
-  border-left: 2px solid var(--coral);
+  border-left: 2px solid var(--highlight);
   padding-left: 9px;
 }
 .entry .actions,
@@ -426,7 +426,7 @@ td small {
   margin-top: 8px;
 }
 .idea-match blockquote {
-  border-left: 3px solid var(--coral);
+  border-left: 3px solid var(--highlight);
   padding: 4px 14px;
   margin: 10px 0;
   color: var(--text);

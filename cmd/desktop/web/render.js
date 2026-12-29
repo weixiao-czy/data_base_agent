@@ -1,6 +1,6 @@
 import { esc, icon, folio } from './visual.js'
-
 import { paperTools, sourceList } from './research.js'
+
 export function planText(c) {
   const k = c.suggested_keywords,
     plan = c.search_plan
@@ -36,6 +36,19 @@ export function paperText(p, i) {
     .filter(Boolean)
     .join('\n')
 }
+export function exportContent(action, { plan_card, search_results }) {
+  switch (action) {
+    case 'export-plan':
+      return ['txt', planText(plan_card)]
+    case 'export-json':
+      return ['json', JSON.stringify(plan_card, null, 2)]
+    case 'export-bib':
+      return ['bib', search_results.map((p) => p.bibtex).filter(Boolean).join('\n\n')]
+    default:
+      return ['txt', search_results.map(paperText).join('\n\n')]
+  }
+}
+
 function card(c, warning) {
   return `<section class="card"><h2>${icon('book')}需求翻译卡</h2>${warning ? `<div class="warning">本地规则 · ${esc(warning)}</div>` : ''}${planText(
     c,

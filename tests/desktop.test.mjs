@@ -2,7 +2,7 @@ import test from 'node:test'
 import { themedMap } from '../cmd/desktop/web/visual.js'
 import assert from 'node:assert/strict'
 import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
-import { conversation, settings } from '../cmd/desktop/web/render.js'
+import { conversation, settings, exportContent } from '../cmd/desktop/web/render.js'
 
 import { graphView, reportView, editor, libraryRow } from '../cmd/desktop/web/research.js'
 import { ideaForm, matchList, reviewView } from '../cmd/desktop/web/idea.js'
@@ -239,4 +239,18 @@ test('only offer restart after verification and escape update errors', () => {
   for (const phase of ['current', 'failed', 'available', 'checking', 'downloading'])
     assert.doesNotMatch(view(phase), /runUpdate|<img/)
   assert.match(view('failed'), /&lt;img/)
+})
+
+test('exports preserve plan fields, result numbering and BibTeX separators', () => {
+  const plan_card = { research_interest: '城市绿地', suggested_keywords: {}, search_plan: {} }
+  const search_results = [
+    { title: 'A', bibtex: '@article{a}' },
+    { title: 'B' },
+    { title: 'C', bibtex: '@article{c}' },
+  ]
+  const exportAs = (action) => exportContent(action, { plan_card, search_results })
+  assert.deepEqual(exportAs('export-plan'), ['txt', '研究兴趣 · 城市绿地'])
+  assert.deepEqual(exportAs('export-json'), ['json', JSON.stringify(plan_card, null, 2)])
+  assert.deepEqual(exportAs('export-bib'), ['bib', '@article{a}\n\n@article{c}'])
+  assert.deepEqual(exportAs('export-results'), ['txt', '[1] A\n@article{a}\n\n[2] B\n\n[3] C\n@article{c}'])
 })

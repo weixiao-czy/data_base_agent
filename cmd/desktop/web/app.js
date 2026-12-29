@@ -1,5 +1,5 @@
 import { $, esc, icon, decorate, themedMap } from './visual.js'
-import { conversation, settings, planText, paperText } from './render.js'
+import { conversation, settings, exportContent } from './render.js'
 import { initial, next, accept, Branches } from './turn.js'
 
 import { mountLens } from './lens.js'
@@ -313,21 +313,7 @@ async function act(b) {
   }
   if (a === 'option') return submit(b.querySelector('em').textContent)
   if (a?.startsWith('export-')) {
-    const c = current
-    const [ext, body] =
-      a === 'export-plan'
-        ? ['txt', planText(c.plan_card)]
-        : a === 'export-json'
-          ? ['json', JSON.stringify(c.plan_card, null, 2)]
-          : a === 'export-bib'
-            ? [
-                'bib',
-                c.search_results
-                  .map((p) => p.bibtex)
-                  .filter(Boolean)
-                  .join('\n\n'),
-              ]
-            : ['txt', c.search_results.map(paperText).join('\n\n')]
+    const [ext, body] = exportContent(a, current)
     if (await api.Export(ext, body)) toast('导出成功')
     return
   }

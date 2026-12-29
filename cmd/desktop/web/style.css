@@ -26,7 +26,7 @@
   --muted: #f2f5fb;
   --hover: #e6ebf6;
   --accent: #3e56cc;
-  --coral: #4963e5;
+  --highlight: #4963e5;
   --deep: #3044b5;
   --tint: #e7ecff;
   --primary: #405be0;
@@ -65,7 +65,7 @@
   --muted: #20283a;
   --hover: #28334b;
   --accent: #9db7ff;
-  --coral: #718aff;
+  --highlight: #718aff;
   --deep: #aec5ff;
   --tint: #25325a;
   --primary: #546de4;
@@ -149,7 +149,7 @@ button:disabled {
 }
 button:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 input,
@@ -168,8 +168,8 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  border-color: var(--faint);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sub) 10%, transparent);
+  border-color: var(--highlight);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--highlight) 10%, transparent);
 }
 input::placeholder,
 textarea::placeholder {
@@ -179,7 +179,7 @@ input {
   accent-color: var(--accent);
 }
 ::selection {
-  background: color-mix(in srgb, var(--coral) 24%, transparent);
+  background: color-mix(in srgb, var(--highlight) 24%, transparent);
 }
 svg.icon {
   width: 18px;
@@ -195,7 +195,7 @@ svg.icon {
   display: inline-flex;
   align-items: center;
   flex: none;
-  color: var(--coral);
+  color: var(--highlight);
 }
 .folio img {
   width: 100%;
@@ -207,6 +207,8 @@ svg.icon {
   justify-content: center;
   font-size: 13px;
   border: 1px solid var(--stroke);
+}
+.choice {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
@@ -223,6 +225,8 @@ svg.icon {
 .solid:enabled:hover {
   translate: 0 -1px;
   box-shadow: var(--lift);
+}
+.choice:enabled:hover {
   background: var(--surface);
   border-color: var(--faint);
 }
@@ -286,6 +290,7 @@ aside {
   color: var(--ink);
 }
 .brand b {
+  color: var(--accent);
   font-weight: 600;
   letter-spacing: -0.3px;
   margin-left: -4px;
@@ -331,6 +336,9 @@ aside button .icon {
   color: var(--ink);
   font-weight: 550;
   margin-bottom: 5px;
+}
+#new .icon {
+  color: var(--accent);
 }
 #new:enabled:hover {
   background: var(--surface);
@@ -434,6 +442,10 @@ header {
 }
 header strong {
   font-weight: 500;
+}
+.top strong {
+  color: var(--text);
+  font-weight: 550;
 }
 header button,
 .bar button {
@@ -543,10 +555,10 @@ header .icon {
 }
 #composer:focus-within,
 .ask:focus-within {
-  border-color: color-mix(in srgb, var(--stroke) 56%, var(--coral));
+  border-color: color-mix(in srgb, var(--stroke) 56%, var(--highlight));
   box-shadow:
     var(--float),
-    0 0 0 3px color-mix(in srgb, var(--coral) 6%, transparent);
+    0 0 0 3px color-mix(in srgb, var(--highlight) 6%, transparent);
 }
 #input,
 .ask textarea {
@@ -592,6 +604,7 @@ header .icon {
   background: var(--tint);
 }
 #methods button {
+  transition: color 0.18s;
   font-size: 13px;
   color: var(--sub);
   padding: 6px 10px;
@@ -703,6 +716,9 @@ header .icon {
 #examples button:hover {
   background: var(--muted);
 }
+#examples button:hover .prompt {
+  color: var(--deep);
+}
 #examples .icon {
   color: var(--accent);
   width: 17px;
@@ -758,9 +774,11 @@ header .icon {
 .agent,
 .waiting {
   display: flex;
+  margin: 18px 0;
+}
+.agent {
   align-items: flex-start;
   gap: 11px;
-  margin: 18px 0;
 }
 .agent .folio,
 .waiting .folio {
@@ -768,6 +786,7 @@ header .icon {
   margin-top: 2px;
 }
 .response {
+  padding-top: 1px;
   min-width: 0;
 }
 .via {
@@ -778,7 +797,7 @@ header .icon {
 }
 .reply {
   white-space: pre-wrap;
-  line-height: 1.9;
+  line-height: 1.85;
   font-size: 15px;
   min-width: 0;
 }
@@ -795,7 +814,7 @@ header .icon {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--coral);
+  background: var(--highlight);
   animation: wait 1s ease-in-out infinite;
 }
 .waiting i:nth-of-type(2) {
@@ -812,7 +831,7 @@ header .icon {
   display: inline-block;
   height: 1em;
   width: 2px;
-  background: var(--coral);
+  background: var(--highlight);
   margin-left: 3px;
   vertical-align: -0.12em;
 }
@@ -857,17 +876,26 @@ header .icon {
 .paper {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px 22px;
   margin: 15px 0;
   box-shadow: var(--shadow);
   transition:
     box-shadow 0.2s,
     border-color 0.2s;
 }
+.card {
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+.paper {
+  border-radius: 16px;
+  padding: 22px 24px;
+}
+.paper h3 {
+  line-height: 1.55;
+}
 .paper:hover {
   box-shadow: var(--lift);
-  border-color: var(--stroke);
+  border-color: color-mix(in srgb, var(--stroke) 70%, var(--accent));
 }
 .card h2,
 .paper h3 {
@@ -884,6 +912,7 @@ header .icon {
 }
 .card p,
 .paper p {
+  line-height: 1.85;
   font-size: 13px;
   color: var(--text);
   margin: 6px 0;
@@ -901,6 +930,17 @@ header .icon {
   gap: 8px;
   flex-wrap: wrap;
   margin: 12px 0;
+}
+#thread .actions .choice:hover {
+  background: var(--muted);
+  color: var(--deep);
+}
+#thread .actions .choice:active {
+  background: var(--tint);
+}
+.actions .quick:hover {
+  color: var(--deep);
+  background: var(--tint);
 }
 .actions:has([data-action='option']) {
   margin-left: 37px;
@@ -1244,20 +1284,6 @@ iframe {
   font-size: 13px;
 }
 
-.top strong {
-  color: var(--text);
-  font-weight: 550;
-}
-#new .icon,
-.brand b {
-  color: var(--accent);
-}
-#examples button:hover .prompt {
-  color: var(--deep);
-}
-#methods button {
-  transition: color 0.18s;
-}
 #updates strong,
 #updateBadge,
 #updates b,
@@ -1268,41 +1294,6 @@ pre,
 input[type='number'] {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-}
-#thread .paper h3 {
-  line-height: 1.55;
-}
-#thread .paper {
-  padding: 22px 24px;
-  border-radius: 16px;
-}
-#thread .paper:hover {
-  border-color: color-mix(in srgb, var(--stroke) 70%, var(--accent));
-}
-#thread .reply,
-.card p,
-.paper p {
-  line-height: 1.85;
-}
-#thread .response {
-  padding-top: 1px;
-}
-#thread .actions .choice:hover {
-  background: var(--muted);
-  color: var(--deep);
-}
-#thread .actions .choice:active {
-  background: var(--tint);
-}
-.actions .quick:hover {
-  color: var(--deep);
-  background: var(--tint);
-}
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 10%, transparent);
 }
 @media (max-height: 610px) {
   #lens {
