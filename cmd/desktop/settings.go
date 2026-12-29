@@ -100,10 +100,22 @@ func (a *App) SaveSettings(cfg Settings, clearKey, clearSci bool) (Preferences, 
 	return a.preferences(), nil
 }
 
-func (a *App) clients() (*planning.Client, *search.Client) {
+func (a *App) settings() Settings {
 	a.mu.Lock()
-	cfg := a.config
-	a.mu.Unlock()
-	return &planning.Client{APIKey: cfg.Key, BaseURL: cfg.Base, Model: cfg.Model, Timeout: time.Duration(cfg.ModelTimeout) * time.Second},
-		&search.Client{SciMasterKey: cfg.SciKey, SciMasterURL: cfg.SciURL, Timeout: time.Duration(cfg.Timeout) * time.Second, EnableCLI: cfg.CLI}
+	defer a.mu.Unlock()
+	return a.config
+}
+
+func (cfg Settings) modelClient() *planning.Client {
+	return &planning.Client{
+		APIKey: cfg.Key, BaseURL: cfg.Base, Model: cfg.Model,
+		Timeout: time.Duration(cfg.ModelTimeout) * time.Second,
+	}
+}
+
+func (cfg Settings) searchClient() *search.Client {
+	return &search.Client{
+		SciMasterKey: cfg.SciKey, SciMasterURL: cfg.SciURL,
+		Timeout: time.Duration(cfg.Timeout) * time.Second, EnableCLI: cfg.CLI,
+	}
 }

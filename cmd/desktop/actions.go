@@ -1,7 +1,6 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -31,42 +30,20 @@ type Reply struct {
 	Warning  string                `json:"warning,omitempty"`
 }
 
-func (a *App) Cancel() {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	for _, cancel := range a.jobs {
-		cancel()
-	}
-}
-func (a *App) CancelJob(id string) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if cancel := a.jobs[id]; cancel != nil {
-		cancel()
-	}
-}
-
 func (a *App) Run(r Request) (Reply, error) {
 	var out Reply
 	if r.ID == "" || strings.TrimSpace(r.Topic) == "" || utf8.RuneCountInString(r.Topic) > 2000 {
 		return out, errors.New("请输入 1 到 2000 个字符")
 	}
-	ctx, cancel := context.WithTimeout(a.ctx, 10*time.Minute)
-	defer cancel()
-	a.mu.Lock()
-	if _, ok := a.jobs[r.ID]; ok {
-		a.mu.Unlock()
-		return out, errors.New("请求重复")
+	ctx, finish, err := a.startJob(r.ID, 10*time.Minute, "请求重复")
+	if err != nil {
+		return out, err
 	}
-	a.jobs[r.ID] = cancel
-	cfg := a.config
-	a.mu.Unlock()
-	defer func() { a.mu.Lock(); delete(a.jobs, r.ID); a.mu.Unlock() }()
-	llm, provider := a.clients()
-	var err error
+	defer finish()
+	cfg := a.settings()
 	switch r.Action {
 	case "restate":
-		q := llm.Restate(ctx, r.Topic)
+		q := cfg.modelClient().Restate(ctx, r.Topic)
 		out.Question = &q
 	case "probe":
 		select {
@@ -78,18 +55,18 @@ func (a *App) Run(r Request) (Reply, error) {
 		if ctx.Err() != nil {
 			return out, ctx.Err()
 		}
-		q := llm.Probe(ctx, r.Focus, r.History, r.Round, cfg.Rounds)
+		q := cfg.modelClient().Probe(ctx, r.Focus, r.History, r.Round, cfg.Rounds)
 		out.Question = &q
 	case "plan":
-		card, warn := llm.Plan(ctx, r.Topic, r.Focus, r.History)
+		card, warn := cfg.modelClient().Plan(ctx, r.Topic, r.Focus, r.History)
 		out.Card, out.Warning = &card, warn
 	case "search":
-		result, e := provider.Discover(ctx, r.Topic, cfg.Limit)
+		result, e := cfg.searchClient().Discover(ctx, r.Topic, cfg.Limit)
 		out.Papers, out.Sources, err = result.Papers, result.Sources, e
 	case "map":
-		b := litmap.Builder{Search: provider.Search, Progress: func(s string) { runtime.EventsEmit(a.ctx, "progress", r.ID, s) }}
+		b := litmap.Builder{Search: cfg.searchClient().Search, Progress: func(s string) { runtime.EventsEmit(a.ctx, "progress", r.ID, s) }}
 		if cfg.Key != "" {
-			b.Chat = llm.Chat
+			b.Chat = cfg.modelClient().Chat
 		}
 		m, e := b.Build(ctx, r.Topic)
 		if e != nil {

@@ -1,40 +1,20 @@
 package main
 
 import (
-	"context"
-	"errors"
 	"time"
 
 	"github.com/weixiao-czy/data_base_agent/internal/idea"
 )
 
-func (a *App) ideaTask(id string) (context.Context, func(), error) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if _, busy := a.jobs[id]; busy {
-		return nil, nil, errors.New("请等待当前任务完成或先取消")
-	}
-	timeout := 90 * time.Second
-	if id == "review" {
-		timeout = 2*time.Duration(max(180, a.config.ModelTimeout))*time.Second + 10*time.Second
-	}
-	ctx, cancel := context.WithTimeout(a.ctx, timeout)
-	a.jobs[id] = cancel
-	return ctx, func() {
-		cancel()
-		a.mu.Lock()
-		defer a.mu.Unlock()
-		delete(a.jobs, id)
-	}, nil
-}
+const ideaBusy = "请等待当前任务完成或先取消"
 
 func (a *App) CheckIdea(input idea.Input) (idea.Report, error) {
-	ctx, done, err := a.ideaTask("idea")
+	ctx, finish, err := a.startJob("idea", 90*time.Second, ideaBusy)
 	if err != nil {
 		return idea.Report{}, err
 	}
-	defer done()
-	_, client := a.clients()
+	defer finish()
+	client := a.settings().searchClient()
 	return idea.Analyze(ctx, input, client.Discover)
 }
 
@@ -44,12 +24,15 @@ func (a *App) ReviewIdea(input idea.ReviewInput) (idea.ReviewReport, error) {
 }
 
 func (a *App) ReviewWithDepth(input idea.ReviewInput, depth string) (idea.ReviewReport, error) {
-	ctx, done, err := a.ideaTask("review")
+	cfg := a.settings()
+	// A deep review may need two model calls.
+	timeout := 2*time.Duration(max(180, cfg.ModelTimeout))*time.Second + 10*time.Second
+	ctx, finish, err := a.startJob("review", timeout, ideaBusy)
 	if err != nil {
 		return idea.ReviewReport{}, err
 	}
-	defer done()
-	llm, _ := a.clients()
+	defer finish()
+	llm := cfg.modelClient()
 	llm.Progress = a.progress(ctx, "review")
 	return idea.ReviewAtDepth(ctx, input, llm, depth)
 }
