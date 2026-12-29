@@ -20,7 +20,7 @@ func TestAliasesRoundTrip(t *testing.T) {
 		}
 		fields := strings.Split(strings.TrimSpace(line), "\t")
 		for _, f := range fields[2:] {
-			if Recognize(f).English != fields[1] {
+			if FirstConcept(Split(f)).English != fields[1] {
 				t.Errorf("invalid alias %s", f)
 			}
 		}

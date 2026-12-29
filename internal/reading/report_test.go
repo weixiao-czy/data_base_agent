@@ -24,7 +24,7 @@ func localClient(t *testing.T, fn http.HandlerFunc) *planning.Client {
 func TestLocalAndLimits(t *testing.T) {
 	client := localClient(t, func(http.ResponseWriter, *http.Request) { t.Error("unexpected request") })
 	papers := []search.Paper{{Title: "First", Abstract: "文献一原文"}, {Title: "Second"}}
-	got, err := Analyze(t.Context(), papers, "", false, client)
+	got, err := AnalyzeAs(t.Context(), papers, "", false, client, "")
 	if err != nil || got.Mode != "local" || got.Rows[0].Excerpt != papers[0].Abstract || got.Rows[1].Excerpt != "" || got.Rows[0].Method != nil || got.Comparisons == nil {
 		t.Fatal(got, err)
 	}
@@ -32,20 +32,20 @@ func TestLocalAndLimits(t *testing.T) {
 	if !strings.Contains(string(raw), `"answer":null`) {
 		t.Fatal(string(raw))
 	}
-	got, err = Analyze(t.Context(), papers, "", true, &planning.Client{})
+	got, err = AnalyzeAs(t.Context(), papers, "", true, &planning.Client{}, "")
 	if err != nil || got.Warning == "" || got.Mode != "local" {
 		t.Fatal(got, err)
 	}
-	got, err = Analyze(t.Context(), papers[1:], "", true, client)
+	got, err = AnalyzeAs(t.Context(), papers[1:], "", true, client, "")
 	if err != nil || got.Mode != "local" || got.Warning == "" {
 		t.Fatal(got, err)
 	}
 	for _, bad := range [][]search.Paper{nil, make([]search.Paper, 7), {{Title: " "}}, {{Title: "Test", Abstract: strings.Repeat("测", 12001)}}} {
-		if _, err := Analyze(t.Context(), bad, "", true, client); err == nil {
+		if _, err := AnalyzeAs(t.Context(), bad, "", true, client, ""); err == nil {
 			t.Fatal("invalid paper accepted")
 		}
 	}
-	if _, err := Analyze(t.Context(), papers, strings.Repeat("问", 1001), true, client); err == nil {
+	if _, err := AnalyzeAs(t.Context(), papers, strings.Repeat("问", 1001), true, client, ""); err == nil {
 		t.Fatal("oversized question accepted")
 	}
 }
@@ -89,7 +89,7 @@ func TestEvidenceAndDataIsolation(t *testing.T) {
 		}
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": planning.Entry{Role: "assistant", Content: "\x60\x60\x60json\n" + answer + "\n\x60\x60\x60"}}}})
 	})
-	got, err := Analyze(t.Context(), papers, "采样差异", true, client)
+	got, err := AnalyzeAs(t.Context(), papers, "采样差异", true, client, "")
 	if err != nil || got.Mode != "ai" || got.Warning == "" || len(got.Rows) != 3 || len(got.Comparisons) != 1 || got.Comparisons[0].Sources[1].Index != 3 {
 		t.Fatal(got, err)
 	}
@@ -123,14 +123,14 @@ func TestTimeoutAndCancellation(t *testing.T) {
 	papers := []search.Paper{{Title: "Test", Abstract: "Example abstract"}}
 	for _, timeout := range []time.Duration{5 * time.Second, time.Nanosecond} {
 		client.Timeout = timeout
-		got, err := Analyze(t.Context(), papers, "", true, client)
+		got, err := AnalyzeAs(t.Context(), papers, "", true, client, "")
 		if err != nil || got.Warning == "" || got.Mode != "local" || got.Rows[0].Excerpt == "" {
 			t.Fatal(got, err)
 		}
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := Analyze(ctx, papers, "", true, client); !errors.Is(err, context.Canceled) {
+	if _, err := AnalyzeAs(ctx, papers, "", true, client, ""); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
 }

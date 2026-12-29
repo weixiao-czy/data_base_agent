@@ -91,13 +91,9 @@ func prepare(papers []search.Paper, question string) ([]document, Report, error)
 	return docs, report, nil
 }
 
-// Analyze defaults to local excerpts on model failure. Explicit cancellations
+// AnalyzeAs keeps the model role separate from caller input and falls back to
+// local excerpts on model failure. Explicit cancellations
 // propagate so a late result cannot replace the current desktop view.
-func Analyze(ctx context.Context, papers []search.Paper, question string, useAI bool, client *planning.Client) (Report, error) {
-	return AnalyzeAs(ctx, papers, question, useAI, client, "")
-}
-
-// AnalyzeAs keeps the model's role out of caller-controlled message content.
 func AnalyzeAs(ctx context.Context, papers []search.Paper, question string, useAI bool, client *planning.Client, perspective string) (Report, error) {
 	if err := ctx.Err(); err != nil {
 		return Report{}, err

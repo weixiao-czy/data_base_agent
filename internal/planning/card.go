@@ -162,9 +162,9 @@ var linking = regexp.MustCompile(`^(?:的|与|和|对|及|在|中|之间|以及|
 
 // Translate only complete questions. English qualifiers can pass through,
 // but an unrecognized Chinese qualifier makes the original query safer.
-func translate(core string) ([]string, []string) {
+func translate(parts []subject.Part) ([]string, []string) {
 	var en, zh []string
-	for _, p := range subject.Split(core) {
+	for _, p := range parts {
 		if p.English != "" {
 			if !slices.Contains(en, p.English) {
 				en = append(en, p.English)
@@ -187,12 +187,15 @@ func translate(core string) ([]string, []string) {
 	return en, zh
 }
 
-func localPlan(topic, focus, terms string) (Keywords, SearchPlan) {
+func localPlan(topic, focus string) (Keywords, SearchPlan) {
 	core := strings.TrimSpace(topic)
 	if clean := strings.Trim(tail.ReplaceAllString(leadIn.ReplaceAllString(core, ""), ""), "「」“”《》？。? "); clean != "" {
 		core = clean
 	}
-	if en, zh := translate(core); len(en) > 0 {
+	_, adjustment, adjusted := strings.Cut(focus, "；")
+	extra := strings.TrimSpace(adjustment)
+	parts := subject.Split(core)
+	if en, zh := translate(parts); len(en) > 0 {
 		kw := Keywords{Primary: en, Variants: zh, AdjacentFields: []string{}}
 		plan := SearchPlan{Mode: "精准检索"}
 		add := func(s string) {
@@ -201,10 +204,10 @@ func localPlan(topic, focus, terms string) (Keywords, SearchPlan) {
 			}
 		}
 		phrase := strings.Join(en, " ")
-		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
-			add(phrase + " " + strings.TrimSpace(extra))
+		if extra != "" {
+			add(phrase + " " + extra)
 		}
-		c := subject.Recognize(core)
+		c := subject.FirstConcept(parts)
 		if c.English == "multi-head attention" {
 			kw.AdjacentFields = []string{"Transformer", "scaled dot-product attention"}
 			if c.CompareHeads(focus) && !c.CompareHeads(core) {
@@ -222,15 +225,36 @@ func localPlan(topic, focus, terms string) (Keywords, SearchPlan) {
 		add(core)
 		return kw, plan
 	}
+	// Generic direction labels wrap the topic in UI copy. Keep that text out
+	// of the bibliographic query (e.g. 围绕「graph neural networks」的理论研究).
+	terms := focus
+	if strings.HasPrefix(terms, "围绕「"+topic+"」的") {
+		terms = topic
+		if adjusted {
+			terms += " " + adjustment
+		}
+	}
 	// A generic lens must never displace a subject, even a long one.
 	if core != "" && (core != topic || terms == topic || strings.ContainsAny(terms, "（(") || containsAny(terms, "理论分析", "理论研究", "应用实践", "系统实现", "作用机理", "数学推导", "机制原理", "参数作用")) {
-		if _, extra, ok := strings.Cut(focus, "；"); ok && strings.TrimSpace(extra) != "" {
-			core += " " + strings.TrimSpace(extra)
+		if extra != "" {
+			core += " " + extra
 		}
 		return Keywords{Primary: []string{core}, Variants: []string{}, AdjacentFields: []string{}}, SearchPlan{Mode: "精准检索", SuggestedQueries: []string{core}}
 	}
 	kw := keywords(terms)
 	return kw, queries(terms, kw.Primary)
+}
+
+var dimensionRules = []struct {
+	label string
+	terms []string
+}{
+	{"交互设计", []string{"设计", "交互"}},
+	{"算法优化", []string{"算法"}},
+	{"效果评估", []string{"评估", "效果"}},
+	{"用户体验", []string{"用户", "体验"}},
+	{"机制与理论", []string{"原理", "理论", "推导"}},
+	{"方法对比", []string{"对比", "比较"}},
 }
 
 func ruleCard(topic, interpretation string, history []Entry) Card {
@@ -244,23 +268,10 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 		intent = "兴趣驱动"
 	}
 	var dims []string
-	if containsAny(interpretation, "设计", "交互") {
-		dims = append(dims, "交互设计")
-	}
-	if strings.Contains(interpretation, "算法") {
-		dims = append(dims, "算法优化")
-	}
-	if containsAny(interpretation, "评估", "效果") {
-		dims = append(dims, "效果评估")
-	}
-	if containsAny(interpretation, "用户", "体验") {
-		dims = append(dims, "用户体验")
-	}
-	if containsAny(interpretation, "原理", "理论", "推导") {
-		dims = append(dims, "机制与理论")
-	}
-	if containsAny(interpretation, "对比", "比较") {
-		dims = append(dims, "方法对比")
+	for _, rule := range dimensionRules {
+		if containsAny(interpretation, rule.terms...) {
+			dims = append(dims, rule.label)
+		}
 	}
 	if len(dims) == 0 {
 		dims = []string{"理论研究", "实践应用"}
@@ -272,16 +283,7 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 			break
 		}
 	}
-	// Generic direction labels wrap the topic in UI copy. Keep that text out
-	// of the bibliographic query (e.g. 围绕「graph neural networks」的理论研究).
-	terms := interpretation
-	if strings.HasPrefix(terms, "围绕「"+topic+"」的") {
-		terms = topic
-		if _, adjustment, ok := strings.Cut(interpretation, "；"); ok {
-			terms += " " + adjustment
-		}
-	}
-	kw, plan := localPlan(topic, interpretation, terms)
+	kw, plan := localPlan(topic, interpretation)
 	return Card{
 		ResearchInterest: topic, InterpretedQuestion: interpretation, ResearchIntentType: intent,
 		KeyDimensions: dims, SuggestedKeywords: kw, Uncertainties: []string{uncertainty},

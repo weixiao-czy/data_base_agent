@@ -54,7 +54,7 @@ func TestReviewChecksQuotesAndLimitsOutboundData(t *testing.T) {
 	}))
 	defer server.Close()
 	llm := &planning.Client{APIKey: "test-only", BaseURL: server.URL, Timeout: 5 * time.Second}
-	result, err := Review(t.Context(), input, llm)
+	result, err := ReviewAtDepth(t.Context(), input, llm, "")
 	if err != nil || len(result.Findings) != 1 || result.Findings[0].Index != 1 ||
 		result.Findings[0].Status != "inference" || result.Findings[0].Quote != "本文采用分层抽样收集样本。" || !strings.Contains(result.Warning, "部分") {
 		t.Fatalf("unexpected findings %+v, err %v", result, err)
@@ -76,16 +76,16 @@ func TestReviewRejectsInvalidInputBeforeCallingModel(t *testing.T) {
 		{"idea", []search.Paper{{Title: "A"}}},
 		{"idea", []search.Paper{{Title: "A", Abstract: strings.Repeat("文", 12001)}}},
 	} {
-		if _, err := Review(t.Context(), input, llm); err == nil {
+		if _, err := ReviewAtDepth(t.Context(), input, llm, ""); err == nil {
 			t.Errorf("invalid input accepted")
 		}
 	}
-	if _, err := Review(t.Context(), ReviewInput{"idea", valid}, nil); err == nil {
+	if _, err := ReviewAtDepth(t.Context(), ReviewInput{"idea", valid}, nil, ""); err == nil {
 		t.Error("missing model key accepted")
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := Review(ctx, ReviewInput{"idea", valid}, llm); !errors.Is(err, context.Canceled) {
+	if _, err := ReviewAtDepth(ctx, ReviewInput{"idea", valid}, llm, ""); !errors.Is(err, context.Canceled) {
 		t.Error(err)
 	}
 }

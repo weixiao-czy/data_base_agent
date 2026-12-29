@@ -49,12 +49,8 @@ type abstract struct {
 // Verbatim matching cannot establish that an interpretation is correct.
 var noveltyClaim = regexp.MustCompile(`(?i)首创|填补.{0,8}空白|首次提出|无人研究|从未有人|尚无研究|创新(性|度).{0,6}\d+\s*[%％分]|first (ever |in the world )?to|no prior (work|research)`)
 
-// Review is an explicit model operation. Analyze never calls it, even when the
+// ReviewAtDepth is an explicit model operation. Analyze never calls it, even when the
 // desktop has a configured model. The caller must obtain consent before use.
-func Review(ctx context.Context, input ReviewInput, llm *planning.Client) (ReviewReport, error) {
-	return ReviewAtDepth(ctx, input, llm, "")
-}
-
 func ReviewAtDepth(ctx context.Context, input ReviewInput, llm *planning.Client, depth string) (ReviewReport, error) {
 	if depth == "" {
 		depth = "quick"

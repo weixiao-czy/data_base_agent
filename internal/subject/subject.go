@@ -101,8 +101,8 @@ func Split(text string) []Part {
 	return parts
 }
 
-func Recognize(text string) Concept {
-	for _, part := range Split(text) {
+func FirstConcept(parts []Part) Concept {
+	for _, part := range parts {
 		if part.English != "" {
 			return part.Concept
 		}
