@@ -1,13 +1,17 @@
-## v2.6.0 · 认准任务栏上的蓝色翻页书
+## v3.0.0 · 接着上次的研究，继续读下去
 
-打开工作台，拖一拖书页上的镜片。松开后，光线会慢慢回到原来的节奏。开始读文献，动效就停下来。
+从 v2.6.0 升级后，打开原来的文献库，选中上次收藏的论文，就可以继续对比摘要、追踪引文。已有的检索历史、模型设置和 MCP 工具配置都可以沿用。
 
-![v2.6.0 研究工作台](https://raw.githubusercontent.com/weixiao-czy/LiteratureAgent/v2.6.0/docs/images/workspace.png)
+![文献检索 Agent 研究工作台](https://raw.githubusercontent.com/weixiao-czy/LiteratureAgent/v3.0.0/docs/images/workspace.png)
 
-- 重绘窗口和任务栏图标，内置 10 个分辨率。浅色与深色界面统一了按钮、输入区、检索结果和研究工具的配色。
-- 拖动时使用指数阻尼。支持系统减少动态效果偏好，没有 WebGL2 时可用简化绘制。
-- 英文字体和等宽读数随 EXE 提供。文献库、检索历史、模型配置和 10 个 MCP 工具沿用原设置。
+### 这次重构了什么
 
-**已经使用 v2.5.0** 可以打开设置，下载更新，校验后确认重启。首次使用或从更早版本升级，请下载下方的 **LiteratureSearchAgent.exe**，放在可写目录运行。Windows x64 需要 WebView2。已固定的快捷方式若还显示旧图标，可取消固定后重新固定。
+- **检索与去重**　标题和 DOI 的处理规则集中维护。检索排序、跨来源合并和摘要补全各自独立，方便核对结果。
+- **桌面任务**　检索、论文解读、引文查询和 Idea 分析共用同一套取消与清理逻辑，保留各自的超时设置。
+- **导出与集成**　整理了 TXT、JSON 和 BibTeX 导出逻辑。仍然只需一个 EXE，启动时加上 `--mcp` 即可使用原有的 10 个工具。
 
-[使用说明](https://github.com/weixiao-czy/LiteratureAgent/blob/v2.6.0/docs/native.md) · [版本变更](https://github.com/weixiao-czy/LiteratureAgent/compare/v2.5.0...v2.6.0)
+### 如何升级
+
+使用 v2.5.0 或 v2.6.0 的读者，可以在 **设置** 中选择 **下载更新**，通过校验后点击 **重启并更新**。首次使用请下载下方的 **LiteratureSearchAgent.exe**，放到可写目录中运行。支持 Windows x64，需要 WebView2。
+
+[使用说明](https://github.com/weixiao-czy/LiteratureAgent/blob/v3.0.0/docs/native.md) · [完整代码变更](https://github.com/weixiao-czy/LiteratureAgent/compare/v2.6.0...v3.0.0)
