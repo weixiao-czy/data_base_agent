@@ -4,17 +4,17 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v3.0.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v3.1.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
 </div>
 
-![浅色研究工作台，翻页书形标志、可拖动镜片和三个检索入口](docs/images/workspace.png)
+![浅色研究工作台，翻页书形标志、可拖动镜片和研究问题输入框](docs/images/workspace.png)
 
-**v3.0.0 已发布。** 你昨天收藏的论文、没读完的摘要、上次调整过的检索词，今天都可以接着用。这一版重新整理了检索、文献去重和任务取消的代码。桌面端沿用蓝色翻页书标，外部 Agent 仍可用同一个 EXE 调用 10 个 MCP 工具。
+**v3.1.0 · 把原文和 AI 放在一起。** 在左边读论文、看公式、圈出关键数字，右边直接问「这一段支持作者的结论吗？」。点回答里的页码，回到原文核对。高亮、评论、文字框和手绘都可以写入 PDF 副本。
 
-已经在用 v2.5.0 或 v2.6.0？打开 **设置 → 下载更新**，校验通过后选 **重启并更新**。
+已经在用 v2.5.0 或更新版本？打开 **设置 → 下载更新**，校验通过后选 **重启并更新**。
 
 下周要做组会分享。你搜了一个 `Transformer`，打开十几个标签页，读到第五篇，突然发现自己连第一篇为什么要收藏都忘了。
 
@@ -28,7 +28,7 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 > 「我想研究城市热岛与绿地。」只讲城市升温的文章很多，可绿地到底起了什么作用？
 
-在 **对话澄清** 里试试这句话。没配模型时，翻译卡也能把两个对象组合成 `urban heat island green space`。你可以先改词，再让四个数据库同时开找。结果会对照标题和摘要，优先展示同时涉及这两个对象的论文。
+把这句话发给工作台。没配模型时，翻译卡也能把两个对象组合成 `urban heat island green space`。你可以先改词，再让四个数据库同时开找。结果会对照标题和摘要，优先展示同时涉及这两个对象的论文。
 
 换个学科也试试。**最低工资与就业**、**偏头痛与睡眠质量**、**水稻耐盐性**，都可以直接写进对话框。碰到生僻专名，先看看翻译卡有没有保留你关心的限定词。
 
@@ -64,11 +64,11 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 你关心的是翻译得更准，还是训练得更快？这两个问题会把你带到不同的论文里。
 
-选 **对话澄清**，逐步缩小范围。遇到拿不准的地方，直接跳过。最后拿到一张 **需求翻译卡**，上面列着研究问题、关键词、建议检索式和还没想清楚的地方。你可以改完再搜。
+发送选题后，跟着澄清问题逐步缩小范围。遇到拿不准的地方，直接跳过。最后拿到一张 **需求翻译卡**，上面列着研究问题、关键词、建议检索式和还没想清楚的地方。你可以改完再搜。
 
 **开始检索前，先看一眼实际会发出去的词。** 比如你想比较单头与多头注意力，可以选 `multi-head attention single-head`。想找理论分析，切到 `multi-head attention expressivity`。也可以直接改写输入框。模型未配置或生成计划失败时，翻译卡会标明本地规则和原因。
 
-已经有了关键词？切到 **直接检索**，试试 `Transformer neural machine translation`。想先看看这个领域有哪些方向？选 **文献地图**，从综述、方法、数据集和评测等分支展开。地图可以导出成独立 HTML，留到组会上边讲边点。
+已经有了关键词？在任意一轮澄清里点 **直接检索**，试试 `Transformer neural machine translation`。拿到论文后，点结果上方的 **生成文献地图**，沿用实际检索词，从综述、方法、数据集和评测等分支展开。地图可以导出成独立 HTML，留到组会上边讲边点。
 
 ### 找到一篇好论文，顺着它再走两步
 
@@ -102,7 +102,11 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 ### 把那句「摘要里没写」，追到原文里
 
-打开 **PDF 阅读**，试着问 [Self-RAG](https://arxiv.org/abs/2310.11511) 一句。
+![桌面实机截图，左侧为含模拟数据的示例 PDF，右侧为 AI 解读区](docs/images/reader.png)
+
+从侧栏打开 **PDF 阅读**。左侧可以翻页、搜索、缩放、看目录。选中一句话，点浮动工具栏加评论或高亮，右侧也会自动引用选区。批注完成后点击 **另存副本**，下次打开副本就能接着读。阅读和批注都在本机完成。
+
+配置模型后，选择全文智能选页、当前页或选中文字，试着问 [Self-RAG](https://arxiv.org/abs/2310.11511) 一句。
 
 > 作者给大多数任务设置的 retrieval threshold 是多少？ALCE 也一样吗？
 
@@ -126,7 +130,7 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 | --- | --- |
 | 澄清方向、生成基础翻译卡、管理收藏和笔记、对照已有摘要 | 本机即可，使用本地规则 |
 | 查论文、生成文献地图、追踪引文、Idea 查重初筛 | 连接公开数据库，无需模型密钥 |
-| 让模型参与澄清和规划、生成 AI 证据矩阵、AI 创新性分析 | 自备模型密钥，可能产生费用 |
+| 让模型参与澄清和规划、生成 AI 证据矩阵、AI 创新性分析、PDF 问答 | 自备模型密钥，可能产生费用 |
 
 澄清消息下方会显示「本地规则 · 模板提问」或「模型生成」。无密钥时，程序根据关键词和轮次挑选预设问题，打字动效来自桌面界面。
 
@@ -177,3 +181,5 @@ node --test tests/desktop.test.mjs
 感谢 [weixiao-czy](https://github.com/weixiao-czy)、[SunSean-1145](https://github.com/SunSean-1145) 和 [CNOFNee](https://github.com/CNOFNee) 一起做出这个项目。欢迎 PR，也欢迎把它分享给下一位正在准备组会的同学。
 
 [MIT License](LICENSE) · [桌面与 MCP 使用手册](docs/native.md) · [版本记录](https://github.com/weixiao-czy/LiteratureAgent/releases)
+
+内置阅读器采用 [Mozilla PDF.js 6.5.438](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438)，遵循 Apache-2.0 许可。[第三方许可与资源复现说明](internal/pdfviewer/NOTICE.md)。
