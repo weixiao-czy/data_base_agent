@@ -16,7 +16,7 @@
 
 # Only these supporting resources ship or are required for verification.
 /assets/*
-!/assets/icon.ico
+!/assets/icon-*.png
 /config/*
 !/config/mcp.example.json
 /docs/*

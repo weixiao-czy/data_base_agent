@@ -2,18 +2,33 @@
 package main
 
 import (
+	"fmt"
+	"image"
+	"image/png"
 	"os"
 
 	"github.com/tc-hib/winres"
 )
 
 func writeResources() error {
-	f, err := os.Open("assets/icon.ico")
-	if err != nil {
-		return err
+	var images []image.Image
+	for _, size := range []int{16, 20, 24, 32, 40, 48, 64, 96, 128, 256} {
+		path := fmt.Sprintf("assets/icon-%d.png", size)
+		f, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+		img, err := png.Decode(f)
+		f.Close()
+		if err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+		if img.Bounds().Size() != image.Pt(size, size) {
+			return fmt.Errorf("%s: expected %dx%d", path, size, size)
+		}
+		images = append(images, img)
 	}
-	defer f.Close()
-	icon, err := winres.LoadICO(f)
+	icon, err := winres.NewIconFromImages(images)
 	if err != nil {
 		return err
 	}
