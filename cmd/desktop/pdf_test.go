@@ -7,6 +7,34 @@ import (
 	"testing"
 )
 
+func TestReadPDFFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "论文.PDF")
+	const original = "%PDF-1.7\n%%EOF"
+	if err := os.WriteFile(path, []byte(original), 0600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := readPDFFile(path)
+	if err != nil || file.Name != "论文.PDF" || file.Data != base64.StdEncoding.EncodeToString([]byte(original)) {
+		t.Fatalf("unexpected PDF payload: %v %v", file, err)
+	}
+	if err := os.Truncate(path, (32<<20)+1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readPDFFile(path); err == nil {
+		t.Fatal("accepted an oversized PDF")
+	}
+	for name, content := range map[string]string{"empty.pdf": "", "fake.pdf": "invalid", "other.txt": original} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := readPDFFile(path); err == nil {
+			t.Errorf("accepted %s", name)
+		}
+	}
+}
+
 func TestSavePDFCopy(t *testing.T) {
 	for _, data := range []string{"invalid", base64.StdEncoding.EncodeToString([]byte("not a PDF"))} {
 		if _, err := decodePDF(data); err == nil {

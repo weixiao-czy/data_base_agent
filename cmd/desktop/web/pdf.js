@@ -29,7 +29,8 @@ export function pdfPage({ api, view, run, panel, prefs, options, dialog, toast }
     selection,
     dirty = false,
     busy = false,
-    saving = false
+    saving = false,
+    picking = false
   let page = 1,
     pages = []
   function setDirty(value) {
@@ -38,8 +39,21 @@ export function pdfPage({ api, view, run, panel, prefs, options, dialog, toast }
     $('pdfState').textContent = dirty ? '未保存' : ''
     api.SetPDFDirty(value).catch(toast)
   }
-  function pick() {
-    if (!busy && !saving) $('pdfFile').click()
+  async function pick() {
+    if (busy || saving || picking) return
+    picking = true
+    try {
+      const file = await api.OpenPDF()
+      if (!file) return
+      const bytes = Uint8Array.fromBase64
+        ? Uint8Array.fromBase64(file.data)
+        : Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0))
+      replace(new File([bytes], file.name, { type: 'application/pdf' }))
+    } catch (e) {
+      toast(e)
+    } finally {
+      picking = false
+    }
   }
   async function save() {
     if (!doc || saving || desk.hidden) return
@@ -208,8 +222,7 @@ export function pdfPage({ api, view, run, panel, prefs, options, dialog, toast }
     }
   }
   function mount() {
-    desk.innerHTML = `<input hidden type="file" id="pdfFile" accept=".pdf,application/pdf">
-    <div class="pdf-bar">
+    desk.innerHTML = `<div class="pdf-bar">
       <button class="quick" data-work="close" title="返回对话">${icon('back')}</button>
       <strong class="clip" id="pdfName">PDF 阅读</strong><small id="pdfState"></small>
       <button class="choice" id="openPDF">${icon('folder')}打开 PDF</button>
@@ -245,11 +258,6 @@ export function pdfPage({ api, view, run, panel, prefs, options, dialog, toast }
       <button id="showAI" class="choice">${icon('spark')}AI 解读</button>
     </div>`
     $('pickPDF').onclick = $('openPDF').onclick = pick
-    $('pdfFile').onchange = (e) => {
-      const file = e.target.files[0]
-      e.target.value = ''
-      if (file) replace(file)
-    }
     $('savePDF').onclick = save
     $('forgetPDF').onclick = () => replace(null)
     $('pdfScope').onchange = refreshScope

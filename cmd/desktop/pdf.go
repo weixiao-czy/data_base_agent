@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,12 +14,40 @@ import (
 	"github.com/weixiao-czy/data_base_agent/internal/fulltext"
 )
 
-func (a *App) OpenPDF() (*fulltext.Document, error) {
-	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "打开文字型 PDF", Filters: []runtime.FileFilter{{DisplayName: "PDF", Pattern: "*.pdf"}}})
+type PDFFile struct {
+	Name string `json:"name"`
+	Data string `json:"data"`
+}
+
+// OpenPDF uses a native dialog because restoring focus after a WebView file
+// input closes can cause a fatal WebView2 MoveFocus error in Wails.
+func (a *App) OpenPDF() (*PDFFile, error) {
+	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{Title: "打开 PDF", Filters: []runtime.FileFilter{{DisplayName: "PDF", Pattern: "*.pdf"}}})
 	if err != nil || path == "" {
 		return nil, err
 	}
-	return fulltext.Open(path)
+	return readPDFFile(path)
+}
+
+func readPDFFile(path string) (*PDFFile, error) {
+	const limit = 32 << 20
+	if !strings.EqualFold(filepath.Ext(path), ".pdf") {
+		return nil, errors.New("请选择 PDF 文件")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, errors.New("无法打开 PDF 文件")
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() || info.Size() == 0 || info.Size() > limit {
+		return nil, errors.New("请选择 32 MiB 以内的 PDF")
+	}
+	data, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil || len(data) > limit || !bytes.Contains(data[:min(len(data), 1024)], []byte("%PDF-")) {
+		return nil, errors.New("无法读取 PDF，请检查文件格式和大小")
+	}
+	return &PDFFile{Name: filepath.Base(path), Data: base64.StdEncoding.EncodeToString(data)}, nil
 }
 
 func (a *App) PreviewPDF(pages []string, q string) (fulltext.Selection, error) {
