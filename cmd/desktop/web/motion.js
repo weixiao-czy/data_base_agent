@@ -1,11 +1,51 @@
 import { $, icon } from './visual.js'
 const quiet = () => document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches
 
+let currentView = null
+
+async function runViewTransition(mode, update) {
+  const root = document.documentElement
+  const main = document.querySelector('main')
+  if (quiet() || !document.startViewTransition) {
+    await update()
+    return
+  }
+  if (currentView) {
+    try {
+      currentView.skipTransition()
+    } catch {}
+  }
+  root.dataset.transition = mode
+  if (main && mode === 'stage') {
+    main.classList.remove('switching')
+    void main.offsetWidth
+    main.classList.add('switching')
+  }
+  const view = (currentView = document.startViewTransition(async () => {
+    await update()
+  }))
+  view.ready?.catch(() => {})
+  view.finished?.catch(() => {})
+  try {
+    await view.updateCallbackDone
+    await view.finished
+  } catch {
+    // Interrupted transitions still leave the updated DOM intact.
+  } finally {
+    if (currentView === view) {
+      currentView = null
+      delete root.dataset.transition
+    }
+  }
+}
+
 export async function transition(first, update) {
-  if (!first || quiet() || !document.startViewTransition) return update()
-  const view = document.startViewTransition(update)
-  await view.updateCallbackDone
-  await view.finished
+  if (!first) return update()
+  return runViewTransition('compose', update)
+}
+
+export function morph(update) {
+  return runViewTransition('stage', update)
 }
 
 export function reveal(el) {
@@ -14,7 +54,7 @@ export function reveal(el) {
   el.setAttribute('aria-label', el.textContent)
   el.classList.add('revealing')
   const start = performance.now()
-  const duration = Math.min(chars.length * 16, 1450)
+  const duration = Math.min(chars.length * 14, 1100)
   function tick(now) {
     if (!el.isConnected) return
     const complete = quiet() || now - start >= duration
@@ -32,6 +72,7 @@ export function setRail(visible) {
   document.querySelector('aside').inert = !visible
   $('toggle').setAttribute('aria-expanded', visible)
 }
+
 export function setupAppearance(bridge) {
   const button = $('theme')
   function apply(dark) {
@@ -49,18 +90,9 @@ export function setupAppearance(bridge) {
   apply(dark)
   button.onclick = () => {
     dark = !dark
-    apply(dark)
+    runViewTransition('theme', () => apply(dark))
     try {
       localStorage.setItem('appearance', dark ? 'dark' : 'light')
     } catch {}
   }
-  // Animate the scale independently of transforms used for graph placement.
-  document.addEventListener('click', (e) => {
-    const target = e.target.closest('button')
-    if (!target || target.disabled || quiet()) return
-    target.animate([{ scale: '0.96' }, { scale: '1.013', offset: 0.6 }, { scale: '1' }], {
-      duration: 270,
-      easing: 'cubic-bezier(.22,.92,.35,1.06)',
-    })
-  })
 }

@@ -1,4 +1,5 @@
 import { $, esc, icon } from './visual.js'
+import { morph } from './motion.js'
 import { paperTools, sourceList, urlButton, meta, verdict } from './research.js'
 
 const example = {
@@ -161,10 +162,12 @@ export function ideaPage({ api, view, sync, run, toast, panel, dialog, options, 
     if (report) render()
   }
   function switchReport(next) {
-    report = next
-    ;({ review, reviewed } = reviews.get(next) || {})
-    render()
-    $('answer').scrollIntoView({ block: 'start' })
+    morph(() => {
+      report = next
+      ;({ review, reviewed } = reviews.get(next) || {})
+      render()
+      $('answer').scrollIntoView({ block: 'start' })
+    })
   }
   async function counter() {
     const seed = { queries: snapshot.queries, papers: original.matches.map((m) => m.paper) }

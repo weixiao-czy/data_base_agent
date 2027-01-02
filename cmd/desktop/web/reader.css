@@ -11,22 +11,22 @@
 }
 #toolbarContainer {
   box-shadow:
-    0 1px 0 #16254517,
-    0 4px 10px #31448208;
+    0 1px 0 rgba(36, 18, 20, 0.09),
+    0 3px 8px rgba(36, 18, 20, 0.04);
 }
 #viewerContainer {
-  background: #e6eaf1;
+  background: #ece6e7;
 }
 .pdfViewer .page {
   border: 0;
-  margin: 15px auto;
+  margin: 12px auto;
   box-shadow:
-    0 1px 4px #18284421,
-    0 5px 20px #1d367412;
+    0 1px 3px rgba(28, 14, 16, 0.14),
+    0 6px 18px rgba(28, 14, 16, 0.08);
 }
 @media (prefers-color-scheme: dark) {
   #viewerContainer {
-    background: #171d2a;
+    background: #171214;
   }
 }
 @media (max-width: 650px) {

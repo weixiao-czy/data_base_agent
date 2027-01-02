@@ -1,19 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="blue" x1=".22" y1="0" x2=".8" y2="1">
-      <stop stop-color="#6a91ff"/><stop offset=".46" stop-color="#405ae9"/>
-      <stop offset="1" stop-color="#2531ad"/>
+    <linearGradient id="crimson" x1=".18" y1="0" x2=".82" y2="1">
+      <stop stop-color="#e0353b"/>
+      <stop offset=".48" stop-color="#b91c22"/>
+      <stop offset="1" stop-color="#741015"/>
     </linearGradient>
     <linearGradient id="page" x2="1" y2=".35">
-      <stop stop-color="#b3e3ff"/><stop offset=".88" stop-color="#f4fbff"/>
+      <stop stop-color="#ffd9dc"/>
+      <stop offset=".88" stop-color="#fff8f8"/>
     </linearGradient>
     <linearGradient id="edge" x2="1" y2="1">
-      <stop stop-color="#8aafff"/><stop offset="1" stop-color="#63f2ff"/>
+      <stop stop-color="#ff8a8e"/>
+      <stop offset="1" stop-color="#ffb4a2"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="124" height="124" rx="31" fill="url(#blue)"/>
+  <rect x="2" y="2" width="124" height="124" rx="30" fill="url(#crimson)"/>
+  <rect x="3" y="3" width="122" height="122" rx="29" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.5"/>
   <path d="M16 54Q40 56 64 86Q84 58 112 54V88Q89 88 64 105Q39 88 16 88Z" fill="url(#edge)"/>
-  <path d="M26 40Q46 43 64 68Q82 43 102 40V80Q87 81 64 98Q41 81 26 80Z" fill="#354ece"/>
+  <path d="M26 40Q46 43 64 68Q82 43 102 40V80Q87 81 64 98Q41 81 26 80Z" fill="#92151b"/>
   <path d="M30 34Q50 40 64 63V94Q49 79 30 76Z" fill="#fff"/>
   <path d="M98 34Q78 40 64 63V94Q79 79 98 76Z" fill="url(#page)"/>
   <path d="M64 13Q67 29 81 32Q67 35 64 51Q61 35 47 32Q61 29 64 13Z" fill="#fff"/>

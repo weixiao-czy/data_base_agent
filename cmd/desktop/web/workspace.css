@@ -4,14 +4,14 @@
 .reading,
 .legend {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
 }
 .storage {
   border-bottom: 1px solid var(--line);
-  padding: 0 0 14px;
-  margin-bottom: 15px;
+  padding: 0 0 8px;
+  margin-bottom: 9px;
 }
 .storage button,
 .filters button {
@@ -24,236 +24,375 @@
   overflow-wrap: anywhere;
 }
 #folder {
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--mono);
+  margin-top: 2px;
 }
 .error {
-  color: var(--deep);
+  color: var(--accent);
+  font-size: 12px;
 }
 #workspace {
   position: absolute;
   inset: var(--top) 0 0;
-  background: var(--canvas);
+  background:
+    radial-gradient(
+      58% 150px at 50% 0%,
+      color-mix(in srgb, var(--highlight) 4.5%, transparent),
+      transparent 100%
+    ),
+    var(--canvas);
   overflow: auto;
   scrollbar-width: thin;
+  z-index: 1;
 }
 .desk {
-  animation: enter 0.23s var(--ease);
-  width: min(90%, 940px);
+  animation: deskEnter 0.18s var(--ease);
+  width: min(92%, 960px);
   margin: auto;
-  padding: 12px 0 55px;
+  padding: 12px 0 42px;
+}
+@keyframes deskEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 .desk .bar {
-  margin: 0 0 15px -7px;
+  margin: 0 0 8px -4px;
 }
 .heading {
-  margin-bottom: 17px;
+  margin-bottom: 12px;
 }
 .heading h1 {
-  font-size: 27px;
+  font-size: 18px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
   margin: 0;
 }
+.heading h2 {
+  font-size: 15px;
+  font-weight: 610;
+}
 .filters {
-  margin: 16px 0;
+  margin: 10px 0 12px;
 }
 .filters input {
   flex: 1;
 }
 .filters select {
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .entry {
-  border-bottom: 1px solid var(--line);
-  padding: 19px 2px 15px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 7px 0;
+  box-shadow: var(--shadow);
+  transition:
+    border-color 0.14s var(--ease),
+    box-shadow 0.14s var(--ease);
+}
+.entry:hover {
+  border-color: color-mix(in srgb, var(--stroke) 65%, var(--highlight));
+  box-shadow: var(--lift);
 }
 .entry h3,
 .reading h3,
 #detail h3 {
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ink);
 }
 .entry p,
 .reading p,
 #detail p,
 .hint {
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.hint {
+  color: var(--sub);
 }
 .state {
   float: right;
   display: grid;
   text-align: right;
-  gap: 7px;
-  font-size: 12px;
+  gap: 3px;
+  font-size: 11px;
   color: var(--accent);
-  margin-left: 18px;
+  margin-left: 14px;
 }
 time {
-  color: var(--sub);
+  color: var(--faint);
+  font-size: 11px;
 }
 .tags {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   flex-wrap: wrap;
+  margin: 4px 0;
 }
 .tags span {
-  background: var(--hover);
+  background: var(--muted);
+  border: 1px solid var(--line);
   color: var(--text);
-  font-size: 12px;
-  padding: 2px 7px;
-  margin: 5px 0;
-  border-radius: 5px;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
 }
 .note {
   border-left: 2px solid var(--highlight);
-  padding-left: 9px;
+  padding-left: 8px;
+  margin-top: 4px;
+  color: var(--text);
 }
 .entry .actions,
 #detail .actions {
-  margin: 7px 0 0 -6px;
+  margin: 8px 0 0 -4px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+}
+#detail .actions {
+  border-top: 0;
+  padding-top: 0;
 }
 .actions .quick {
-  padding: 6px 8px;
-  gap: 6px;
+  padding: 3px 7px;
+  min-height: 24px;
+  gap: 5px;
 }
 .quick[aria-pressed='true'] {
   color: var(--accent);
   background: var(--tint);
+  border-color: color-mix(in srgb, var(--highlight) 22%, transparent);
 }
 .blank {
   text-align: center;
-  padding: clamp(50px, 13vh, 150px) 0 32px;
+  padding: clamp(38px, 11vh, 110px) 20px 28px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 75%, transparent),
+    transparent
+  );
+  border: 1px dashed var(--stroke);
+  border-radius: 10px;
+  margin-top: 10px;
 }
 .blank .icon {
   color: var(--accent);
-  width: 36px;
-  height: 36px;
-  stroke-width: 1.3;
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.45;
 }
 .blank h2 {
-  margin: 15px auto 10px;
+  margin: 10px auto 6px;
+  font-size: 15px;
 }
+.blank p {
+  font-size: 12.5px;
+}
+
 .reading {
-  border-top: 1px solid var(--line);
-  padding: 13px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 6px 0;
   align-items: flex-start;
+  box-shadow: var(--shadow);
 }
 .reading strong {
   color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  margin-top: 1px;
 }
 .reading > div {
   flex: 1;
+  min-width: 0;
 }
 .reading textarea {
   width: 100%;
   margin-top: 6px;
+  display: block;
+}
+.reading > button {
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  justify-content: center;
+  color: var(--faint);
 }
 .ask {
-  margin: 16px 0 10px;
+  margin: 12px 0 8px;
 }
 .ask textarea {
-  min-height: 58px;
-  font-size: 15px;
+  min-height: 48px;
+  font-size: 13px;
   resize: vertical;
 }
 .ask .actions {
   justify-content: flex-end;
   margin-bottom: 0;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 72%, transparent);
 }
 #answer {
-  margin: 19px 0;
-  scroll-margin: 16px;
+  margin: 14px 0;
+  scroll-margin: 14px;
 }
 #answer h2 {
   margin-right: auto;
 }
 .warning {
   color: var(--warning);
-  font-size: 13px;
+  font-size: 12px;
   background: var(--caution);
-  padding: 9px 14px;
-  margin: 10px 0;
-  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--warning) 22%, var(--line));
+  padding: 7px 11px;
+  margin: 8px 0;
+  border-radius: 6px;
 }
 .finding {
-  padding: 15px 0 4px;
-  border-bottom: 1px solid var(--line);
+  padding: 11px 13px;
+  margin: 7px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 blockquote {
-  margin: 7px 0;
-  padding: 7px 11px;
-  border-left: 2px solid var(--accent);
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--highlight);
   background: var(--muted);
-  font-size: 13px;
+  border-radius: 0 5px 5px 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text);
 }
+
+/* ---------- 商业级高密度证据矩阵表格 ---------- */
 .table {
   background: var(--surface);
   box-shadow: var(--shadow);
   overflow: auto;
-  margin: 18px 0;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  max-height: 70vh;
+  margin: 12px 0;
+  border-radius: 8px;
+  border: 1px solid var(--stroke);
+  max-height: 72vh;
 }
 table {
   width: 100%;
   border-spacing: 0;
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 th,
 td {
   vertical-align: top;
   text-align: left;
-  padding: 13px;
-  min-width: 245px;
+  padding: 9px 12px;
+  min-width: 224px;
   border-bottom: 1px solid var(--line);
   border-right: 1px solid var(--line);
   white-space: pre-wrap;
 }
+th:last-child,
+td:last-child {
+  border-right: 0;
+}
+tbody tr:last-child th,
+tbody tr:last-child td {
+  border-bottom: 0;
+}
 th {
   position: sticky;
   left: 0;
-  min-width: 94px;
-  width: 94px;
-  color: var(--text);
+  min-width: 86px;
+  width: 86px;
+  color: var(--ink);
   background: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 600;
 }
 thead td,
 thead th {
   position: sticky;
   top: 0;
-  background: var(--tint);
+  background: linear-gradient(
+    180deg,
+    var(--tint) 0%,
+    color-mix(in srgb, var(--tint) 82%, var(--surface)) 100%
+  );
   color: var(--deep);
+  font-size: 12px;
   font-weight: 600;
+  border-bottom: 1px solid color-mix(in srgb, var(--highlight) 24%, var(--line));
   z-index: 1;
-  max-height: 9em;
+  max-height: 8em;
 }
 thead th {
   z-index: 2;
 }
 td small {
-  color: var(--sub);
+  color: var(--faint);
+  font-size: 11.5px;
 }
+
+/* ---------- 引文网络技术画布 ---------- */
 #detail {
   position: sticky;
   top: 0;
-  z-index: 1;
-  background: var(--canvas);
-  padding: 12px 0;
-  border-block: 1px solid var(--line);
+  z-index: 2;
+  background: color-mix(in srgb, var(--surface) 92%, var(--canvas));
+  backdrop-filter: blur(8px);
+  padding: 10px 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  box-shadow:
+    inset 2px 0 0 var(--highlight),
+    var(--shadow);
+  margin-bottom: 10px;
+}
+#detail p {
+  max-height: 3.6em;
+  overflow: auto;
+  margin-top: 3px;
+}
+#detail h3 {
+  max-height: 4.5em;
+  overflow: auto;
+}
+#detail .actions {
+  gap: 5px;
 }
 .legend {
-  margin: 19px 0 7px;
+  margin: 12px 0 6px;
   text-align: center;
   color: var(--sub);
-  font-size: 13px;
+  font-size: 11.5px;
+  font-family: var(--mono);
 }
 .legend span {
   width: 26%;
+  font-weight: 560;
 }
 .plot {
   position: relative;
-  background: radial-gradient(var(--stroke) 0.7px, transparent 0.9px) center/15px 15px;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+        color-mix(in srgb, var(--stroke) 85%, transparent) 0.75px,
+        transparent 0.95px
+      )
+      center/14px 14px,
+    color-mix(in srgb, var(--surface) 45%, var(--canvas));
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--surface) 45%, var(--canvas)),
+    0 0 0 9px var(--line);
+  margin: 10px 8px;
 }
 .plot > svg {
   position: absolute;
@@ -261,47 +400,64 @@ td small {
   height: 100%;
   pointer-events: none;
 }
+.plot marker path {
+  fill: var(--faint);
+}
 .plot [data-edge] {
-  stroke: var(--faint);
-  stroke-width: 1.4;
+  stroke: color-mix(in srgb, var(--faint) 65%, var(--stroke));
+  stroke-width: 1.25;
   fill: none;
+  transition:
+    stroke 0.14s var(--ease),
+    stroke-width 0.14s var(--ease);
 }
 .plot [data-edge].lit {
-  stroke: var(--accent);
-  stroke-width: 2.5;
+  stroke: var(--highlight);
+  stroke-width: 2.1;
 }
 .node {
   position: absolute;
   transform: translateY(-50%);
   width: 26%;
   border: 1px solid var(--stroke);
+  border-radius: 6px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  font-size: 13px;
-  height: 39px;
+  font-size: 12px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 9px;
 }
-
 .node b {
   white-space: nowrap;
   flex: none;
-  max-width: 5em;
+  max-width: 4.8em;
   overflow: hidden;
-  font-size: 11px;
+  font-family: var(--mono);
+  font-size: 10.5px;
   color: var(--sub);
 }
 .node:enabled:hover,
 .node[aria-pressed='true'] {
-  color: var(--accent);
+  color: var(--deep);
   background: var(--tint);
-  border-color: var(--accent);
+  border-color: var(--highlight);
 }
 .node[data-index='0'],
 .node[data-index='0']:enabled:hover {
-  background: var(--primary);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 88%, #ffffff) 0%,
+    var(--primary) 100%
+  );
+  border-color: color-mix(in srgb, var(--primary) 78%, #000000);
   color: var(--inverse);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    var(--lift);
 }
 .node[data-index='0'] b {
-  color: var(--inverse);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 @media (max-width: 930px) {
@@ -321,24 +477,17 @@ td small {
     display: none;
   }
   .node {
-    padding: 6px;
+    padding: 0 6px;
     gap: 4px;
   }
   .node b {
     display: none;
   }
   .legend {
-    font-size: 12px;
+    font-size: 11px;
   }
 }
-#detail p {
-  max-height: 3.7em;
-  overflow: auto;
-}
-#detail h3 {
-  max-height: 4.65em;
-  overflow: auto;
-}
+
 #editBook .actions .solid {
   margin-top: 0;
 }
@@ -346,75 +495,75 @@ td small {
 .paper .quick:hover {
   color: var(--accent);
 }
-.tags span {
-  border: 1px solid var(--line);
-}
 #entries,
 .reading {
   overflow-wrap: anywhere;
 }
-.filters input,
-.filters select {
-  box-shadow: var(--shadow);
-}
-.legend span {
-  font-weight: 550;
-}
-.plot marker path {
-  fill: var(--faint);
-}
-#detail .actions {
-  gap: 4px;
-}
-.reading textarea {
-  display: block;
-}
 
+/* ---------- Idea 查重与同行评审工作台 ---------- */
 .idea-form {
   display: grid;
-  gap: 10px;
-  padding: clamp(16px, 3vw, 28px);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  box-shadow: var(--float);
+  gap: 7px;
+  padding: 14px 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 96%, #ffffff 4%) 0%,
+    var(--surface) 100%
+  );
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  box-shadow: var(--edge-light), var(--shadow);
 }
 .idea-form label {
+  font-size: 12.5px;
   font-weight: 600;
+  color: var(--ink);
 }
 .idea-form small {
-  font-size: 12px;
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--sub);
+  font-size: 11px;
+  margin-left: 6px;
+  font-weight: 450;
+  font-family: var(--mono);
+  color: var(--faint);
 }
 .idea-form textarea {
   resize: vertical;
-  padding: 12px 14px;
-  line-height: 1.7;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.62;
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
 .idea-foot {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   justify-content: space-between;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
 }
 .idea-foot p {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--sub);
 }
 .idea-foot button {
   flex: none;
 }
 .idea-next {
-  background: var(--surface);
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--highlight) 5%, transparent) 0%,
+      transparent 40%
+    ),
+    var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px 22px;
-  margin: 16px 0;
-  box-shadow: var(--shadow);
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin: 12px 0;
+  box-shadow:
+    inset 2px 0 0 var(--highlight),
+    var(--shadow);
 }
 .idea-next h3,
 .idea-match b {
@@ -423,66 +572,79 @@ td small {
 .idea-next p,
 .idea-next button,
 .idea-match p {
-  margin-top: 8px;
+  margin-top: 5px;
 }
 .idea-match blockquote {
-  border-left: 3px solid var(--highlight);
-  padding: 4px 14px;
-  margin: 10px 0;
+  border-left: 2.5px solid var(--highlight);
+  padding: 5px 11px;
+  margin: 7px 0;
   color: var(--text);
 }
 .idea-match .tags span {
   background: var(--tint);
+  border-color: color-mix(in srgb, var(--highlight) 22%, transparent);
   color: var(--deep);
 }
 .sources,
 .coverage {
   overflow-wrap: anywhere;
   color: var(--sub);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 11px;
 }
 .sources p,
 .coverage > div {
-  margin: 6px 0 0 12px;
+  margin: 5px 0 0 8px;
+  font-size: 12px;
 }
 .assessment {
-  font-size: 12px;
-  line-height: 1.7;
+  font-size: 11.5px;
+  line-height: 1.65;
   color: var(--sub);
-  margin: 8px 0;
+  margin: 6px 0;
   overflow-wrap: anywhere;
 }
 .assessment b {
   display: inline-block;
   margin-right: 4px;
-  border-radius: 6px;
-  padding: 1px 7px;
-  font-weight: 550;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 560;
   color: var(--accent);
   background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--highlight) 20%, transparent);
 }
 .assessment.direct b {
-  color: var(--text);
+  color: var(--ink);
   background: var(--muted);
+  border-color: var(--line);
 }
 .assessment.insufficient b {
   color: var(--warning);
   background: var(--caution);
+  border-color: color-mix(in srgb, var(--warning) 24%, transparent);
 }
 #counterForm textarea {
   width: 100%;
-  margin: 12px 0;
+  margin: 8px 0;
+  font-family: var(--mono);
+  font-size: 12px;
 }
 
+/* ---------- 视角分段切换器与导读网格 ---------- */
 .lens {
-  display: flex;
-  gap: 3px;
+  display: inline-flex;
+  gap: 2px;
   max-width: 100%;
   width: fit-content;
-  padding: 4px;
+  padding: 3px;
   background: var(--muted);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  margin: 20px 0 7px;
+  border-radius: 7px;
+  margin: 14px 0 6px;
 }
 .lens label {
   position: relative;
@@ -501,79 +663,87 @@ td small {
 .lens span {
   display: block;
   text-align: center;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--sub);
-  padding: 6px 13px;
-  border-radius: 8px;
+  padding: 4px 11px;
+  border-radius: 5px;
+  border: 1px solid transparent;
   transition:
-    background 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
+    background-color 0.14s var(--ease),
+    color 0.14s var(--ease),
+    border-color 0.14s var(--ease),
+    box-shadow 0.14s var(--ease);
 }
 .lens label:hover span {
-  background: var(--hover);
+  color: var(--ink);
 }
 .lens input:checked + span {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--lift);
-  font-weight: 600;
+  border-color: var(--stroke);
+  box-shadow:
+    inset 0 1.5px 0 var(--highlight),
+    var(--shadow);
+  font-weight: 560;
 }
 .lens input:focus-visible + span {
-  outline: 2px solid var(--accent);
+  outline: 1.5px solid var(--highlight);
 }
 .lens-help {
   color: var(--sub);
-  font-size: 13px;
+  font-size: 12px;
 }
 .guide-title {
-  margin: 22px 0 10px;
-  font-size: 16px;
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 610;
 }
 .guides {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr));
-  gap: 12px;
-  margin: 0 0 22px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
 }
 .guide {
   background: var(--surface);
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--line);
-  padding: 16px 18px;
+  padding: 12px 14px;
   box-shadow: var(--shadow);
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .guide h3 {
-  font-size: 14px;
-  margin: 0 0 13px;
-}
-.guide h4 {
   font-size: 13px;
-  color: var(--accent);
-  margin: 0 0 5px;
-}
-.guide details + h4 {
-  margin-top: 14px;
-}
-.guide p {
-  font-size: 14px;
-  line-height: 1.75;
-  color: var(--text);
   margin: 0 0 9px;
 }
-.guide summary {
+.guide h4 {
   font-size: 12px;
+  color: var(--accent);
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.guide details + h4 {
+  margin-top: 10px;
+}
+.guide p {
+  font-size: 12.5px;
+  line-height: 1.68;
+  color: var(--text);
+  margin: 0 0 6px;
+}
+.guide summary {
+  font-size: 11.5px;
   cursor: pointer;
   color: var(--sub);
 }
 #consent .depth {
-  padding: 12px;
+  padding: 9px 11px;
   background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--highlight) 22%, transparent);
   color: var(--deep);
-  border-radius: 10px;
+  border-radius: 7px;
 }
 #consent .hint {
-  margin: 7px 0 16px;
+  margin: 5px 0 12px;
 }

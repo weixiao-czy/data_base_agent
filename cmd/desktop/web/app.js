@@ -5,7 +5,7 @@ import { initial, next, accept, Branches, requestTopic } from './turn.js'
 import { mountLens } from './lens.js'
 import { updater } from './update.js'
 import { workspace } from './workspace.js'
-import { reveal, transition, setupAppearance, setRail } from './motion.js'
+import { reveal, transition, morph, setupAppearance, setRail } from './motion.js'
 
 const api = window.go.main.App
 const bridge = window.runtime
@@ -161,7 +161,7 @@ async function submit(text, action = '') {
     }
     current = c
     branches.start(c, prefs)
-    if (reply.map) showMap(reply.map)
+    if (reply.map) await morph(() => showMap(reply.map))
   } catch (e) {
     if (active === id) {
       toast(e)
@@ -255,7 +255,11 @@ async function act(b) {
   const d = b.dataset,
     a = d.action
   if (d.work) return active ? toast('请先停止当前检索') : desk.act(b)
-  if (d.chat) return select(chats.find((c) => c.id === d.chat))
+  if (d.chat) {
+    const target = chats.find((c) => c.id === d.chat)
+    const same = target?.id === current.id && $('workspace').hidden && $('viewer').hidden
+    return same ? select(target) : morph(() => select(target))
+  }
   if (d.delete) {
     const c = chats.find((c) => c.id === d.delete)
     panel(
@@ -280,8 +284,8 @@ async function act(b) {
   }
   if ('path' in d) {
     dialog.close()
-    showMap(await api.OpenMap(d.path))
-    return
+    const m = await api.OpenMap(d.path)
+    return morph(() => showMap(m))
   }
   if (d.url) return api.OpenLink(d.url)
   if ('queryIndex' in d) {
@@ -293,7 +297,7 @@ async function act(b) {
     return
   }
   if ('bib' in d) return copy(current.search_results[d.bib].bibtex)
-  if (a === 'new' || a === 'refine') return select()
+  if (a === 'new' || a === 'refine') return morph(() => select())
   if (a === 'direct') {
     const snapshot = current
     const suggested = await api.DirectQuery(snapshot.topic, snapshot.focus)
@@ -338,8 +342,8 @@ async function start() {
     .filter((c) => typeof c.title === 'string' && Array.isArray(c.messages))
     .map((c) => ({ ...initial(), ...c }))
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))
-  $('new').onclick = () => select()
-  $('back').onclick = leaveMap
+  $('new').onclick = () => morph(() => select())
+  $('back').onclick = () => morph(leaveMap)
   $('close').onclick = () => dialog.close()
   dialog.onclose = () => {
     if (!dialog.open) $('panel').replaceChildren()
@@ -374,7 +378,7 @@ async function start() {
   $('shuffle').onclick = suggest
   $('toggle').onclick = () => setRail(document.body.classList.contains('collapsed'))
   for (const id of ['idea', 'library', 'compare', 'pdf', 'network'])
-    $(id).onclick = () => (active ? toast('请先停止当前检索') : desk.open(id))
+    $(id).onclick = () => (active ? toast('请先停止当前检索') : morph(() => desk.open(id)))
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (b && Object.keys(b.dataset).length) act(b).catch(toast)
@@ -394,7 +398,7 @@ async function start() {
     }
     if (e.ctrlKey && e.key.toLowerCase() === 'n') {
       e.preventDefault()
-      select()
+      morph(() => select())
     }
   })
   input.oninput = () => {

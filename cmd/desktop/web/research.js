@@ -155,5 +155,5 @@ export function graphView(g) {
     }),
   )
   return `<div class="legend"><span>引用它的论文 · ${cols[0].length}</span><span>中心论文</span><span>它的参考文献 · ${cols[1].length}</span></div>
- <div class="plot" style="height:${height}px"><svg viewBox="0 0 1000 ${height}" preserveAspectRatio="none"><defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#7194d6"/></marker></defs>${edges}</svg>${nodes}</div>`
+ <div class="plot" style="height:${height}px"><svg viewBox="0 0 1000 ${height}" preserveAspectRatio="none"><defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#9c8d90"/></marker></defs>${edges}</svg>${nodes}</div>`
 }

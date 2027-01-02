@@ -6,8 +6,8 @@
 <title>__TITLE__</title>
 <style>
   :root{
-    --bg:#f7f8fa; --panel:#ffffff; --ink:#1f2937; --ink-2:#4b5563; --ink-3:#8b95a3;
-    --line:#e3e7ee; --accent:#2f6fed;
+    --bg:#fcfafa; --panel:#ffffff; --ink:#191314; --ink-2:#33292b; --ink-3:#6b5c5f;
+    --line:#e8e0e1; --accent:#b91c22;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -32,57 +32,57 @@
 
   /* ---------- 顶部栏 ---------- */
   .topbar{
-    order:-1;margin:14px 16px 0;display:flex;gap:10px;flex-wrap:wrap;
+    order:-1;margin:10px 12px 0;display:flex;gap:8px;flex-wrap:wrap;
     align-items:center;pointer-events:none;z-index:5;
   }
   .topbar > *{pointer-events:auto}
-  .title-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;
-    padding:9px 14px;box-shadow:0 1px 3px rgba(16,24,40,.06);max-width:46%}
-  .title-box h1{margin:0;font-size:14px;font-weight:650;white-space:nowrap;
+  .title-box{background:var(--panel);border:1px solid var(--line);border-radius:7px;
+    padding:6px 11px;box-shadow:0 1px 2px rgba(24,14,16,.05);max-width:46%}
+  .title-box h1{margin:0;font-size:13px;font-weight:620;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  .title-box p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
-  .search{flex:1;min-width:130px;max-width:280px;margin-left:auto;position:relative}
+  .title-box p{margin:1px 0 0;font-size:11px;color:var(--ink-3)}
+  .search{flex:1;min-width:130px;max-width:260px;margin-left:auto;position:relative}
   .search input{
-    width:100%;padding:9px 12px 9px 32px;border:1px solid var(--line);border-radius:10px;
-    background:var(--panel);font-size:12.5px;outline:none;color:var(--ink);
+    width:100%;padding:6px 10px 6px 28px;border:1px solid var(--line);border-radius:6px;
+    background:var(--panel);font-size:12px;outline:none;color:var(--ink);
   }
-  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,237,.1)}
-  .search .ico{position:absolute;left:11px;top:9px;color:var(--ink-3);font-size:13px}
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(185,28,34,.14)}
+  .search .ico{position:absolute;left:9px;top:6px;color:var(--ink-3);font-size:12px}
   .btn{
-    padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);
-    font-size:12.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);
+    font-size:12px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
   }
-  .btn:hover{border-color:#c8d0dd;color:var(--ink)}
-  .actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-  .actions .zoom{font:18px/1 sans-serif;padding:6px 9px}
+  .btn:hover{border-color:#d8ccce;color:var(--ink)}
+  .actions{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+  .actions .zoom{font:15px/1 sans-serif;padding:5px 8px}
 
   /* ---------- 图例 ---------- */
   .legend{
-    margin:0 16px 14px;align-self:start;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);
-    border-radius:10px;padding:9px 12px;font-size:11.5px;color:var(--ink-2);
-    display:flex;gap:14px;align-items:center;box-shadow:0 1px 3px rgba(16,24,40,.05)
+    margin:0 12px 10px;align-self:start;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);
+    border-radius:7px;padding:6px 10px;font-size:11px;color:var(--ink-2);
+    display:flex;gap:12px;align-items:center;box-shadow:0 1px 2px rgba(24,14,16,.05)
   }
-  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2.5px;margin-right:5px;
     vertical-align:-1px}
 
   /* ---------- 侧栏 ---------- */
   .side{
-    width:330px;flex:none;background:var(--panel);border-left:1px solid var(--line);
+    width:316px;flex:none;background:var(--panel);border-left:1px solid var(--line);
     display:flex;flex-direction:column;overflow:hidden;
   }
-  .side-head{padding:16px 18px 12px;border-bottom:1px solid var(--line);max-height:50%;flex:none;overflow:auto;overflow-wrap:anywhere}
-  .chip{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;
-    background:#eef2f9;color:#3d5a99;margin-bottom:7px;font-weight:600}
-  .side-head h2{margin:0;font-size:15px;line-height:1.4;font-weight:650}
-  .side-head .note{margin:7px 0 0;font-size:12px;color:var(--ink-2);line-height:1.6}
-  .side-head .q{margin:8px 0 0;font-size:11.5px;color:var(--ink-3);word-break:break-all}
-  .side-head .q code{background:#f3f5f9;padding:2px 6px;border-radius:5px;font-size:11px}
-  .side-body{flex:1;overflow-y:auto;padding:6px 0 24px;overflow-wrap:anywhere}
-  .empty{padding:28px 18px;font-size:12.5px;color:var(--ink-3);line-height:1.8}
-  .paper{padding:12px 18px;border-bottom:1px solid #f0f2f6}
-  .paper:hover{background:#fafbfd}
-  .paper a{color:#1a4eba;text-decoration:none;font-size:12.8px;font-weight:600;
-    line-height:1.5;display:block}
+  .side-head{padding:12px 14px 10px;border-bottom:1px solid var(--line);max-height:50%;flex:none;overflow:auto;overflow-wrap:anywhere}
+  .chip{display:inline-block;font-size:10.5px;padding:1.5px 7px;border-radius:4px;
+    background:#fbe9ea;color:#861318;margin-bottom:6px;font-weight:600}
+  .side-head h2{margin:0;font-size:14px;line-height:1.4;font-weight:620}
+  .side-head .note{margin:6px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.6}
+  .side-head .q{margin:7px 0 0;font-size:11px;color:var(--ink-3);word-break:break-all}
+  .side-head .q code{background:#f2ecec;padding:1.5px 5px;border-radius:4px;font-size:10.5px}
+  .side-body{flex:1;overflow-y:auto;padding:4px 0 20px;overflow-wrap:anywhere}
+  .empty{padding:24px 14px;font-size:12px;color:var(--ink-3);line-height:1.75}
+  .paper{padding:10px 14px;border-bottom:1px solid #f0eaea}
+  .paper:hover{background:#faf6f6}
+  .paper a{color:#b91c22;text-decoration:none;font-size:12.5px;font-weight:600;
+    line-height:1.48;display:block}
   .paper a:hover{text-decoration:underline}
   .paper .meta{margin-top:5px;font-size:11px;color:var(--ink-3);line-height:1.6}
   .paper .abs{margin-top:6px;font-size:11.5px;color:var(--ink-2);line-height:1.65;
@@ -146,11 +146,11 @@
     </div>
 
     <div class="legend">
-      <span><i style="background:var(--primary,#1f2937)"></i>研究主题</span>
-      <span><i style="background:var(--accent,#2f6fed)"></i>研究维度</span>
+      <span><i style="background:var(--primary,#c4252b)"></i>研究主题</span>
+      <span><i style="background:var(--accent,#b91c22)"></i>研究维度</span>
       <span><i style="background:var(--panel);border:1px solid var(--line)"></i>检索方向</span>
-      <span><i style="background:var(--tint,#eef2f9)"></i>文献</span>
-      <span style="color:#aeb6c2">点击节点展开 / 折叠</span>
+      <span><i style="background:var(--tint,#fbe9ea)"></i>文献</span>
+      <span style="color:#968689">点击节点展开 / 折叠</span>
     </div>
   </div>
 
@@ -177,7 +177,7 @@ const NODE_H = {root:56, aspect:42, topic:42, paper:34};
 const GAP_X  = 72, GAP_Y = 14;
 const PAD    = 40;
 
-const PALETTE = ['#2f6fed','#0ea5a4','#b45309','#7c3aed','#be3461','#0284c7','#4d7c0f'];
+const PALETTE = ['#c4252b','#b45309','#9f1239','#0f766e','#7c2d12','#be123c','#4338ca'];
 
 const COL_X = [PAD];
 for (let d=0; d<4; d++){
@@ -267,15 +267,15 @@ function fitText(s, avail, fs){
 }
 
 function nodeStyle(n){
-  if (n._isPaper) return {fill:'var(--hover,#f4f7fc)', stroke:'var(--stroke,#dde4f0)', dash:'2 3', color:'var(--sub,#5a6b85)', weight:'400'};
+  if (n._isPaper) return {fill:'var(--hover,#f4eeee)', stroke:'var(--stroke,#d8ccce)', dash:'2 3', color:'var(--sub,#6b5c5f)', weight:'400'};
   switch (n._depth){
-    case 0: return {fill:'var(--primary,#1f2937)', stroke:'var(--primary,#1f2937)', color:'var(--inverse,#ffffff)', weight:'650'};
+    case 0: return {fill:'var(--primary,#c4252b)', stroke:'var(--primary,#c4252b)', color:'var(--inverse,#ffffff)', weight:'650'};
     case 1: {
       const c = PALETTE[(n._idx||0) % PALETTE.length];
-      return {fill:'var(--tint,#edf3ff)', stroke:'var(--stroke,#c9dbff)', color:'var(--deep,#1c3d7a)', weight:'650', accent:c};
+      return {fill:'var(--tint,#fbe9ea)', stroke:'var(--stroke,#e5c5c7)', color:'var(--deep,#861318)', weight:'650', accent:c};
     }
-    case 2: return {fill:'var(--panel)', stroke:'var(--stroke,#d8dfea)', color:'var(--text,#2b3543)', weight:'550'};
-    default: return {fill:'var(--hover,#f4f7fc)', stroke:'var(--stroke,#dde4f0)', color:'var(--sub,#5a6b85)', weight:'400'};
+    case 2: return {fill:'var(--panel)', stroke:'var(--stroke,#d8ccce)', color:'var(--text,#33292b)', weight:'550'};
+    default: return {fill:'var(--hover,#f4eeee)', stroke:'var(--stroke,#d8ccce)', color:'var(--sub,#6b5c5f)', weight:'400'};
   }
 }
 
@@ -322,7 +322,7 @@ function draw(){
       const bar = document.createElementNS(NS, 'rect');
       bar.setAttribute('width', 3.5); bar.setAttribute('height', n._h - 16);
       bar.setAttribute('x', 0); bar.setAttribute('y', 8); bar.setAttribute('rx', 2);
-      bar.setAttribute('fill', s.accent || '#2f6fed');
+      bar.setAttribute('fill', s.accent || '#c4252b');
       g.appendChild(bar);
     }
 

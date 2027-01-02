@@ -27,7 +27,7 @@ void main(){
   vec3 base=sampleAt(uv);
   float shade=length(q-vec2(0.,.15));
   base*=1.-.085*exp(-5.*max(0.,shade-.95));
-  base+=vec3(-.038,-.014,.045)*exp(-1.55*shade*shade);
+  base+=vec3(.042,-.015,-.018)*exp(-1.55*shade*shade);
   if(r<1.02){
     // Spherical front surface, planar exit surface. Split the three
     // wavelengths by using slightly different indices of refraction.
@@ -39,14 +39,14 @@ void main(){
       sampleAt(p+refract(ray,n,1./1.47).xy*thickness).r,
       sampleAt(p+refract(ray,n,1./1.50).xy*thickness).g,
       sampleAt(p+refract(ray,n,1./1.54).xy*thickness).b);
-    vec3 ice=mix(vec3(.905,.947,1.),vec3(.11,.17,.32),night);
-    glass=mix(glass,ice,.57*(1.-smoothstep(.6,1.,r)));
+    vec3 ice=mix(vec3(1.,.945,.948),vec3(.26,.09,.12),night);
+    glass=mix(glass,ice,.54*(1.-smoothstep(.6,1.,r)));
     float gloss=pow(max(0.,dot(n,normalize(vec3(-.5,-.74,.46)))),13.);
     float edge=pow(r,7.);
     float rim=exp(-pow(abs(r-.86)*11.,2.));
-    glass=mix(glass,vec3(.24,.43,.92),(.24*rim+.55*edge)*(1.-.50*night));
-    glass+=.74*gloss+.13*edge+.34*exp(-pow(abs(r-.945)*40.,2.));
-    glass+=vec3(.12,.20,.34)*smoothstep(.64,.97,q.y);
+    glass=mix(glass,vec3(.84,.19,.23),(.24*rim+.55*edge)*(1.-.46*night));
+    glass+=.72*gloss+.12*edge+.32*exp(-pow(abs(r-.945)*40.,2.));
+    glass+=vec3(.30,.10,.12)*smoothstep(.64,.97,q.y);
     float aa=1.2/radius;
     base=mix(base,glass,1.-smoothstep(1.-aa,1.+aa,r));
   }
@@ -58,16 +58,16 @@ function spectrum(dark) {
   source.width = 1600
   source.height = 380
   const c = source.getContext('2d')
-  c.fillStyle = dark ? '#121620' : '#fcfdff'
+  c.fillStyle = dark ? '#120e10' : '#fcfafa'
   c.fillRect(0, 0, 1600, 380)
   const swatch = c.createLinearGradient(0, 0, 1600, 0)
   for (const [position, rgb, alpha] of [
-    [0, '94,157,250', 0],
-    [0.21, '42,163,242', 0.54],
-    [0.42, '63,100,247', 0.94],
-    [0.61, '103,85,247', 0.88],
-    [0.81, '146,109,248', 0.51],
-    [1, '153,107,255', 0],
+    [0, '235,96,92', 0],
+    [0.21, '228,74,66', 0.48],
+    [0.42, '204,37,43', 0.90],
+    [0.61, '185,28,34', 0.84],
+    [0.81, '225,82,98', 0.46],
+    [1, '240,112,108', 0],
   ])
     swatch.addColorStop(position, `rgba(${rgb},${alpha})`)
   c.strokeStyle = swatch
@@ -142,8 +142,8 @@ function drawMark(c, x, y, r, t, dark) {
   c.scale(r / 83, r / 83)
   c.translate(-64, -58)
   const ink = dark
-    ? ['#639afa', '#fff', '#d1edff', '#fff']
-    : ['#7fafff', '#334bb6', '#506dfa', '#4259eb']
+    ? ['#f26d72', '#ffffff', '#ffdadb', '#ffffff']
+    : ['#f28b8f', '#991b20', '#c4252b', '#b91c22']
   pages.forEach((p, i) => {
     c.fillStyle = ink[i]
     if (i === 3) c.translate(0, 2 * Math.sin(t))
@@ -215,9 +215,9 @@ export function mountLens() {
       c.arc(cx, cy, r, 0, tau)
       c.clip()
       c.drawImage(source, -cx * 0.35, -cy * 0.35 - 0.16 * h, w * 1.35, h * 1.67)
-      c.fillStyle = dark ? '#18213ad9' : '#f5f9ffd9'
+      c.fillStyle = dark ? '#241215d9' : '#fff7f7d9'
       c.fill()
-      c.strokeStyle = dark ? '#7397f0' : '#c4d5ff'
+      c.strokeStyle = dark ? '#d9484e' : '#f4b8bc'
       c.lineWidth = r * 0.076
       c.stroke()
       c.restore()

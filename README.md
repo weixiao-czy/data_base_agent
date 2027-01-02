@@ -4,7 +4,7 @@
 
 **把一句「我想研究……」，变成一张能顺着读下去的文献地图。**
 
-[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v3.1.1)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
+[下载 Windows 桌面版](https://github.com/weixiao-czy/LiteratureAgent/releases/latest/download/LiteratureSearchAgent.exe)　·　[新版亮点](https://github.com/weixiao-czy/LiteratureAgent/releases/tag/v3.2.0)　·　[接入你的 Agent](docs/native.md#外部-agent-接入)　·　[从源码构建](#从源码构建)
 
 Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT 开源
 
@@ -12,7 +12,7 @@ Windows x64　／　中文界面　／　无需密钥即可开始　／　MIT �
 
 ![浅色研究工作台，翻页书形标志、可拖动镜片和研究问题输入框](docs/images/workspace.png)
 
-**v3.1.1 · 把原文和 AI 放在一起。** 在左边读论文、看公式、圈出关键数字，右边直接问「这一段支持作者的结论吗？」。点回答里的页码，回到原文核对。高亮、评论、文字框和手绘都可以写入 PDF 副本。
+**v3.2.0 · 绯红工作区。** 新版收紧了顶部工具栏，给论文和证据矩阵留出更多空间。在左边读论文、看公式、圈出关键数字，右边直接问「这一段支持作者的结论吗？」。点回答里的页码，回到原文核对。高亮、评论、文字框和手绘都可以写入 PDF 副本。
 
 已经在用 v2.5.0 或更新版本？打开 **设置 → 下载更新**，校验通过后选 **重启并更新**。
 

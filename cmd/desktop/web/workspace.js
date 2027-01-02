@@ -1,4 +1,5 @@
 import { $, esc, icon } from './visual.js'
+import { morph } from './motion.js'
 import { ideaPage } from './idea.js'
 import { pdfPage } from './pdf.js'
 import {
@@ -320,14 +321,14 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
       p = target(d)
     switch (d.work) {
       case 'close':
-        return close()
+        return morph(close)
       case 'cancel':
         if (!job) return
         $(job.output).textContent = '已取消'
         cancel()
         return
       case 'library':
-        return library()
+        return morph(library)
       case 'add':
         return edit()
       case 'edit':
@@ -355,9 +356,9 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
         sync()
         return
       case 'read':
-        return compare([p])
+        return morph(() => compare([p]))
       case 'compare':
-        return open('compare')
+        return morph(() => open('compare'))
       case 'drop':
         selected.delete(key(reading[d.index]))
         reading.splice(d.index, 1)
@@ -370,11 +371,11 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
         if (await api.Export('json', JSON.stringify(answer, null, 2))) toast('已导出解读结果')
         return
       case 'graph':
-        return network(p)
+        return morph(() => network(p))
       case 'node':
         return node(Number(d.index))
       case 'center':
-        return network(nodes[$('detail').dataset.index])
+        return morph(() => network(nodes[$('detail').dataset.index]))
     }
   }
   return { open, act, load, sync, close }
