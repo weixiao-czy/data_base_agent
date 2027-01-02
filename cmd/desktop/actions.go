@@ -96,3 +96,8 @@ func (a *App) OpenLink(raw string) error {
 	runtime.BrowserOpenURL(a.ctx, link)
 	return nil
 }
+
+// DirectQuery suggests terms locally. The reader can edit them before any lookup.
+func (a *App) DirectQuery(topic, focus string) string {
+	return planning.DirectQuery(topic, focus)
+}

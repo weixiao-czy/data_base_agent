@@ -6,6 +6,7 @@
     <title>文献检索 Agent</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="workspace.css" />
+    <link rel="stylesheet" href="pdf.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -74,16 +75,11 @@
           aria-label="研究兴趣"
         ></textarea>
         <div class="tools">
-          <div id="methods" role="group" aria-label="研究方式">
-            <button id="method" type="button" data-method=""><i data-i="chat"></i>对话澄清</button>
-            <button type="button" data-method="search"><i data-i="search"></i>直接检索</button>
-            <button type="button" data-method="map"><i data-i="map"></i>文献地图</button>
-          </div>
           <span id="status" role="status"></span
           ><button id="send" class="solid" title="发送"><i data-i="up"></i></button>
         </div>
       </form>
-      <section id="workspace" hidden></section>
+      <section id="workspace" hidden><div id="workspaceContent"></div><div id="pdfDesk" hidden></div></section>
       <div id="viewer" hidden>
         <header>
           <button id="back"><i data-i="back"></i>返回对话</button><strong id="mapTitle"></strong>

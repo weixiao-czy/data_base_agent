@@ -9,6 +9,18 @@ export function initial() {
     round: 0,
   }
 }
+export function requestTopic(c, action, edited) {
+  if (action === 'map') return c.query_used || c.topic
+  if (action === 'search')
+    return (
+      edited ??
+      c.query_draft ??
+      c.plan_card?.search_plan.suggested_queries[0] ??
+      c.topic
+    ).trim()
+  return c.topic
+}
+
 export function next(c, text, action, max) {
   const match = c.question?.options.find(
     (o) => o.key.toLowerCase() === text.toLowerCase() || o.label === text,
@@ -17,6 +29,12 @@ export function next(c, text, action, max) {
   const key = match?.key || text
   const skip = action === 'skip' || ['跳过', 'skip'].includes(text.toLowerCase())
   c.messages.push({ role: 'user', content: label })
+  if (c.stage === 'results' && (action === 'map' || action === 'finish')) return { action }
+  if ((c.stage === 'confirm' || c.stage === 'probe') && action === 'search') {
+    c.question = null
+    c.query_draft = text
+    return { action }
+  }
   if (c.stage === 'start' || c.stage === 'results' || c.stage === 'done') {
     c.title = Array.from(text).slice(0, 42).join('')
     c.topic = c.focus = text
@@ -28,7 +46,7 @@ export function next(c, text, action, max) {
     c.search_results = []
     c.sources = []
     c.mapped = false
-    return { action: action || 'restate' }
+    return { action: 'restate' }
   }
   if (c.stage === 'plan') {
     if (!action)
@@ -39,10 +57,6 @@ export function next(c, text, action, max) {
         重新生成: 'plan',
         4: 'finish',
         跳过: 'finish',
-        5: 'map',
-        导图: 'map',
-        树形图: 'map',
-        map: 'map',
       }[text]
     if (!action) {
       c.history.push({ role: 'user', content: '调整: ' + text })
@@ -86,7 +100,7 @@ export function accept(c, action, r) {
     answer(
       `已生成文献地图 · ${s.total_papers} 篇论文，${s.total_topics} 个方向。\nHTML、Markdown、JSON 已保存至 ${r.map.path.replace(/[^/\\]+$/, '')}`,
     )
-    if (!c.plan_card) c.stage = 'done'
+    if (!c.plan_card && c.stage !== 'results') c.stage = 'done'
   } else if (action === 'search') {
     c.stage = 'results'
     c.search_results = r.papers || []

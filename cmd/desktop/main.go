@@ -8,8 +8,10 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"github.com/weixiao-czy/data_base_agent/internal/mcpserver"
+	"github.com/weixiao-czy/data_base_agent/internal/pdfviewer"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -22,7 +24,7 @@ import (
 //go:embed web/lens.js web/folio.svg web/fonts/*.woff2 web/fonts/*-LICENSE.txt
 //go:embed web/index.html web/style.css web/workspace.css
 //go:embed web/app.js web/motion.js web/render.js web/research.js web/turn.js web/visual.js web/workspace.js
-//go:embed web/idea.js web/pdf.js web/update.js
+//go:embed web/idea.js web/pdf.js web/reader.js web/pdf.css web/reader.css web/update.js
 var frontend embed.FS
 
 const windowClass = "LiteratureAgentDesktop"
@@ -35,6 +37,7 @@ type App struct {
 	mu                     sync.Mutex
 	config                 Settings
 	updates                updater
+	pdfDirty               atomic.Bool
 	jobs                   map[string]context.CancelFunc
 	slots                  chan struct{}
 }
@@ -62,12 +65,13 @@ func main() {
 	}
 	err = wails.Run(&options.App{
 		Title: "文献检索 Agent", Width: 1240, Height: 844, MinWidth: 760, MinHeight: 570,
-		AssetServer: &assetserver.Options{Assets: assets},
-		OnStartup:   func(ctx context.Context) { app.ctx = ctx },
-		OnDomReady:  installTaskbarIcon,
-		OnShutdown:  func(context.Context) { app.Cancel(); app.closeUpdate() },
-		Bind:        []any{app},
-		Windows:     &windows.Options{WindowClassName: windowClass, Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
+		AssetServer:   &assetserver.Options{Assets: assets, Handler: pdfviewer.Handler()},
+		OnStartup:     func(ctx context.Context) { app.ctx = ctx },
+		OnDomReady:    installTaskbarIcon,
+		OnBeforeClose: app.beforeClose,
+		OnShutdown:    func(context.Context) { app.Cancel(); app.closeUpdate() },
+		Bind:          []any{app},
+		Windows:       &windows.Options{WindowClassName: windowClass, Theme: windows.Light, WebviewUserDataPath: filepath.Join(root, "webview")},
 	})
 	if err != nil {
 		log.Fatal(err)

@@ -26,6 +26,7 @@ const launch = (label, action, svg) =>
 
 export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap, options }) {
   const host = $('workspace')
+  const content = $('workspaceContent')
   const selected = new Map()
   let books = [],
     nodes = [],
@@ -80,7 +81,8 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     $(page).classList.remove('selected')
     page = ''
     host.hidden = true
-    host.replaceChildren()
+    content.replaceChildren()
+    pdf.hide()
     $('scroll').inert = $('dock').inert = false
     $('title').textContent = host.dataset.title
   }
@@ -94,7 +96,12 @@ export function workspace({ api, toast, panel, dialog, results, prefs, leaveMap,
     $(id).classList.add('selected')
     $('scroll').inert = $('dock').inert = true
     host.hidden = false
-    host.innerHTML = `<div class="desk"><div class="bar"><button class="quick" data-work="close">${icon('back')}返回对话</button></div>${html}</div>`
+    if (id !== 'pdf') pdf.hide()
+    content.hidden = id === 'pdf'
+    content.innerHTML =
+      id === 'pdf'
+        ? ''
+        : `<div class="desk"><div class="bar"><button class="quick" data-work="close">${icon('back')}返回对话</button></div>${html}</div>`
     host.scrollTop = 0
     sync()
   }

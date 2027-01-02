@@ -1,7 +1,7 @@
 import test from 'node:test'
 import { themedMap } from '../cmd/desktop/web/visual.js'
 import assert from 'node:assert/strict'
-import { initial, next, accept, Branches } from '../cmd/desktop/web/turn.js'
+import { initial, next, accept, Branches, requestTopic } from '../cmd/desktop/web/turn.js'
 import { conversation, settings, exportContent } from '../cmd/desktop/web/render.js'
 
 import { graphView, reportView, editor, libraryRow } from '../cmd/desktop/web/research.js'
@@ -153,11 +153,13 @@ test('the assistant mark and text reveal preserve untrusted turn text', () => {
   assert.match(chat, /class="reply">&lt;button/)
   assert.doesNotMatch(chat, /data-work="save"/)
 })
-import { pageHits, pdfResults } from '../cmd/desktop/web/pdf.js'
+import { readingScope, pdfResults } from '../cmd/desktop/web/pdf.js'
 import { verdict } from '../cmd/desktop/web/research.js'
 test('review states and PDF references are escaped and keep original page numbers', () => {
-  assert.deepEqual(pageHits(['A', 'B', 'ab'], 'b'), [2, 3])
-  assert.deepEqual(pageHits(['A', 'B'], 'x'), [])
+  const pages = ['alpha', 'beta', 'gamma']
+  assert.deepEqual(readingScope(pages, 'page', 2), ['', 'beta'])
+  assert.deepEqual(readingScope(pages, 'selection', 1, { page: 3, text: 'gam' }), ['', '', 'gam'])
+  assert.deepEqual(readingScope(pages, 'auto', 1), pages)
   assert.equal(verdict({ status: '<img>' }), '')
   const bad = '<img onerror=alert(1)>'
   const html = pdfResults({
@@ -252,5 +254,32 @@ test('exports preserve plan fields, result numbering and BibTeX separators', () 
   assert.deepEqual(exportAs('export-plan'), ['txt', '研究兴趣 · 城市绿地'])
   assert.deepEqual(exportAs('export-json'), ['json', JSON.stringify(plan_card, null, 2)])
   assert.deepEqual(exportAs('export-bib'), ['bib', '@article{a}\n\n@article{c}'])
-  assert.deepEqual(exportAs('export-results'), ['txt', '[1] A\n@article{a}\n\n[2] B\n\n[3] C\n@article{c}'])
+  assert.deepEqual(exportAs('export-results'), [
+    'txt',
+    '[1] A\n@article{a}\n\n[2] B\n\n[3] C\n@article{c}',
+  ])
+})
+
+test('direct search during clarification keeps the original topic and maps the actual query', () => {
+  for (const stage of ['confirm', 'probe']) {
+    const c = initial()
+    assert.equal(next(c, '原始主题', '', 4).action, 'restate')
+    accept(c, stage === 'confirm' ? 'restate' : 'probe', question('A'))
+    assert.match(conversation(c), /data-action="direct"/)
+    assert.doesNotMatch(conversation(c), /data-action="map"/)
+    const step = next(c, 'edited terms', 'search', 4)
+    assert.equal(step.action, 'search')
+    const query = requestTopic(c, step.action)
+    assert.equal(query, 'edited terms')
+    accept(c, 'search', { papers: [{ title: 'Study' }], query_used: query })
+    assert.match(conversation(c), /data-action="map"/)
+    assert.equal(next(c, '生成文献地图', 'map', 4).action, 'map')
+    assert.equal(requestTopic(c, 'map'), 'edited terms')
+    accept(c, 'map', { map: { stats: { total_papers: 1, total_topics: 1 }, path: 'map.html' } })
+    assert.equal(c.topic, '原始主题')
+    assert.equal(c.stage, 'results')
+    assert.equal(c.search_results.length, 1)
+    assert.equal(next(c, '结束', 'finish', 4).action, 'finish')
+    assert.equal(c.query_used, query)
+  }
 })

@@ -1,0 +1,221 @@
+#pdfDesk {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.pdf-bar,
+.pdf-caption {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+  flex: none;
+}
+.pdf-bar strong {
+  margin-right: auto;
+  min-width: 0;
+  font-size: 14px;
+}
+.pdf-bar button,
+.pdf-caption button {
+  flex-shrink: 0;
+}
+#pdfState {
+  color: var(--accent);
+  white-space: nowrap;
+}
+#pdfEmpty {
+  text-align: center;
+  margin: auto;
+  padding: 28px;
+  max-width: 620px;
+  color: var(--sub);
+}
+#pdfEmpty h1 {
+  font-size: 26px;
+  letter-spacing: -0.6px;
+  margin: 20px 0 8px;
+  color: var(--ink);
+}
+.pdf-art {
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  background: var(--tint);
+  color: var(--accent);
+  width: 70px;
+  height: 70px;
+  margin: auto;
+}
+.pdf-art .icon {
+  width: 34px;
+  height: 34px;
+}
+#pdfEmpty button {
+  margin: 24px auto 12px;
+  padding: 11px 21px;
+}
+#pdfError:empty {
+  display: none;
+}
+#pdfArea {
+  flex: 1;
+  display: flex;
+  position: relative;
+  min-height: 0;
+  container-type: inline-size;
+}
+#pdfFrame {
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  background: var(--muted);
+  flex: 1;
+}
+#pdfAI {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: clamp(288px, 30%, 390px);
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.pdf-caption {
+  font-weight: 650;
+  color: var(--ink);
+  border-top: 0;
+  padding: 8px 16px;
+}
+.pdf-caption > .icon {
+  color: var(--accent);
+}
+.pdf-caption button {
+  margin-left: auto;
+}
+.pdf-stream {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding: 16px 18px;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+#pdfAnswer h3 {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 5px 0 14px;
+  color: var(--ink);
+}
+.pdf-example {
+  background: var(--muted);
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  width: 100%;
+  justify-content: space-between;
+  font-size: 13px;
+  text-align: left;
+}
+.pdf-example:hover {
+  color: var(--deep);
+  background: var(--tint);
+}
+.pdf-example .icon {
+  width: 14px;
+}
+#askPDF {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 9px;
+  max-height: 66%;
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+#askPDF[inert] {
+  opacity: 0.72;
+}
+#askPDF textarea {
+  resize: vertical;
+  min-height: 64px;
+  font-size: 14px;
+}
+#askPDF select {
+  font-size: 13px;
+}
+#askPDF button {
+  padding: 10px;
+}
+#pdfInfo {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sub);
+  line-height: 1.6;
+}
+#pdfExcerpt,
+.pdf-disclosure {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 22vh;
+  margin: 0 0 10px;
+}
+#pdfExcerpt {
+  max-height: 70px;
+  font-size: 12px;
+}
+#showAI {
+  display: none;
+  position: absolute;
+  right: 20px;
+  bottom: 22px;
+  box-shadow: var(--lift);
+  padding: 9px 13px;
+  color: var(--deep);
+}
+.folded #pdfAI {
+  display: none;
+}
+.folded #showAI {
+  display: flex;
+}
+@container (max-width:775px) {
+  #pdfAI {
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    box-shadow: var(--float);
+  }
+}
+@media (max-width: 850px) {
+  .pdf-bar {
+    gap: 4px;
+    padding: 8px;
+  }
+  .pdf-bar button {
+    padding-inline: 7px;
+  }
+}
+
+@media (max-height: 680px) {
+  #askPDF {
+    padding-block: 8px;
+    gap: 6px;
+    max-height: 55%;
+  }
+  #askPDF textarea {
+    min-height: 52px;
+    height: 52px;
+  }
+  #pdfExcerpt {
+    max-height: 35px;
+    margin-bottom: 0;
+  }
+  #pdfAI:has(#pdfAnswer h3 + .hint) #pdfInfo {
+    display: none;
+  }
+}

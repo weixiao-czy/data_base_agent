@@ -32,15 +32,6 @@ export function setRail(visible) {
   document.querySelector('aside').inert = !visible
   $('toggle').setAttribute('aria-expanded', visible)
 }
-export function markMethod(value) {
-  const choices = [...document.querySelectorAll('[data-method]')]
-  for (const choice of choices) choice.setAttribute('aria-pressed', choice.dataset.method === value)
-  $('methods').style.setProperty(
-    '--index',
-    choices.findIndex((b) => b.dataset.method === value),
-  )
-}
-
 export function setupAppearance(bridge) {
   const button = $('theme')
   function apply(dark) {

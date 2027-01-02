@@ -1,11 +1,11 @@
 import { $, esc, icon, decorate, themedMap } from './visual.js'
 import { conversation, settings, exportContent } from './render.js'
-import { initial, next, accept, Branches } from './turn.js'
+import { initial, next, accept, Branches, requestTopic } from './turn.js'
 
 import { mountLens } from './lens.js'
 import { updater } from './update.js'
 import { workspace } from './workspace.js'
-import { reveal, transition, setupAppearance, setRail, markMethod } from './motion.js'
+import { reveal, transition, setupAppearance, setRail } from './motion.js'
 
 const api = window.go.main.App
 const bridge = window.runtime
@@ -18,7 +18,6 @@ let showUpdates,
   chats = [],
   current = initial(),
   active = '',
-  method = '',
   timer
 
 const desk = workspace({
@@ -68,8 +67,6 @@ function draw(c = current, animate = false) {
   $('send').classList.toggle('running', Boolean(active))
   input.disabled = !!active
   $('mode').classList.toggle('online', prefs.has_key)
-  $('methods').hidden = !welcome
-  markMethod(method)
   desk.sync()
   input.placeholder = welcome ? '描述你的研究兴趣，或输入一组关键词…' : '输入选项或补充说明…'
   $('status').textContent = active
@@ -121,10 +118,7 @@ async function submit(text, action = '') {
   if (current.stage === 'plan' && $('searchQuery')) current.query_draft = $('searchQuery').value
   const c = structuredClone(current)
   const step = next(c, text.trim(), action, prefs.values.max_rounds)
-  const topic =
-    step.action === 'search' && c.plan_card
-      ? ($('searchQuery')?.value ?? c.plan_card.search_plan.suggested_queries[0]).trim()
-      : c.topic
+  const topic = requestTopic(c, step.action, $('searchQuery')?.value)
   if (!topic) return toast('请填写要发给论文库的检索词')
   const id = (active = crypto.randomUUID())
   input.value = ''
@@ -230,7 +224,7 @@ async function maps() {
           (p) =>
             `<button data-path="${esc(p)}">${icon('map')}<span class="clip">${esc(p.split(/[\\/]/).pop())}</span></button>`,
         )
-        .join('') || '<p>输入研究主题，选择「生成文献地图」即可开始。</p>'),
+        .join('') || '<p>先检索论文，再从结果页选择「生成文献地图」。</p>'),
   )
 }
 
@@ -284,12 +278,6 @@ async function act(b) {
     input.focus()
     return
   }
-  if ('method' in d) {
-    method = d.method
-    markMethod(method)
-    input.focus()
-    return
-  }
   if ('path' in d) {
     dialog.close()
     showMap(await api.OpenMap(d.path))
@@ -306,6 +294,26 @@ async function act(b) {
   }
   if ('bib' in d) return copy(current.search_results[d.bib].bibtex)
   if (a === 'new' || a === 'refine') return select()
+  if (a === 'direct') {
+    const snapshot = current
+    const suggested = await api.DirectQuery(snapshot.topic, snapshot.focus)
+    if (current !== snapshot || active || dialog.open) return
+    panel(
+      '直接检索',
+      `<form id="directForm"><label for="directQuery">将以下检索词发送给论文库</label>
+    <input id="directQuery" required maxlength="2000" value="${esc(input.value.trim() || suggested)}">
+    <button class="solid">${icon('search')}开始检索</button></form>`,
+    )
+    $('directQuery').focus()
+    $('directForm').onsubmit = (e) => {
+      e.preventDefault()
+      const query = $('directQuery').value.trim()
+      if (!query) return toast('请填写检索词')
+      dialog.close()
+      submit(query, 'search').catch(toast)
+    }
+    return
+  }
   if (a === 'other') {
     input.placeholder = '输入具体的调整或补充说明…'
     input.focus()
@@ -407,7 +415,7 @@ async function start() {
       draw()
       return
     }
-    submit(input.value, current.messages.length ? '' : method).catch(toast)
+    submit(input.value).catch(toast)
   }
   bridge.EventsOn('progress', (id, text) => {
     if (active === id) $('status').textContent = text

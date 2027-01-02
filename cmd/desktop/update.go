@@ -248,6 +248,9 @@ func (u *updater) install(exe string, start func(string) error) error {
 }
 
 func (a *App) RunUpdate() error {
+	if a.pdfDirty.Load() {
+		return errors.New("请先另存 PDF 批注或关闭文件，再重启更新")
+	}
 	u := &a.updates
 	if !u.mu.TryLock() {
 		return errBusy

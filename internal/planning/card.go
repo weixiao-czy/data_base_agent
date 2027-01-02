@@ -291,3 +291,12 @@ func ruleCard(topic, interpretation string, history []Entry) Card {
 		NextActions: []string{"确认实际检索词", "对照标题和摘要核对研究对象", "按需更换检索词"},
 	}
 }
+
+// DirectQuery follows the same subject rules as a local plan, without a model call.
+func DirectQuery(topic, focus string) string {
+	if strings.TrimSpace(focus) == "" {
+		focus = topic
+	}
+	_, plan := localPlan(topic, focus)
+	return plan.SuggestedQueries[0]
+}

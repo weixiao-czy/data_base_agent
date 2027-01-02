@@ -26,6 +26,7 @@
 !/docs/images/
 /docs/images/*
 !/docs/images/workspace.png
+!/docs/images/reader.png
 !/docs/images/citations.png
 !/docs/images/idea.png
 /tests/*
@@ -44,6 +45,7 @@
 *.exe
 *.syso
 *.zip
+!/internal/pdfviewer/assets.zip
 *.log
 *.py
 *.pyc

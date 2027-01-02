@@ -468,36 +468,6 @@ td small {
   color: var(--warning);
   background: var(--caution);
 }
-#pdfText {
-  position: relative;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.85;
-  font-size: 15px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 18px 22px;
-  height: clamp(170px, 34vh, 400px);
-  overflow: auto;
-  box-shadow: var(--shadow);
-}
-#pdfText mark {
-  background: var(--caution);
-  color: var(--warning);
-  box-shadow: 0 1px var(--accent);
-}
-#pageCount {
-  font-size: 12px;
-  color: var(--sub);
-}
-.filters:has(#pdfFilter) {
-  flex-wrap: wrap;
-}
-#pdfFilter {
-  min-width: 160px;
-}
 #counterForm textarea {
   width: 100%;
   margin: 12px 0;

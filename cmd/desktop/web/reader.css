@@ -1,0 +1,54 @@
+/* App-specific styling for Mozilla's viewer, isolated from the main window. */
+#secondaryOpenFile,
+#downloadButton,
+#secondaryDownload,
+#viewBookmark,
+#presentationMode,
+#editorSignature,
+#printButton,
+#secondaryPrint {
+  display: none !important;
+}
+#toolbarContainer {
+  box-shadow:
+    0 1px 0 #16254517,
+    0 4px 10px #31448208;
+}
+#viewerContainer {
+  background: #e6eaf1;
+}
+.pdfViewer .page {
+  border: 0;
+  margin: 15px auto;
+  box-shadow:
+    0 1px 4px #18284421,
+    0 5px 20px #1d367412;
+}
+@media (prefers-color-scheme: dark) {
+  #viewerContainer {
+    background: #171d2a;
+  }
+}
+@media (max-width: 650px) {
+  #scaleSelectContainer,
+  #numPages,
+  .verticalToolbarSeparator {
+    display: none !important;
+  }
+  #toolbarViewer {
+    gap: 1px;
+    padding-inline: 3px;
+  }
+  #toolbarViewer .toolbarButton {
+    width: 28px;
+    min-width: 24px;
+  }
+  #toolbarViewer .toolbarHorizontalGroup {
+    gap: 1px;
+  }
+}
+@media (max-width: 455px) {
+  #editorStamp {
+    display: none !important;
+  }
+}

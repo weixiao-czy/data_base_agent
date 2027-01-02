@@ -43,7 +43,13 @@ export function exportContent(action, { plan_card, search_results }) {
     case 'export-json':
       return ['json', JSON.stringify(plan_card, null, 2)]
     case 'export-bib':
-      return ['bib', search_results.map((p) => p.bibtex).filter(Boolean).join('\n\n')]
+      return [
+        'bib',
+        search_results
+          .map((p) => p.bibtex)
+          .filter(Boolean)
+          .join('\n\n'),
+      ]
     default:
       return ['txt', search_results.map(paperText).join('\n\n')]
   }
@@ -93,6 +99,8 @@ export function conversation(c, busy) {
     </section>`
   }
   html += sourceList(c.sources)
+  if (!busy && c.stage === 'results' && c.search_results?.length)
+    html += `<div class="actions"><button class="choice" data-action="map">${icon('map')}${c.mapped ? '重新生成文献地图' : '生成文献地图'}</button></div>`
   if (c.search_results?.length) html += c.search_results.map(paper).join('')
   if (busy)
     return (
@@ -105,12 +113,14 @@ export function conversation(c, busy) {
   if (c.question) {
     for (const opt of c.question.options || [])
       html += button('option', '<em>' + esc(opt.key) + '</em>' + esc(opt.label))
-    html += button('other', '其他 · 自己输入', 'quick') + button('skip', '跳过，生成计划', 'quick')
+    html +=
+      button('other', '其他 · 自己输入', 'quick') +
+      button('skip', '跳过，生成计划', 'quick') +
+      button('direct', icon('search') + '直接检索', 'choice')
   }
   if (c.stage === 'plan') {
     html +=
       button('search', '开始检索', 'solid') +
-      button('map', icon('map') + (c.mapped ? '重新生成地图' : '生成文献地图')) +
       button('other', '调整计划') +
       button('plan', '重新生成') +
       button('finish', '跳过检索', 'quick')
